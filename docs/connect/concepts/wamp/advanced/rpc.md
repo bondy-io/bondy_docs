@@ -414,8 +414,8 @@ When Bondy discloses the caller, it adds these attributes to `INVOCATION.Details
 
 - `caller` — the caller's session ID.
 - `caller_authid` — the caller's authentication ID.
-- `caller_authrole` — the caller's authentication role.
-- `x_caller_guid` — Bondy's internal session identifier for the caller. This is a Bondy extension.
+- `caller_authrole` — the caller's authentication role. Absent when the caller's session has no role.
+- `_caller_guid` — the caller's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the caller's `WELCOME`. This is a Bondy extension.
 
 ::: code-group sdk
 
@@ -621,7 +621,7 @@ Register procedures using URI patterns instead of exact URIs, enabling flexible,
 
 ### Prefix Matching
 
-Handle all procedures under a namespace:
+Handle all procedures under a namespace. As in the WAMP specification, the pattern matches every procedure that starts with it, and the match does not stop at a URI component: `com.myapp.user` also matches `com.myapp.users_admin.delete`. End the pattern with a dot, as the examples do, to match the procedures below one component only. When a call matches several registrations, Bondy picks one as described in [Calls that match several registrations](/connect/reference/protocols/wamp#calls-that-match-several-registrations).
 
 ::: code-group sdk
 

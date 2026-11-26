@@ -153,21 +153,28 @@ while this holds.
 
 ### `bondy_auth_fence_closed`
 
-The node has refused every new authentication for longer than the alarm
-threshold.
+The authentication freshness fence has refused new authentication on the
+fenced listeners of the node for longer than the alarm threshold.
 
 - **Severity** `critical` · **Readiness** unaffected
 - **Details** `namespaces`, `threshold_ms`
 - **Configuration** `db.oplog.aae.fence.alarm`, `db.oplog.aae.fence.max_lag`,
-  `db.oplog.aae.fence.on_isolation`
-- **Observe with** none · **Tasks** none
+  `db.oplog.aae.fence.on_isolation`, `listeners.$name.auth_fence`
+- **Observe with** `bondy.cluster.auth_fence.get`, `bondy.cluster.connections` ·
+  **Tasks** `bondy.cluster.auth_fence.set`, `bondy.listener.auth_fence.set`
 
-The [authentication freshness fence](/connect/reference/configuration/data_storage#authentication-freshness-fence)
+The [authentication freshness fence](/connect/concepts/authentication_freshness_fence)
 refuses new authentication while no anti-entropy round has refreshed this
 node's users and grants. Under `db.oplog.aae.fence.on_isolation = refuse`, a node
 that reaches no peer stays in this state. `namespaces` names the security
-tables that are stale. The alarm clears on the next check after the fence admits again, within
-10 seconds.
+tables that are stale. It is empty when the node refuses on a fresh view, which
+happens under `quorum` without a majority. The alarm clears on the next check
+after the fence admits again, within 10 seconds.
+
+A listener with [`listeners.$name.auth_fence`](/connect/reference/configuration/listeners#listeners.$name.auth_fence)
+off is not affected, and by default a master-realm authentication on a
+listener that serves the Admin API is not either. To respond, see
+[When a Single Node Remains](/connect/guides/administration/when_a_single_node_remains).
 
 The alarm does not take the node out of readiness. The fence is closed at
 every boot until the first anti-entropy round. A readiness alarm would
@@ -233,8 +240,9 @@ than the alarm threshold.
 - **Configuration** `db.oplog.frontier.hole_alarm` (default `5m`)
 - **Observe with** none · **Tasks** none
 
-`origins` carries, per origin, the sequence number the gap starts at and how
-much is stranded above it. The standing condition is also exported as the
+`origins` is a map with one entry per origin. The key is the origin id as 32
+lowercase hexadecimal digits. The value carries the sequence number that the
+gap starts at and how much is stranded above it. The standing condition is also exported as the
 `bondy_oplog_instance_frontier_holes` and
 `bondy_oplog_instance_frontier_pending_seqs` metrics. The check runs every
 10 s and keeps running when anti-entropy is off.
@@ -263,6 +271,9 @@ derived from receipt rather than from applying.
 - **Details** `instance_id`, `origins`, `claimed`
 - **Configuration** none
 - **Observe with** none · **Tasks** none
+
+`claimed` is a map from each origin id, as 32 lowercase hexadecimal digits,
+to the sequence number that the frontier claims for it.
 
 Such a frontier may claim an applied prefix over data that was never applied,
 which hides a real gap from the convergence checks and lets the unapplied

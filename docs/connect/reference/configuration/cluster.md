@@ -71,6 +71,15 @@ cluster.listen_addresses = [192.168.50.174]
 
 In this cases the port will be the value of the [cluster.peer_port](#cluster.peer_port) option.
 
+An IPv6 address takes the form `[address]:port`. It needs both the brackets and the port. *Since 1.3.0.*
+
+```text
+cluster.listen_addresses = [fd00::1]:18086
+cluster.listen_addresses = [fd00::1]:18086, 192.168.50.174:18086
+```
+
+A value that Bondy cannot read stops the start with a message that names the option. Examples are an address left empty by a stray comma, and an IPv6 address without brackets or without a port.
+
 If this option is provided, Bondy will ignore [cluster.peer_ip](#cluster.peer_ip) and [cluster.peer_port](#cluster.peer_port) but notice that  [cluster.peer_port](#cluster.peer_port) might still be required for some discovery strategies used by [Peer Discovery](#peer-discovery) e.g. `dns` discovery which will only discover the peer IP addresses but not the ports in which they are listening.
 
 #### Default
@@ -178,6 +187,74 @@ The wamp_relay channel's compression options.
 
 This channel is used to route RPC and PubSub requests across the cluster e.g. WAMP.
 
+## Peer plane security
+
+Cluster nodes talk to each other over the peer plane. The peer listener runs code for every peer it admits, and the peer plane carries replicated security state: users and their credentials, grants, and realm signing keys. Anyone who can connect to a listener that does not authenticate peers can run commands on the node.
+
+Bondy refuses to start a node whose peer listener admits peers that have not authenticated, when either of these holds:
+
+* the peer listener binds an address that is not loopback. The address comes from [cluster.listen_addresses](#cluster.listen_addresses), from [cluster.peer_ip](#cluster.peer_ip), or from the host of the node name;
+* [cluster.peer_discovery.enabled](#cluster.peer_discovery.enabled) is `on`.
+
+The listener admits only authenticated peers with either of these settings, or with both:
+
+* **Peer authentication:** [cluster.peer_auth.methods](#cluster.peer_auth.methods) is set and does not contain `anonymous`.
+* **Mutual TLS:** [cluster.tls.enabled](#cluster.tls.enabled) is `on`, and [cluster.tls.server.verify](#cluster.tls.server.verify) and [cluster.tls.client.verify](#cluster.tls.client.verify) are both `verify_peer`.
+
+The check runs at node start, before the peer listener opens. A node that fails it logs an error and stops. No setting turns the refusal into a warning. The check reads the configuration of the node it runs on, so set the same methods and keys on every node.
+
+A node with [`cluster.enabled = off`](#cluster.enabled) starts no peer listener and is not checked. A node whose listener binds only loopback, with peer discovery off, is not checked either: a local user of that host can still reach its listener.
+
+::: warning Keep the peer port on a private network
+Authentication decides who may connect. It does not make the peer port safe to publish. Bind the peer listener to a private interface, and do not route the port to a network that other tenants or the internet can reach.
+:::
+
+### Peer authentication
+
+*Since 1.3.0.*
+
+@[config](cluster.peer_auth.methods,string,N/A,v1.3.0)
+
+The peer authentication methods this node accepts, strongest first, as a comma-separated list. A peer proves that it holds the key of a method before the node reads any other frame from it. When the option is not set, the node asks for no proof.
+
+|Method|Key|
+|---|---|
+|`hmac_secret`|One shared key, [cluster.peer_auth.secret](#cluster.peer_auth.secret).|
+|`gossip_keyring`|Shared keys that you can rotate, [cluster.peer_auth.keyring](#cluster.peer_auth.keyring).|
+|`cryptosign`|An Ed25519 key per node. No `bondy.conf` option holds its keys: set `partisan.peer_auth_cryptosign` in `advanced.config`.|
+|`anonymous`|No authentication. A list that contains it admits every peer.|
+
+```text
+cluster.peer_auth.methods = hmac_secret
+cluster.peer_auth.secret = <64 hexadecimal characters>
+```
+
+Set the same methods and keys on every node of the cluster. A node that requires authentication and a node that does not cannot connect.
+
+::: warning Peer authentication does not protect the traffic
+Peer authentication does not encrypt or sign the traffic that follows it. Someone on the network path between two nodes can read that traffic and add frames to it. Use peer authentication alone only on a private network. Elsewhere, also set [`cluster.tls.enabled = on`](#cluster.tls.enabled).
+:::
+
+@[config](cluster.peer_auth.secret,string,N/A,v1.3.0)
+
+The shared key of the `hmac_secret` method. A key is at least 16 printable ASCII characters with no whitespace. Use 32 random bytes in hexadecimal, for example the output of `openssl rand -hex 32`.
+
+A `bondy.conf` with a shorter key, or with a key and no [cluster.peer_auth.methods](#cluster.peer_auth.methods), stops the start.
+
+@[config](cluster.peer_auth.keyring,string,N/A,v1.3.0)
+
+The shared keys of the `gossip_keyring` method, as a comma-separated list. Each key follows the rules of [cluster.peer_auth.secret](#cluster.peer_auth.secret) and contains no comma. The node signs with the first key and accepts a proof made with any key of the list.
+
+To rotate a key:
+
+1. Add the new key at the end of the list on every node.
+2. Move it to the front of the list on every node.
+3. Remove the old key on every node.
+
+The node reads `bondy.conf` when it starts, so a change to the list takes effect at the next start of each node.
+
+### TLS
+
 @[config](cluster.tls.enabled,on|off,off,v0.8.5)
 
 If enabled then the cluster connection will be established over TLS (making the remaining TLS options mandatory). Otherwise, it will be established over TCP/IP.
@@ -187,15 +264,13 @@ The default value is `off`.
 Enable this option for production use.
 :::
 
-@[config](cluster.tls.allow_insecure,on|off,off,v1.0.0)
+@[configRemoved](cluster.tls.allow_insecure,Set cluster.peer_auth.methods and the key of the method instead,v1.3.0)
 
-Bondy's Partisan peer plane is plaintext and unauthenticated by default (`cluster.tls.enabled = off`, and `verify_none` even when TLS is on) — an on-path attacker could otherwise read or modify replicated credentials and realm signing keys, and a rogue peer could inject security state. When automatic peer discovery (`cluster.peer_discovery.enabled = on`) is configured but the peer plane is insecure, **Bondy refuses to start**.
-
-Set this to `on` to acknowledge the risk and downgrade the refusal to a startup warning instead — appropriate for a properly network-isolated cluster. The secure fix is to enable TLS with peer verification and a private cluster CA, as documented below.
+The option turned the refusal to start on an unauthenticated peer plane into a warning. A node whose `bondy.conf` sets it does not start. A cluster that used it to run a plaintext peer plane on a private network sets [cluster.peer_auth.methods](#cluster.peer_auth.methods) and [cluster.peer_auth.secret](#cluster.peer_auth.secret) instead. See [Peer plane security](#peer-plane-security).
 
 @[config](cluster.tls.server.verify,verify_peer|verify_none,verify_none,v1.0.0-rc.1)
 
-Whether the server side of the cluster TLS connection verifies the peer's certificate against the configured CA. Set to `verify_peer` with a private cluster CA for a secure peer plane — this, together with `cluster.tls.enabled = on`, is what `cluster.tls.allow_insecure` above is guarding against skipping.
+Whether the server side of the cluster TLS connection verifies the peer's certificate against the configured CA. With `verify_peer` the node also refuses a peer that presents no certificate. Set `verify_peer` on both sides, with a private cluster CA, so that only your own nodes pass verification. Bondy does not check that the CA is private.
 
 @[config](cluster.tls.client.verify,verify_peer|verify_none,verify_none,v1.0.0-rc.1)
 
@@ -295,8 +370,8 @@ Whether Bondy searches for peer nodes using the strategy configured below, and j
 
 Discovery only adds members. A member that a later lookup stops reporting (a Kubernetes pod that is not Ready, for example) is not removed: a node leaves the cluster only through [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) or through its own shutdown when [cluster.automatic_leave](#cluster.automatic_leave) is on.
 
-::: warning A discovering node requires a secure peer plane
-When this setting is `on`, Bondy refuses to start unless `cluster.tls.enabled` is `on` and both `cluster.tls.server.verify` and `cluster.tls.client.verify` are `verify_peer`. Set [cluster.tls.allow_insecure](#cluster.tls.allow_insecure) to `on` to downgrade the refusal to a startup warning.
+::: warning A discovering node requires authenticated peers
+When this setting is `on`, Bondy refuses to start unless the peer listener admits only authenticated peers: through [cluster.peer_auth.methods](#cluster.peer_auth.methods), or through TLS with `verify_peer` on both sides. See [Peer plane security](#peer-plane-security).
 :::
 
 @[config](cluster.peer_discovery.type,dns&#124;list,N/A,v0.8.6)
@@ -332,6 +407,14 @@ cluster.peer_discovery.config.node_basename = bondy
 The array form of the same mechanism, for a strategy parameter that takes a list rather than a single value — for example, the `list` strategy's `addresses`. Each address is a full node name with a port, `name@host:port`; a bare `host:port` makes the strategy fail with `badarg`:
 
 ```text
+cluster.peer_discovery.config.addresses.1 = bondy1@10.0.0.1:18086
+cluster.peer_discovery.config.addresses.2 = bondy2@10.0.0.2:18086
+```
+
+Give each item a name of its own, such as `1` and `2`. Two lines with the same name are one key, and Bondy then reads only the last of them.
+
+```text
+# Wrong: Bondy reads only the second address.
 cluster.peer_discovery.config.addresses._ = bondy1@10.0.0.1:18086
 cluster.peer_discovery.config.addresses._ = bondy2@10.0.0.2:18086
 ```

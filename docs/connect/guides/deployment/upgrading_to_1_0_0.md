@@ -13,7 +13,7 @@ related:
     - text: "Cluster Configuration Reference"
       type: "Reference"
       link: "/connect/reference/configuration/cluster"
-      description: "Partisan peer-plane TLS and the cluster.tls.allow_insecure startup gate."
+      description: "Peer authentication, peer-plane TLS and the check that a node makes at start."
     - text: "Running a Cluster"
       type: "Guide"
       link: "/connect/guides/deployment/running_a_cluster"
@@ -191,8 +191,8 @@ If you're running (or moving to) more than one node, join them into a cluster no
 `cluster.enabled` defaults to `on`. A node that runs alone with clustering on never compacts its history. Under the default fence policy (`db.oplog.aae = on`, `db.oplog.aae.fence.on_isolation = refuse`), it also refuses every authentication, anonymous included, from its first boot: only an anti-entropy round that reaches a peer confirms its security tables, and a node with no peer never completes one. Set `cluster.enabled = off` in the `bondy.conf` of a node meant to run alone, and keep the default `on` on every member of a cluster. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering), which also explains why a node that ran with `off` can later join only nodes with empty data directories.
 :::
 
-::: warning Auto-clustering nodes with an insecure Partisan peer plane
-If `cluster.peer_discovery.enabled = on` and the Partisan peer plane isn't secured (TLS off, or TLS on without peer certificate verification), 1.0.0 **refuses to start** rather than cluster over an unauthenticated connection. Configure `cluster.tls.enabled = on` with `verify_peer` and a private cluster CA, or set `cluster.tls.allow_insecure = on` to acknowledge the risk explicitly. See the [Cluster Configuration Reference](/connect/reference/configuration/cluster).
+::: warning Clustered nodes require authenticated peers
+A clustered node **refuses to start** when its peer listener admits peers that have not authenticated, and either the listener binds an address that is not loopback or `cluster.peer_discovery.enabled` is `on`. Set `cluster.peer_auth.methods` and the key of the method on every node, or configure `cluster.tls.enabled = on` with `verify_peer` on both sides and a private cluster CA. Releases 1.0.0 to 1.2.1 checked only nodes with peer discovery on and accepted `cluster.tls.allow_insecure = on`; 1.3.0 removes that option. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 :::
 
 ### 7. Import the backup file
@@ -303,4 +303,4 @@ You now have a 1.0.0 deployment that runs on the new storage engine. Your realms
 - [Architecture](/connect/concepts/architecture) — the storage and replication model behind `bondy_db`, `bondy_oplog`, and `bondy_mst`.
 - [Data Storage & Active Anti-entropy Configuration Reference](/connect/reference/configuration/data_storage) — the `db.*` configuration surface that replaces `store.*` and `oplog.*`.
 - [Running a Cluster](/connect/guides/deployment/running_a_cluster) — forming the new cluster before you import.
-- [Cluster Configuration Reference](/connect/reference/configuration/cluster) — the Partisan peer-plane TLS options and the `cluster.tls.allow_insecure` gate.
+- [Cluster Configuration Reference](/connect/reference/configuration/cluster) — peer authentication, the peer-plane TLS options and the check that a node makes at start.

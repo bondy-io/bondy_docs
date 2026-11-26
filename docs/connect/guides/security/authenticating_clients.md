@@ -81,7 +81,7 @@ If the result is `"disabled"`, call [`bondy.realm.security.enable`](/connect/ref
 
 ## 3. Create a group and grant it permissions
 
-Grant permissions to a group, then make each user a member. A session's `authrole` is the user's group, so a user with no group authenticates with the role `undefined`.
+Grant permissions to a group, then make each user a member. A session's `authrole` is the user's group. A user with no group opens a session with no role, and the `WELCOME` then has no `authrole`.
 
 ```bash
 ./wick --url ws://localhost:18080/ws --realm com.leapsight.bondy \
@@ -226,7 +226,7 @@ For `wamp-scram`, use a client library that implements it. The client sends `HEL
   "authmethod": "cryptosign",
   "authprovider": "com.leapsight.bondy",
   "authrole": "app_clients",
-  "x_authroles": ["app_clients"],
+  "_authroles": ["app_clients"],
   ...
 }
 ```
@@ -277,6 +277,8 @@ The router answers a failed authentication with `ABORT`:
 
 - **`wamp.error.not_auth_method`** — the realm enables none of the methods in the `HELLO`. Check that the realm lists the method (step 1) and that the client requests it.
 - **`wamp.error.authentication_failed`** with the message `Authentication failed.` — the router refused the user or the credential.
+
+A `HELLO` with no `authid` requests an anonymous session, whatever its `authmethods` lists. When the realm does not allow `anonymous`, the router answers with `wamp.error.authentication_failed`, not `wamp.error.not_auth_method`. Send the `authid` with every method other than `anonymous`.
 
 The router answers an unknown user in the same way as an existing user that it refuses, so that the reply does not tell a client whether the user exists. These causes all end in `wamp.error.authentication_failed`:
 

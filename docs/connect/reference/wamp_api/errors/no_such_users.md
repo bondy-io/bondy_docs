@@ -1,7 +1,7 @@
 # bondy.error.no_such_users
-Bondy 1.0.0 does not return this error URI.
+Bondy does not return this error URI.
 
 ## Description
 The condition is a call to [`bondy.source.add`](/connect/reference/wamp_api/source) whose `usernames` names a user that does not exist.
 
-The caller of a procedure that meets this condition receives [`bondy.error.internal_error`](/connect/reference/wamp_api/errors/internal_error) instead. The error carries a `trace_id` and no detail about the condition.
+The caller receives [`wamp.error.no_such_principal`](/connect/reference/wamp_api/errors/wamp_no_such_principal) instead, and `details.usernames` names the users. Before 1.3.0, Bondy returned `bondy.error.internal_error`.

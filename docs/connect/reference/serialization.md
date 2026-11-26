@@ -16,7 +16,8 @@ related:
 How Bondy encodes and decodes values on the binary serializations, where a
 format distinguishes things that Bondy's internal representation does not,
 and what Bondy does with a message that does not decode. A client choosing
-MessagePack or CBOR needs every rule; a JSON client needs only the
+MessagePack or CBOR needs every rule. A JSON client needs the
+[Text and bytes](#text-and-bytes), [Empty arguments](#empty-arguments),
 [JSON](#json) and [Payload Passthru Mode](#payload-passthru-mode) sections.
 
 ## Text and bytes
@@ -26,10 +27,12 @@ MessagePack and CBOR each have two string types: a text string (MessagePack
 type 2). Bondy holds both as the same thing, a sequence of bytes, so when it
 encodes one it chooses the type from the content:
 
-| Value | MessagePack | CBOR |
-|---|---|---|
-| Valid UTF-8 | `str` | text string |
-| Not valid UTF-8 | `bin` | byte string |
+| Value | MessagePack | CBOR | JSON |
+|---|---|---|---|
+| Valid UTF-8 | `str` | text string | string |
+| Not valid UTF-8 | `bin` | byte string | binary string |
+
+JSON has no type for bytes. The binary string is the conversion that the WAMP specification defines for its JSON serialization: a string that starts with the character `\u0000`, followed by the Base64 text of the bytes. Bondy reads a JSON string of that form as the bytes, so a CBOR or MessagePack peer receives a byte string. A JSON string that starts with `\u0000` and is not Base64 stays a string. Bondy writes a value whose first byte is 0 as a binary string, also when the value is valid UTF-8, because a peer reads any string that starts with `\u0000` as bytes.
 
 This applies to every string Bondy writes: URIs, authentication methods,
 error messages, map keys, and payload values. The `bondy_connect_sdk` Erlang
@@ -38,9 +41,25 @@ client encodes through the same rule.
 On decode both types become the same value, so the distinction a client sent
 does not survive a round trip through Bondy's decoder. Bondy decodes every
 MessagePack message in full, so a MessagePack `bin` whose bytes happen to be
-valid UTF-8 reaches the other peer as a `str`. Send binary data that must stay
-binary in a form that is not valid UTF-8, or encode it (for example as
-Base64) inside a string.
+valid UTF-8 reaches the other peer as a `str`. The same holds for a JSON
+binary string whose bytes are valid UTF-8: a peer on another serializer
+receives it as text. Send binary data that must stay binary in a form that is not valid
+UTF-8, or encode it (for example as Base64) inside a string.
+
+## Empty arguments
+
+Bondy does not send on an empty `Arguments` list or an empty `ArgumentsKw`
+dictionary, as the WAMP specification recommends. The rule is the same for
+every pair of serializers:
+
+| Payload received | Payload sent on |
+|---|---|
+| `[]` | none |
+| `[]` and `{}` | none |
+| Arguments and `{}` | The arguments alone |
+| `[]` and a dictionary that is not empty | Unchanged. The empty list holds the position of `Arguments`. |
+
+A receiver therefore cannot tell an empty `Arguments` list from no arguments.
 
 ## MessagePack
 

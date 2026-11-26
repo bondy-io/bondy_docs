@@ -29,7 +29,7 @@ Bondy will use the following environment variables to configure the node identit
 |Variable Name|Description|Default|
 |---|---|---|
 |`BONDY_ERL_NODENAME`|Name of the Bondy node.|`bondy`|
-|`BONDY_ERL_DISTRIBUTED_COOKIE`|Erlang distributed cookie to be used to connect a remote shell to a Bondy node|`bondy`|
+|`BONDY_ERL_DISTRIBUTED_COOKIE`|The Erlang distribution cookie, used by the `bondy-connect` commands that attach to a running node. See [distributed_cookie](/connect/reference/configuration/node#distributed_cookie).|Not set: the node creates a random cookie at its first start|
 |`BONDY_ETC_DIR`|The directory that holds `bondy.conf`. The Bondy process needs read and write access to this directory.|See [File Location](#file-location) section below|
 |`BONDY_DATA_DIR`|The directory where Bondy will store its embedded database. Check the relevant requirements in the [Operating System Configuration](#operating-system-configuration) section below|`./data`|
 |`BONDY_LOG_DIR`|The directory where Bondy will write any defined logs|`./log`|

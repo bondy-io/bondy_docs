@@ -135,7 +135,7 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided usernames doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_users`](/connect/reference/wamp_api/errors/no_such_users).
+* [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when a username in `usernames` does not exist. `details.usernames` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 
 #### Examples

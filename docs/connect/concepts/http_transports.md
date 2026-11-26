@@ -266,7 +266,7 @@ All transport endpoints return JSON error bodies:
 | 400 | `no_supported_protocol` | The `protocols` array in `/open` doesn't contain a supported protocol |
 | 400 | `invalid_json` | The request body is not valid JSON |
 | 400 | `method_not_allowed` | The request uses a method the endpoint does not accept |
-| 400 | `message_error` | The body of a `/send` request is not a valid WAMP message |
+| 400 | `message_error` | A `/send` request arrived after the router ended the session, while its last message waits for the client |
 | 401 | `unauthorized` | The ticket cookie is missing, invalid, or doesn't match the session |
 | 403 | `csrf_validation_failed` | The `X-CSRF-Token` header is missing or doesn't match the CSRF cookie |
 | 404 | `transport_not_found` | The `transport_id` doesn't correspond to an active session |
@@ -306,4 +306,4 @@ A long-poll client is not connected at all between polls, and an SSE stream can 
 - A message older than `message_ttl` is not delivered: a poll skips it and the periodic sweep removes it.
 - The router's messages and the synchronous replies to the client's own messages, such as an inline `ERROR`, share one queue, in the order they were produced.
 
-When the router ends a session with `ABORT` or `GOODBYE`, Bondy queues the terminal message, hands it to a long-poll request that is waiting at that moment, and then closes the session. A long-poll client that is between polls at that moment does not receive the terminal message: its next poll answers `404` with `transport_not_found`. A poll that is waiting when the session dies gets the same answer.
+When the router ends a session with `ABORT` or `GOODBYE`, Bondy queues that last message after anything still waiting and closes the WAMP session. The transport stays until long-poll requests or an SSE stream have delivered everything up to and including the last message, and then ends. A client that is between polls, or reconnecting its stream, gets the last message from its next request, and the request after that answers `404` with `transport_not_found`. Nothing the router queued after the last message is delivered. If no request comes within 10 seconds of the close or of the last delivery, Bondy drops the message and ends the transport. A poll that is waiting when the transport ends for any other reason, such as the inactivity timeout, answers `204`, and the next one `404`.

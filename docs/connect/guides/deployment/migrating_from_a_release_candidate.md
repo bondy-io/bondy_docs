@@ -1,7 +1,7 @@
 ---
 outline: [2,3]
 related:
-    - text: "What's New in 1.2"
+    - text: "What's New in 1.3"
       type: "Overview"
       link: "/connect/whats_new"
       description: "What changed between 1.0.0 and this release."
@@ -171,7 +171,9 @@ Files written for a release candidate before `1.0.0-rc.65` can also set `erlang.
 
 A node that runs alone sets `cluster.enabled = off`. The key defaults to `on`. A single node left on `on` never compacts its history. Under the default fence settings, it also refuses every authentication from its first boot: only an anti-entropy round that reaches a peer confirms its security tables, and a node with no peer never completes one. Keep the default on every member of a cluster. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
 
-A node with `cluster.peer_discovery.enabled = on` refuses to start on a peer plane without TLS and peer verification, unless you set `cluster.tls.allow_insecure = on`. See the [Cluster Configuration Reference](/connect/reference/configuration/cluster).
+A clustered node refuses to start when its peer listener admits peers that have not authenticated, and either the listener binds an address that is not loopback or `cluster.peer_discovery.enabled` is `on`. Set `cluster.peer_auth.methods` and the key of the method on every node, or turn on cluster TLS with `verify_peer` on both sides. No setting turns the refusal off: `cluster.tls.allow_insecure`, which 1.0.0 to 1.2.1 accepted, is removed in 1.3.0. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+
+No release sets the Erlang distribution cookie to a fixed value. A tool that attaches to a node with the cookie `bondy` no longer connects. See [distributed_cookie](/connect/reference/configuration/node#distributed_cookie).
 
 ### `advanced.config`
 
@@ -261,7 +263,7 @@ The `on_create` and `on_delete` registration and subscription meta events are no
 
 - `REGISTER.Options.invoke` accepts only `single`, `roundrobin`, `random`, `first` and `last`. For any other value, such as `jump_consistent_hash`, `queue_least_loaded`, `queue_least_loaded_sample`, `jch`, `qll` or `qlls`, Bondy ends the session with `ABORT` and `wamp.error.protocol_violation`.
 - The `_routing_key` option of `CALL`, `CANCEL` and `PUBLISH` is removed. A partitioned call sets `runmode = "partition"` and names its key with `rkey`. Bondy routes it by a consistent hash of `rkey`. Without `rkey`, the call fails with `wamp.error.invalid_argument`.
-- A peer announces `call_canceling` in `HELLO` to get it. Bondy no longer assumes a feature that the peer did not announce. A `CANCEL` in `kill` or `killnowait` mode to a callee that did not announce `call_canceling` acts as `skip`.
+- A peer announces `call_canceling` in `HELLO` to get it. Bondy no longer assumes `call_canceling`, `progressive_call_results` or `progressive_call_invocations` for a peer that did not announce them. Bondy does not check the other features: it accepts `match` from a subscriber that did not announce `pattern_based_subscription`, and it forwards the `ppt_*` options whatever the peers announced. A `CANCEL` in `kill` or `killnowait` mode to a callee that did not announce `call_canceling` acts as `skip`.
 - A `CANCEL` in `kill` mode that the caller is not allowed to make gets no reply, and the call continues.
 - `PUBLISH` applies `eligible_authid`, `eligible_authrole`, `exclude_authid` and `exclude_authrole`. An empty `eligible` list delivers to no subscriber.
 
@@ -337,7 +339,7 @@ Load each specification on a test node before the cut-over. See the [API Gateway
 *Changed in 1.0.0.*
 
 - A request with more than 100 query-string parameters or form fields gets `400`. The limit is Cowboy's default, and Bondy does not change it. It applies to API Gateway routes, the Admin API, the OAuth2 token endpoint and the OIDC endpoints.
-- Every `http` listener offers HTTP/2. Set `listeners.$name.http.versions = 1.1` to turn it off on one listener. One HTTP/2 connection carries many requests, so an alarm that counts connections counts fewer than the requests.
+- Every `http` listener offers HTTP/2. Set `listeners.$name.http.versions = 1.1` to turn it off on one listener. One HTTP/2 connection carries many requests, so an alarm that counts connections counts fewer than the requests. From 1.3.0, a listener with a WebSocket service also serves WebSocket on HTTP/2, and one connection then carries several WAMP sessions.
 - An `http` listener honours forwarding headers only when `listeners.$name.proxy_protocol = on` and the socket peer is inside `listeners.$name.proxy_protocol.trusted_proxies`. See [Proxy protocol and forwarded headers](/connect/reference/configuration/listeners#trusted-proxies).
 
 ## 5. Update realm authentication settings
@@ -380,7 +382,7 @@ Your configuration passes `migrate_conf.escript check`, and your clients call pr
 
 ## See also
 
-- [What's New in 1.2](/connect/whats_new) — the changes between 1.0.0 and this release.
+- [What's New in 1.3](/connect/whats_new) — the changes between 1.0.0 and this release.
 - [Upgrading to 1.0.0](/connect/guides/deployment/upgrading_to_1_0_0) — move your data from a release candidate.
 - [Network Listeners](/connect/reference/configuration/listeners) — every `listeners.$name.*` key.
 - [WAMP Administration API](/connect/reference/wamp_api/index) — the arguments of every procedure.

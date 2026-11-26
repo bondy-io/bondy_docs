@@ -433,10 +433,103 @@ When a raw-socket connection process hibernates to reclaim memory.
 
 Overrides the value of the `server` header an HTTP listener sends.
 
-@[config](listeners.$name.auth_timeout,duration|infinity,5s,v1.0.0)
+@[config](listeners.$name.auth_timeout,duration|infinity,,v1.0.0)
 
-`bridge_relay` listeners only: how long a connected peer router has to
-authenticate before the connection is dropped. Other protocols ignore it.
+How long a connection may stay without a session. For a WAMP client the time
+starts when a RawSocket connection is ready (after the TLS handshake and the
+PROXY header, which have their own limits), when a WebSocket is upgraded,
+or when an HTTP SSE or long-poll transport is opened, and ends when the
+session opens.
+
+- A WAMP client, over WebSocket, RawSocket, HTTP SSE or long-poll, that has no
+  session when the time runs out gets `ABORT` with reason
+  `wamp.error.timeout`, and Bondy closes the connection. This covers a client
+  that never sends `HELLO` and one that never answers the `CHALLENGE`. The
+  default is `30s`. A listener that serves only machines can set a few
+  seconds; a client that waits for a person, such as one that asks for a
+  password after the `CHALLENGE`, needs the default or more.
+- A `bridge_relay` listener drops a peer router that has not authenticated.
+  The default is `5s`.
+
+A RawSocket client that has not sent its 4-octet handshake when the time runs
+out gets no `ABORT`, because no serializer is agreed yet: Bondy closes the
+connection. `infinity` sets no limit.
+
+### The authentication fence of a listener {#authentication-fence}
+
+Each listener states whether the
+[authentication freshness fence](/connect/concepts/authentication_freshness_fence)
+applies to the authentications that arrive on it. A listener has no policy and
+no freshness bound of its own. Where the fence applies, the node settings
+decide: [`db.oplog.aae.fence.on_isolation`](/connect/reference/configuration/data_storage#db.oplog.aae.fence.on_isolation)
+and [`db.oplog.aae.fence.max_lag`](/connect/reference/configuration/data_storage#db.oplog.aae.fence.max_lag).
+
+@[config](listeners.$name.auth_fence,on|off,,v1.3.0)
+
+Whether the fence applies to authentications that arrive on this listener.
+
+- **`on`**: the fence applies to every authentication on the listener.
+- **`off`**: the fence applies to none. The node accepts every authentication
+  on the listener and does not consult its policy.
+- **Not set**: the fence applies to every authentication. A listener whose
+  services include `admin_api` has one exception: the fence does not apply to
+  an authentication into the master realm. The API reports this case as mode
+  `master_realm`.
+
+The built-in `admin` listener serves `admin_api` and `wamp_ws` and sets no
+value. An operator can therefore obtain a master-realm token on it, or open a
+master-realm WAMP session, while the fence refuses. A user of any other realm
+on the same listener stays fenced.
+
+Where the fence does not apply, the node authenticates against a copy of users
+and grants that can miss a change made on another node. An administrator whose
+access was revoked on another node can log in there until the nodes
+synchronise. `listeners.admin.auth_fence = on` fences operators too. The
+internal admin socket needs no credentials, so it still gives access to the
+node.
+
+#### Reading and changing the setting at runtime
+
+Two WAMP procedures read and change the setting of one listener on the node
+that answers. Both are callable only from the master realm.
+
+```
+bondy.listener.auth_fence.get("wamp_tcp")
+bondy.listener.auth_fence.set("wamp_tcp", false)
+```
+
+Both procedures return the state of the listener after the call.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `listener` | string | The listener name. |
+| `mode` | string | `on`, `off` or `master_realm`. |
+| `admits` | boolean | Whether the node now accepts an authentication that the fence applies to. With mode `off` the value is `true`. |
+
+The second argument of `set` is one of three values.
+
+| Value | Effect |
+|---|---|
+| `true` | Sets mode `on`. |
+| `false` | Sets mode `off`. |
+| `null` | Returns the listener to its configured setting. |
+
+- The next authentication on the listener reads the new setting.
+- The change applies only to the node that answers.
+- The node does not write the change to `bondy.conf`. A restart returns the
+  listener to its configured setting.
+- The node logs the change at `notice` level.
+
+| Error | When |
+|---|---|
+| `wamp.error.not_authorized` | The caller is not in the master realm. |
+| `bondy.error.not_found` | The name is not a listener of the node. |
+| `bondy.error.invalid_value` | The second argument of `set` is not `true`, `false` or `null`. The node changes nothing. |
+
+The same calls are `GET` and `PUT /listeners/:name/auth_fence` on the
+[Admin HTTP API](/connect/reference/http_api/index#listeners).
+[`bondy.cluster.auth_fence.get`](/connect/reference/wamp_api/cluster#read-the-authentication-fence)
+returns the state of every listener of a node in one call.
 
 ### Proxy protocol and forwarded headers {#trusted-proxies}
 
@@ -581,6 +674,14 @@ is listed. On a plaintext listener, listing `2` enables the HTTP/2
 prior-knowledge and Upgrade paths. Set `1.1` alone to switch HTTP/2 off for
 a listener.
 
+A listener that lists `2` and has a WebSocket service serves WebSocket on
+HTTP/2 too, with no further setting. One HTTP/2 connection then carries up
+to [`max_concurrent_streams`](#listeners.$name.http.max_concurrent_streams)
+WebSockets, each a WAMP session of its own. On such a listener
+`max_connections` limits connections and not sessions. A request to open a
+WebSocket on a path that is not a WebSocket path gets `405`. *Since 1.3.0.*
+Before, such a listener served WebSocket on HTTP/1.1 only.
+
 @[config](listeners.$name.http.idle_timeout,duration,15s,v1.0.0)
 
 How long a connection with no incoming traffic is kept before Cowboy closes
@@ -630,7 +731,8 @@ raw-socket [`linger.timeout`](#listeners.$name.linger.timeout).
 
 Maximum number of concurrent streams (in-flight requests) a single HTTP/2
 client connection may have open. Bondy sets no default: unset, Cowboy
-advertises `100`.
+advertises `100`. A WebSocket on an HTTP/2 connection is one stream, so this
+is also the number of WAMP sessions one HTTP/2 connection can carry.
 
 One HTTP/2 connection carries many requests. Anything that counts
 connections — `max_connections`, a connection-count alarm, a load

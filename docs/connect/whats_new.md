@@ -11,13 +11,52 @@ related:
       description: "Move your data from a release candidate to a new cluster."
 ---
 
-# What's New in 1.2
+# What's New in 1.3
 
-This page lists the changes between Bondy Connect 1.0.0 and 1.2. It covers releases 1.0.1, 1.0.2, 1.1.0, 1.2.0 and 1.2.1. Each section starts with the changes that need action from you.
+This page lists the changes between Bondy Connect 1.0.0 and 1.3. It covers releases 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.2.1 and 1.3.0. Each section starts with the changes that need action from you.
 
 ::: tip Coming from a release candidate?
 A deployment that runs a 1.0.0 release candidate has more to change: configuration keys, the WAMP and HTTP APIs, and the realm authentication rules. Follow [Migrating from a Release Candidate](/connect/guides/deployment/migrating_from_a_release_candidate). It includes every change on this page.
 :::
+
+## 1.3.0
+
+This is a security release. It closes two ways to run commands on a node from the network: through the cluster peer port, and through the Erlang distribution port with a cookie that every installation shared. Upgrade every node.
+
+- **A clustered node requires authenticated peers.** The cluster peer listener accepted a connection from anyone who could reach the port. A node now refuses to start unless that listener admits only authenticated peers.
+- **Peer authentication with a shared key.** A cluster can now authenticate its nodes with two lines of configuration and no certificates.
+- **No fixed Erlang cookie.** Each node creates a random cookie of its own unless you set one.
+- **WebSocket over HTTP/2.** A listener that offers HTTP/2 serves WAMP over WebSocket on it.
+- **`cluster.listen_addresses` takes several addresses, and IPv6.**
+
+### Action required
+
+::: warning A `prefix` grant covers more URIs
+Review every grant whose `match` is `prefix` and whose URI does not end with a dot, before you upgrade.
+
+A `prefix` grant now matches as WAMP defines prefix matching, the rule that `prefix` registrations and subscriptions follow: the grant covers every URI that starts with its pattern, and the match does not stop at a URI component. A grant on `com.app.order` covered `com.app.order.create` and now also covers `com.app.orders_admin.delete`. Bondy reports nothing when a grant widens.
+
+To keep a grant on the URIs below one component, end its URI with a dot: `com.app.order.`. A grant whose URI ends with a dot covers the same URIs as before. The empty URI still covers every URI.
+:::
+
+- **Authenticate the peers of every clustered node.** A node refuses to start when its cluster peer listener admits peers that have not authenticated, and one of these holds: the listener binds an address that is not loopback, or [`cluster.peer_discovery.enabled`](/connect/reference/configuration/cluster#cluster.peer_discovery.enabled) is `on`. Before, the listener accepted a connection from anyone who could reach the port, and such a connection could run commands on the node and join the cluster. Before, a node refused to start only when peer discovery was on and cluster TLS did not verify peers. Choose one of these, on every node:
+  - **Peer authentication**, new in this release. Set [`cluster.peer_auth.methods = hmac_secret`](/connect/reference/configuration/cluster#cluster.peer_auth.methods) and the same [`cluster.peer_auth.secret`](/connect/reference/configuration/cluster#cluster.peer_auth.secret), for example the output of `openssl rand -hex 32`. A peer proves that it holds the key before the node reads any other frame from it. Peer authentication does not encrypt or sign the traffic that follows: someone on the network path between two nodes can read that traffic and add frames to it. Use it alone only on a private network, and add `cluster.tls.enabled = on` elsewhere.
+  - **Mutual TLS.** Set `cluster.tls.enabled = on` with `cluster.tls.server.verify = verify_peer` and `cluster.tls.client.verify = verify_peer`, and use a private cluster CA. See [Running a Cluster](/connect/guides/deployment/running_a_cluster#_2-secure-the-peer-plane).
+  - **`cluster.enabled = off`** on a node that runs alone. Such a node starts no peer listener.
+
+  Stop the whole cluster and start it with the new configuration: a node that requires authentication and a node that does not cannot connect. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+- **Remove `cluster.tls.allow_insecure`.** The option is gone, and a node whose `bondy.conf` sets it refuses to start. A cluster that used it to run a plaintext peer plane on a private network sets `cluster.peer_auth.methods` and `cluster.peer_auth.secret` instead.
+- **Check every tool that attaches to a node with the cookie `bondy`.** No release sets the Erlang distribution cookie to a fixed value any more. The Docker images and the `prod_named` release set it to `bondy`. A node now reads its cookie from `$HOME/.erlang.cookie` (`/bondy/.erlang.cookie` in the images), and writes a random cookie there at its first start unless you set `BONDY_ERL_DISTRIBUTED_COOKIE`. Bondy uses the cookie only for the `bondy-connect` commands that attach to the running node: `remote_console`, `ping` and `stop`. These commands work as before when the same user runs them on the node's host or inside its container. A tool that connects from elsewhere with the cookie `bondy` no longer connects: set `BONDY_ERL_DISTRIBUTED_COOKIE` to a secret value of your own on the node and use that value in the tool. See [distributed_cookie](/connect/reference/configuration/node#distributed_cookie).
+- **Make the home directory of the Bondy user writable at the first start**, or give it a cookie file that only that user can read. A container with a read-only root filesystem needs one of the two for `/bondy`.
+- **Do not publish the Erlang distribution port** (`ERL_DIST_PORT`, `27780` in the images). The cookie is its only credential, and whoever holds the cookie can run commands on the node. The port still listens on every interface.
+
+### Fixes
+
+- **One rule for prefix matching.** A `prefix` pattern matched in three ways: by string on the node of the callee or subscriber, on a URI component boundary for a callee or subscriber on another node, and on a component boundary for a grant. A call or an event could therefore match on one node and not on another. All three now follow the WAMP rule: a URI matches when it starts with the pattern. See [Prefix patterns](/connect/reference/protocols/wamp#prefix-patterns).
+- **`cluster.listen_addresses` accepts more than one address.** A node whose [`cluster.listen_addresses`](/connect/reference/configuration/cluster#cluster.listen_addresses) named more than one address did not start. Every form the option documents now works: one address or several, with or without the surrounding brackets. The option also takes IPv6 addresses, written as `[address]:port` (for example `[fd00::1]:18086`); before, no IPv6 form worked. A value that Bondy cannot read stops the start with a message that names the option.
+- **A listener that offers HTTP/2 serves WebSocket on it.** Such a listener refused a WebSocket on an HTTP/2 connection, so WAMP over WebSocket worked only on HTTP/1.1 unless you set Cowboy's `enable_connect_protocol` for the listener in `advanced.config`. A listener that offers HTTP/2 and has a WebSocket service now serves it on both HTTP versions with no further setting. One HTTP/2 connection can carry up to [`listeners.$name.http.max_concurrent_streams`](/connect/reference/configuration/listeners#listeners.$name.http.max_concurrent_streams) WebSockets (default `100`), each a WAMP session of its own. On such a listener `listeners.$name.max_connections` limits connections and not sessions.
+- **The start-up output no longer prints the Erlang cookie.**
+- **The configuration migration tool explains two more WAMP feature keys.** `wamp.broker.subscription_meta_api` was reported with a reason that said Bondy does not implement the feature, which it does. `wamp.dealer.progressive_call_invocations` was reported with no reason.
 
 ## 1.2.1
 

@@ -61,6 +61,8 @@ Use cases:
 - grant **permissions** on any to `all` | {**user** | **group** [,...]}
 - grant **permissions** on {**resource**, `exact` | `prefix` | `wildcard`} to `all` | {**user** | **group** [,...]}
 
+A resource with `match` set to `prefix` covers every URI that starts with its `uri`, as a `prefix` registration or subscription matches one. The match does not stop at a URI component: a grant on `com.app.order` covers `com.app.orders_admin.delete`. To grant the URIs below one component only, end the `uri` with a dot: `com.app.order.`. The empty `uri` covers every URI. See [Prefix patterns](/connect/reference/protocols/wamp#prefix-patterns).
+
 ##### Positional Args
 <DataTreeView :data="inputArgs" :maxDepth="10" />
 
@@ -78,7 +80,7 @@ None.
 #### Errors
 
 * [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the given roles do not exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.unknown_roles`](/connect/reference/wamp_api/errors/unknown_roles).
+* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
 
 #### Examples
@@ -167,7 +169,7 @@ None.
 #### Errors
 
 * [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the given roles do not exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.unknown_roles`](/connect/reference/wamp_api/errors/unknown_roles).
+* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
 
 #### Examples

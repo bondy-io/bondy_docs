@@ -104,7 +104,7 @@ The two keyword arguments below drive pagination.
 None.
 
 #### Errors
-Raises `bondy.error.internal_error` if this procedure did not mint `cursor`, or if an incompatible release minted it. The error does not say which of the two applies. In both cases, restart from the first page: omit `cursor`. Unlike `limit`, a cursor has no tolerant fallback: a resume position cannot be guessed.
+Raises `wamp.error.invalid_argument` if this procedure did not mint `cursor`, or if an incompatible release minted it. `details.reason` is `stale` or `malformed`. In both cases, restart from the first page: omit `cursor`. Before 1.3.0, Bondy returned `bondy.error.internal_error`. Unlike `limit`, a cursor has no tolerant fallback: a resume position cannot be guessed.
 
 ### Match a topic URI (paginated)
 ##### bondy.subscription.match(realm_uri, uri) -> page(subscription) {.wamp-procedure}

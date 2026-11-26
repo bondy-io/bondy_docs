@@ -14,10 +14,23 @@ The nodename is the node's unique identifier within a cluster (`name@host`), and
 
 @[configRemoved](distributed_cookie,Set the BONDY_ERL_DISTRIBUTED_COOKIE environment variable instead,v1.0.0)
 
-This is the [Distributed Erlang magic cookie](https://www.erlang.org/doc/reference_manual/distributed.html#security). Bondy doesn't use distributed Erlang for clustering (Partisan carries cluster traffic instead — see [Clustering](/connect/concepts/clustering)), so this is only needed to connect via an Erlang remote shell, e.g. `bondy-connect remote_console`. Like the nodename above, it's read from the `BONDY_ERL_DISTRIBUTED_COOKIE` environment variable before `bondy.conf` is parsed, not from `bondy.conf` itself.
+This is the [Distributed Erlang magic cookie](https://www.erlang.org/doc/reference_manual/distributed.html#security). Bondy nodes do not use distributed Erlang to talk to each other (Partisan carries cluster traffic instead, see [Clustering](/connect/concepts/clustering)), so a cluster needs no shared cookie. Bondy uses the cookie for one thing only: the `bondy-connect` commands that attach to the running node. These are `remote_console`, and `ping` and `stop`, which connect the same way.
 
-::: warning Security
-Change this from its default: an unchanged, publicly-known cookie lets anyone who can reach the node's distribution port attach an Erlang remote shell with full VM access.
+A node reads its cookie from the file `$HOME/.erlang.cookie` of the user that runs Bondy (`/bondy/.erlang.cookie` in the Docker images). At each start:
+
+* A node that sets `BONDY_ERL_DISTRIBUTED_COOKIE` writes that value to the file. The value replaces what the file held.
+* A node that does not set it writes a random cookie when the file is missing or empty. Otherwise it leaves the file as it is.
+
+The commands read the same file. They work with no setting when the same user runs them on the node's host or inside its container. To attach a tool from elsewhere, set `BONDY_ERL_DISTRIBUTED_COOKIE` on the node to a secret value of your own and use that value in the tool. Use a long random value, for example the output of `openssl rand -hex 32`.
+
+The home directory of the user that runs Bondy must be writable at the first start, or already hold a cookie file that only that user can read. A container with a read-only root filesystem needs one of the two for `/bondy`.
+
+On a host, other Erlang nodes of the same user account read the same file. Set `BONDY_ERL_DISTRIBUTED_COOKIE` only where the account runs Bondy alone, or leave it unset and let Bondy use the cookie the account already has.
+
+*Changed in 1.3.0.* Before, the Docker images and the `prod_named` release set the cookie to the fixed value `bondy`.
+
+::: warning Do not publish the distribution port
+The cookie is the only credential of the Erlang distribution port (`ERL_DIST_PORT`, `27780` in the Docker images), and whoever holds it can run commands on the node. The port listens on every interface. Do not publish it (`docker run -p`), and do not route it to a network that other tenants or the internet can reach. To attach a tool from another host, use an SSH tunnel.
 :::
 
 

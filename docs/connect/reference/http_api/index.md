@@ -33,6 +33,24 @@ Every route follows the same rules:
 | `PUT` | `/realms/:realm_uri/security_enabled` | [`bondy.realm.security.enable`](/connect/reference/wamp_api/realm) |
 | `DELETE` | `/realms/:realm_uri/security_enabled` | [`bondy.realm.security.disable`](/connect/reference/wamp_api/realm) |
 
+### Cluster
+
+| Method | Path | WAMP procedure |
+|---|---|---|
+| `GET` | `/cluster/auth_fence` | [`bondy.cluster.auth_fence.get`](/connect/reference/wamp_api/cluster#read-the-authentication-fence) |
+| `PUT` | `/cluster/auth_fence` | [`bondy.cluster.auth_fence.set`](/connect/reference/wamp_api/cluster#set-the-isolation-policy) |
+
+The `PUT` body is a JSON object with one key, `on_isolation`, whose value is the policy: `{"on_isolation": "proceed"}`.
+
+### Listeners
+
+| Method | Path | WAMP procedure |
+|---|---|---|
+| `GET` | `/listeners/:name/auth_fence` | [`bondy.listener.auth_fence.get`](/connect/reference/configuration/listeners#authentication-fence) |
+| `PUT` | `/listeners/:name/auth_fence` | [`bondy.listener.auth_fence.set`](/connect/reference/configuration/listeners#authentication-fence) |
+
+The `PUT` body is a JSON object with one key, `enabled`. `{"enabled": false}` turns the fence off on the listener and `{"enabled": true}` turns it on. `{"enabled": null}` returns the listener to its configured setting. A body without the key gets `400`, and a name that is not a listener gets `404`.
+
 ### Users
 
 | Method | Path | WAMP procedure |

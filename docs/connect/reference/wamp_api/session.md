@@ -47,7 +47,7 @@ None.
     :data="JSON.stringify({
         '0':{
             'type': 'session',
-            'description' : 'The calling session, extended with x_authroles and x_meta (see below).'
+            'description' : 'The calling session, extended with _authroles and _meta (see below).'
         }
     })"
 />
@@ -193,9 +193,9 @@ export default {
                     "mutable": false
                 },
                 "authrole" : {
-                    "description": "The single active authorization role for this session, derived from the authenticated user's group memberships.",
+                    "description": "The groups of the session in one string, joined with commas: the group the client asked for, or every group of the user. Null when the session has no group.",
                     "type": "string",
-                    "required": true,
+                    "required": false,
                     "mutable": false
                 },
                 "authextra" : {
@@ -212,13 +212,13 @@ export default {
                 }
             }`,
             sessionSelfExtra: `{
-                "x_authroles" : {
-                    "description": "Every authorization role assigned to the authenticated user, not just the single active \`authrole\`.",
+                "_authroles" : {
+                    "description": "The groups of the session, as a list. \`authrole\` reports the same groups in one string.",
                     "type": "array",
                     "required": true,
                     "mutable": false
                 },
-                "x_meta" : {
+                "_meta" : {
                     "description": "The user's metadata, taken from \`authextra.meta\`. An empty map for an anonymous session.",
                     "type": "dict",
                     "required": true,

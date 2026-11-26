@@ -124,7 +124,7 @@ Lifetime of a refresh token. A client uses a still-valid refresh token to obtain
 
 @[config](oauth2.refresh_token.limit,integer,25,v1.0.0-rc.38)
 
-Maximum number of refresh tokens held concurrently per user. Issuing beyond this limit retires the oldest outstanding token for that user.
+Maximum number of refresh tokens held concurrently per user. When a new token takes a user over this limit, Bondy removes the token of that user that expires soonest. Among tokens that expire in the same second, Bondy removes the one that was written first. Bondy does not remove the token that it has just issued.
 
 The value is a whole number of tokens, 1 or more. A value with a unit suffix, such as `25KB`, or `0` stops configuration generation at boot with an error that names the key. Before 1.0.1 the key accepted a size, so `25KB` meant 25600 tokens.
 

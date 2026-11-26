@@ -127,7 +127,7 @@ A subscription can match many topics by giving a URI pattern and a matching poli
 
 ### Prefix Matching
 
-Receive events from all topics with a given prefix:
+Receive events from all topics with a given prefix. As in the WAMP specification, the pattern matches every topic that starts with it, and the match does not stop at a URI component: `com.myapp.user` also matches `com.myapp.users_admin.deleted`. End the pattern with a dot, as the examples do, to match the topics below one component only.
 
 ::: code-group sdk
 
@@ -333,7 +333,8 @@ An event can tell the subscriber who published it. The publisher controls disclo
 
 - `publisher`: the publisher's session ID.
 - `publisher_authid`: the publisher's authentication ID.
-- `publisher_authrole`: the publisher's authentication role.
+- `publisher_authrole`: the publisher's authentication role. Absent when the publisher's session has no role.
+- `_publisher_guid`: the publisher's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the publisher's `WELCOME`. This is a Bondy extension.
 
 The subscriber does not need to ask for this information.
 

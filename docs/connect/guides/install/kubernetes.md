@@ -126,7 +126,16 @@ See [Running a Cluster](/connect/guides/deployment/running_a_cluster) for the fu
 
 ### 4. Secure the peer plane
 
-Bondy refuses to start with peer discovery enabled unless the peer plane is TLS-secured or the risk is explicitly acknowledged. The source tree's [`deployment/cluster-ca-bootstrap.sh`](https://github.com/bondy-io/bondy-connect/blob/develop/deployment/cluster-ca-bootstrap.sh) script bootstraps a private CA and issues one cert per node hostname — run it once against your StatefulSet's predictable pod hostnames, and mount the resulting per-pod cert, key, and shared CA cert into each pod alongside `bondy.conf`.
+Bondy refuses to start a node with peer discovery on unless its peer listener admits only authenticated peers. A pod authenticates its peers with mutual TLS, with a shared key, or with both. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+
+For a shared key, add these lines to `bondy.conf`. The file then holds a credential, so mount it from a Secret in place of the `bondy-config` ConfigMap:
+
+```text
+cluster.peer_auth.methods = hmac_secret
+cluster.peer_auth.secret = <64 hexadecimal characters>
+```
+
+A shared key does not encrypt the traffic between pods. For mutual TLS, the source tree's [`deployment/cluster-ca-bootstrap.sh`](https://github.com/bondy-io/bondy-connect/blob/develop/deployment/cluster-ca-bootstrap.sh) script bootstraps a private CA and issues one cert per node hostname — run it once against your StatefulSet's predictable pod hostnames, and mount the resulting per-pod cert, key, and shared CA cert into each pod alongside `bondy.conf`.
 
 ## Result
 

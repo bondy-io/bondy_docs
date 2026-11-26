@@ -134,7 +134,7 @@ All nodes in a cluster must run the same Bondy release. Rolling upgrades are not
 :::
 
 ::: warning Peer plane security
-The Partisan peer plane (the connections nodes use to cluster) is plaintext and unauthenticated by default. When automatic peer discovery is configured, Bondy refuses to start unless the peer plane is secured with TLS, or the risk is explicitly acknowledged for a network-isolated cluster — an insecure peer plane would otherwise let an on-path attacker read or modify replicated credentials and realm signing keys. See [Cluster Configuration](/connect/reference/configuration/cluster) for `cluster.tls.*`.
+The peer plane is the set of connections that nodes use to cluster. A node runs code for every peer it admits, and the peer plane carries replicated credentials and realm signing keys. Bondy therefore refuses to start a node whose peer listener is reachable from other hosts, or that uses peer discovery, unless the listener admits only authenticated peers. A node authenticates its peers with a shared key, with mutual TLS, or with both. Without TLS the traffic between nodes is not encrypted, so keep the peer port on a private network. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 :::
 
 ## Fault Tolerance

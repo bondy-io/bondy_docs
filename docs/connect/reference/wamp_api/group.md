@@ -71,7 +71,7 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided group name doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
+* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 
 #### Examples
@@ -145,8 +145,8 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid, or when the group name is reserved
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided group name doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the provided group name is not found. Bondy 1.0.0 returns this URI in place of [`bondy.error.unknown_group`](/connect/reference/wamp_api/errors/unknown_group).
+* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 
 #### Examples
 
@@ -210,7 +210,7 @@ None.
 
 #### Errors
 
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the provided group name is not found. Bondy 1.0.0 returns this URI in place of [`bondy.error.unknown_group`](/connect/reference/wamp_api/errors/unknown_group).
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the group name is reserved.
 
 #### Examples
@@ -403,7 +403,8 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the provided group name doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 
 #### Examples
 
@@ -469,7 +470,8 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided group names doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 
 #### Examples
 
@@ -532,7 +534,7 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when the provided group name doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided group name is not found.
 
 #### Examples
@@ -599,7 +601,7 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided group names doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_groups`](/connect/reference/wamp_api/errors/no_such_groups).
+* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the group does not exist. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
 
 #### Examples
 

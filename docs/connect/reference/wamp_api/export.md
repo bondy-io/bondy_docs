@@ -65,7 +65,7 @@ None.
 None.
 
 #### Errors
-Raises `bondy.error.internal_error` if another export or import is already running: only one runs at a time, node-wide. The error does not name the running operation. Call [`bondy.export.status`](#check-status) with `{}` to read it. Raises `bondy.error.missing_required_value` if `path` is absent.
+Raises `bondy.error.conflict` if another export or import is already running: only one runs at a time, node-wide. The message says which one runs. Before 1.3.0, Bondy returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `path` is absent.
 
 ### Check status
 ##### bondy.export.status(info) -> status {.wamp-procedure}

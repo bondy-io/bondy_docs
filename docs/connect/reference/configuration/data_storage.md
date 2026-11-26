@@ -259,7 +259,12 @@ Number of peers the sync scheduler samples from the Partisan cluster membership 
 
 ### Authentication Freshness Fence
 
-Because Bondy's storage layer has no consensus round, a partitioned node could otherwise authenticate against a stale view of the security tables. The freshness fence closes that gap.
+A node accepts a new authentication only while a completed anti-entropy round with a peer has confirmed its copy of users and grants. The options below are the node settings of that check. [Understanding the Authentication Freshness Fence](/connect/concepts/authentication_freshness_fence) explains the model and how these options combine with the listener setting.
+
+Two other settings decide whether the fence applies:
+
+- [`listeners.$name.auth_fence`](/connect/reference/configuration/listeners#listeners.$name.auth_fence) switches the fence on or off for one listener. A listener has no policy or bound of its own.
+- [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled) gives the node no peer, so the node always authenticates.
 
 @[config](db.oplog.aae.fence.max_lag,duration_time_units,60s,v1.1.0)
 
@@ -269,19 +274,21 @@ Do not set this near the anti-entropy tick period. The anti-entropy rounds that 
 
 @[config](db.oplog.aae.fence.on_isolation,refuse&#124;proceed&#124;quorum,refuse,v1.1.0)
 
-What the fence does on a node with clustering enabled that currently cannot confirm freshness with any peer — partitioned into a minority, cold-started before its first anti-entropy round completes, or running with no other member at all. A node with [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled) is **not** governed by this policy: it has no peer to lag, so it always authenticates.
+What the fence does on a node with clustering enabled that currently cannot confirm freshness with a peer: a node partitioned into a minority, cold-started before its first anti-entropy round completes, left alone because its peers stopped, or running with no other member at all. A node with [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled) is **not** governed by this policy: it has no peer to lag, so it always authenticates.
 
 ::: warning A lone node with clustering enabled is refused under `refuse`
-A single node that keeps the default `cluster.enabled = on` has no peer to confirm its freshness, so under `refuse` it refuses every authentication. Set `cluster.enabled = off` on a node meant to run alone; see [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
+A single node that keeps the default `cluster.enabled = on` has no peer to confirm its freshness, so under `refuse` it refuses every authentication on its fenced listeners. Set `cluster.enabled = off` on a node meant to run alone; see [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
 :::
 
-- **`refuse`** (secure default) — fail closed: refuse all new authentication until a peer round confirms freshness. A node restarting into an established cluster refuses only until its first sync round, typically sub-second.
-- **`proceed`** — treat unreachable peers as vacuously fresh and keep authenticating. Most available, but during a partition a stale minority node could accept a token revoked elsewhere until it heals. Not recommended for a security fence.
-- **`quorum`** — certify freshness, and so authenticate, only while connected to a majority of the expected cluster membership; a minority partition refuses even if it can still sync internally. Secure and available for the majority side. Requires a Partisan cluster.
+- **`refuse`** (secure default): admit only while the view is fresh. A node that reaches no peer refuses new authentication once its last confirmation is older than `db.oplog.aae.fence.max_lag`. A node restarting into an established cluster refuses only until its first sync round, typically sub-second.
+- **`proceed`**: admit while the view is fresh, and also while the node is connected to no peer. Most available, but a node cut off by a partition keeps authenticating against a view that may miss a credential or permission change made elsewhere, until the partition heals. When the node reaches a peer again it refuses until its first completed round. Not recommended as a permanent setting.
+- **`quorum`**: admit only while the view is fresh and the node is connected to a strict majority of the expected cluster membership. A minority partition refuses even if its nodes can still sync with each other. One node left of three is a minority, so it refuses.
+
+The node reads the policy at each authentication. You can change it on a running node with [`bondy.cluster.auth_fence.set`](/connect/reference/wamp_api/cluster#set-the-isolation-policy) or `PUT /cluster/auth_fence` on the [Admin HTTP API](/connect/reference/http_api/index#cluster). That change applies to the node that answers and is lost when the node restarts. To turn the fence on or off on one listener, use [`bondy.listener.auth_fence.set`](/connect/reference/configuration/listeners#authentication-fence).
 
 @[config](db.oplog.aae.fence.alarm,duration_time_units,5m,v1.1.0)
 
-How long the fence may refuse every new authentication before the node raises the [`bondy_auth_fence_closed`](/connect/reference/alarms#bondy-auth-fence-closed) alarm. The node checks the fence every 10 seconds. It raises the alarm when the fence refuses and no anti-entropy round has refreshed the users and grants within this time. It clears the alarm when the fence admits again. The fence is closed at every boot until the first anti-entropy round, so the node does not raise the alarm until it has been up for this long. `0` disables the alarm. Only relevant when `db.oplog.aae` is on.
+How long the fence may refuse new authentication before the node raises the [`bondy_auth_fence_closed`](/connect/reference/alarms#bondy-auth-fence-closed) alarm. The node checks the fence every 10 seconds, and raises the alarm when the fence has refused for this long. It clears the alarm when the fence admits again. The fence is closed at every boot until the first anti-entropy round, so the node does not raise the alarm until it has been up for this long. A node whose every listener has the fence off raises nothing. `0` disables the alarm. Only relevant when `db.oplog.aae` is on.
 
 ## Storage Engine (leveled)
 

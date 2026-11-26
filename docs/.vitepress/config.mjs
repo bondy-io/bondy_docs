@@ -838,6 +838,12 @@ function guidesSidebar() {
           description: 'From a raised alarm to its signals, its sanctioned remediation, and a confirmed clear.'
         },
         {
+          text: 'When a Single Node Remains',
+          link: '/connect/guides/administration/when_a_single_node_remains',
+          isFeature: true,
+          description: 'Keep a cluster in service when every node but one has stopped, and restore the normal setting afterwards.'
+        },
+        {
           text: 'Load Regulation and Rate Limiting',
           link: '/connect/guides/administration/load_regulation_and_rate_limiting',
           isFeature: true,
@@ -1066,6 +1072,12 @@ function conceptsSidebar() {
           link: '/connect/concepts/clustering',
           isFeature: true,
           description: 'How Bondy Connect forms a cluster.'
+        },
+        {
+          text: 'The Authentication Freshness Fence',
+          link: '/connect/concepts/authentication_freshness_fence',
+          isFeature: true,
+          description: 'When a node accepts a new authentication, and how the node settings and the listener setting combine.'
         },
         {
           text: 'Registry Routing (RIB)',

@@ -138,7 +138,9 @@ WAMP enables authenticated users perform various actions, including:
 To perform these actions, users must have been granted the correct permissions. Permissions for a realm are defined using the RBAC.
 
 ::: tip
-Unlike the WAMP specification, which only allows a single active role (group) per session, Bondy allows for multiple active groups. To achieve this, pass a comma-separated string of the desired groups in the `authrole` session request details or simply leave the property undefined.
+The WAMP specification gives a session one role. A Bondy session can hold several groups. A `HELLO` that names no role opens a session with every group of the user. To take one group, name it in `authrole`. To take several, list them in the `_authroles` detail, for example `"_authroles": ["staff", "ops"]`. Bondy reads `authrole` as one group name and does not split it on commas.
+
+`WELCOME.Details.authrole` reports the groups of the session in one string, joined with commas. The key is absent when the session has no group.
 :::
 
 ## Master Realm
