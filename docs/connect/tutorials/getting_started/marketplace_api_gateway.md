@@ -9,7 +9,7 @@ related:
     - text: HTTP API Gateway
       type: Reference
       link: /connect/reference/api_gateway/specification#api-object
-      description: Bondy HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
+      description: Bondy Connect HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
     - text: HTTP API Gateway
       type: HTTP API Reference
       link: /connect/reference/http_api/api_gateway
@@ -22,12 +22,12 @@ A tutorial that demonstrates how to add an HTTP/REST API to an existing project 
 ## Goal
 In this tutorial we are going to pick up where we left off with the [Marketplace tutorial](/connect/tutorials/getting_started/marketplace).
 
-The idea is to now expose the Marketplace WAMP API to HTTP. The goal is to demonstrate how one can use Bondy's capabilities to integrate HTTP clients into the a Bondy Application Network.
+The idea is to now expose the Marketplace WAMP API to HTTP. The goal is to demonstrate how one can use Bondy Connect's capabilities to integrate HTTP clients into the a Bondy Connect Application Network.
 
-The steps in the following sections will demonstrate how to create an HTTP [API Specification Object](/connect/reference/api_gateway/specification#api-object) from scratch, loading it in Bondy and demonstrating how we can call the resulting HTTP/REST API using an HTTP client.
+The steps in the following sections will demonstrate how to create an HTTP [API Specification Object](/connect/reference/api_gateway/specification#api-object) from scratch, loading it in Bondy Connect and demonstrating how we can call the resulting HTTP/REST API using an HTTP client.
 
 ::: definition API Gateway Specification
-An API Gateway Specification is a document, a JSON data structure, that _declaratively_ defines an HTTP/REST API and how Bondy should handle each HTTP Request e.g. by converting it into a WAMP operation or forwarding it to an upstream (external) HTTP/REST API.
+An API Gateway Specification is a document, a JSON data structure, that _declaratively_ defines an HTTP/REST API and how Bondy Connect should handle each HTTP Request e.g. by converting it into a WAMP operation or forwarding it to an upstream (external) HTTP/REST API.
 :::
 
 ## Background
@@ -106,7 +106,7 @@ Make sure Docker is running and run the demo by using `make`.
 make
 ```
 
-The demo publishes Bondy's ports on the host with an offset of 10000, so that it can run beside another Bondy node. The API Gateway listener is on `localhost:28080` and the Admin API listener on `localhost:28081`.
+The demo publishes Bondy Connect's ports on the host with an offset of 10000, so that it can run beside another Bondy Connect node. The API Gateway listener is on `localhost:28080` and the Admin API listener on `localhost:28081`.
 
 
 ### Defining an API Gateway Spec
@@ -240,7 +240,7 @@ In line 8 you will notice the property `is_collection` is given the value `true`
 
 ### Loading the API Gateway Spec
 
-The demo repository holds the complete specification in `bondy/etc/api_gateway_config.json`, and Bondy loads it at boot through the `api_gateway.config_file` key of `bondy/etc/bondy.conf`. To load the specification again after you change it, use the [Bondy Administrative API](/connect/reference/http_api/index). Run this command from the root of the demo repository:
+The demo repository holds the complete specification in `bondy/etc/api_gateway_config.json`, and Bondy Connect loads it at boot through the `api_gateway.config_file` key of `bondy/etc/bondy.conf`. To load the specification again after you change it, use the [Bondy Connect Administrative API](/connect/reference/http_api/index). Run this command from the root of the demo repository:
 
 ```bash
 curl -X "POST" "http://localhost:28081/services/load_api_spec" \
@@ -249,9 +249,9 @@ curl -X "POST" "http://localhost:28081/services/load_api_spec" \
 --data-binary "@bondy/etc/api_gateway_config.json"
 ```
 
-When Bondy loads the specification, the response has an empty body. When the load fails, the response body is an error payload that names the error.
+When Bondy Connect loads the specification, the response has an empty body. When the load fails, the response body is an error payload that names the error.
 
-From the Bondy side, you can see in the logs the following lines:
+From the Bondy Connect side, you can see in the logs the following lines:
 
 ```erlang
 2022-12-06 10:48:11 bondy | when=2022-12-06T13:48:11.600576+00:00 level=notice pid=<0.1855.0> at=bondy_http_gateway:rebuild_dispatch_tables/0:225 description="Rebuilding HTTP Gateway dispatch tables" node=bondy@127.0.0.1 router_vsn=1.0.0
@@ -336,7 +336,7 @@ From the Bondy side, you can see in the logs the following lines:
 
     The API has no endpoint for bidding or for bidder names. A bidder name belongs to the WAMP session that claims it, and the API Gateway uses one session for each authenticated user. Bid over WAMP, as the bots and the Web App do.
 
-3. Invoking an endpoint with invalid credentials. Bondy answers with HTTP status `401` and an error payload in the body.
+3. Invoking an endpoint with invalid credentials. Bondy Connect answers with HTTP status `401` and an error payload in the body.
     1. Using an old token with an inexistent user we have the following response:
 
         ```json

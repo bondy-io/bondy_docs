@@ -66,7 +66,7 @@ mail.relay.transactional.secret.env.var = BONDY_SMTP_PASSWORD
 `aws_sm` fetches it from AWS Secrets Manager instead, using
 `secret.aws_sm.secret_id`. A literal in `bondy.conf` (`secret.provider = none`
 with `secret.value`) works and is not forbidden — forbidding it only relocates
-the secret to `BONDY_SMTP_PASSWORD=changeme` — but Bondy will **warn at boot
+the secret to `BONDY_SMTP_PASSWORD=changeme` — but Bondy Connect will **warn at boot
 naming the relay** every time it starts.
 
 ::: info A relay whose credential will not resolve is dropped
@@ -128,7 +128,7 @@ The `bondy_mail_queue_depth` metric is that same count, so a dashboard reading
 near the bound is the signal to raise it or to add workers.
 
 Set `rate_limit.rate` to whatever your provider's quota allows. It protects the
-*relay*, so refusal happens on Bondy's side of the queue rather than as a `4xx`
+*relay*, so refusal happens on Bondy Connect's side of the queue rather than as a `4xx`
 from the provider.
 
 ## 5. Name a default
@@ -138,7 +138,7 @@ mail.default_relay = transactional
 ```
 
 With exactly one relay configured this is unnecessary. With several and no
-default, a caller has to name one — Bondy does not guess, because guessing is how
+default, a caller has to name one — Bondy Connect does not guess, because guessing is how
 mail goes out through the wrong relay.
 
 ## 6. Verify it
@@ -152,7 +152,7 @@ bondy.mail.test("com.leapsight.bondy", "you@example.com")
 ```
 
 `bondy.mail.test` is master-realm only. Its first argument is the realm whose
-relay sends the message; when you leave it out, Bondy uses the caller's realm.
+relay sends the message; when you leave it out, Bondy Connect uses the caller's realm.
 The procedure sends a fixed message, so nothing about its content can be the
 reason it fails. Pass `relay` as a keyword
 argument to test a specific one.

@@ -8,17 +8,17 @@ related:
     - text: HTTP API Gateway
       type: Reference
       link: /connect/reference/api_gateway/specification#api-object
-      description: Bondy HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
+      description: Bondy Connect HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
 ---
 # Marketplace
-This tutorial demonstrates how to build a marketplace using Python microservices and a VueJS Web App. The goal is to showcase the ease of setting up an application network with Bondy, where components communicate using RPC and Publish/Subscribe.
+This tutorial demonstrates how to build a marketplace using Python microservices and a VueJS Web App. The goal is to showcase the ease of setting up an application network with Bondy Connect, where components communicate using RPC and Publish/Subscribe.
 
 
 ## Objective
 
 In this tutorial, we will build a marketplace where individuals can buy and sell items.
 
-The objective is to showcase how fast and simple it is to set up an application network with Bondy. In this network, all components communicate using RPC and Publish/Subscribe.
+The objective is to showcase how fast and simple it is to set up an application network with Bondy Connect. In this network, all components communicate using RPC and Publish/Subscribe.
 
 
 ## Marketplace Architecture
@@ -54,7 +54,7 @@ The diagram shows the following components:
 Market
 : A Python microservice implementing a simple marketplace.
 
-    Uses [AutobahnPython](https://github.com/crossbario/autobahn-python), WAMP client to open a session  on `com.market.demo` realm in Bondy and registers the WAMP procedures URIs (RPCs) the Web App and Bot instances will use to sell and buy goods.
+    Uses [AutobahnPython](https://github.com/crossbario/autobahn-python), WAMP client to open a session  on `com.market.demo` realm in Bondy Connect and registers the WAMP procedures URIs (RPCs) the Web App and Bot instances will use to sell and buy goods.
 
 Bot
 : A Python microservice that creates named bots (via its CLI). Once a bot is created it will automatically bid for items.
@@ -74,7 +74,7 @@ Web App
 Interactive CLI
 : An interactive command line interface written in Python and using the Autobahn Python WAMP client.
 
-All components open a single WAMP session to Bondy on the `com.market.demo` realm.
+All components open a single WAMP session to Bondy Connect on the `com.market.demo` realm.
 
 ## Steps
 
@@ -104,7 +104,7 @@ $ make
 ```
 
 This will result in the following Docker containers:
-* 1 instance of Bondy
+* 1 instance of Bondy Connect
 * 1 instance of the Marketplace Web App
 * 1 instance of the Market service
 * 4 instances of the Bot service, each one ready to bid (with names `alice`, `tom`, `victor` and `mary`)
@@ -112,9 +112,9 @@ This will result in the following Docker containers:
 <ZoomImg alt="Docker Dashboard showing all containers" src="/assets/tutorials/marketplace/docker_dashboard.png"/>
 
 ::: info Note
-Bondy needs a few seconds to start and be ready to accept connections.
+Bondy Connect needs a few seconds to start and be ready to accept connections.
 
-From the Docker containers' logs you might notice microservices are trying to reconnect with logs like the following, do not worry, they will keep on retrying to connect to Bondy.
+From the Docker containers' logs you might notice microservices are trying to reconnect with logs like the following, do not worry, they will keep on retrying to connect to Bondy Connect.
 
 ```text
 2022-11-07T15:37:51 Connection failed with OS error:
@@ -131,7 +131,7 @@ From the Docker containers' logs you might notice microservices are trying to re
 To sell an item and see the bots competing, just open the Web App from a browser pointing at `http://localhost:8080`.
 
 ::: info Note
-Again, since Bondy needs a few seconds to start, you may notice the Web App spinning (`Loading... Please wait`) before successfully connecting and printing `No items to show`.
+Again, since Bondy Connect needs a few seconds to start, you may notice the Web App spinning (`Loading... Please wait`) before successfully connecting and printing `No items to show`.
 :::
 
 Once the web app has loaded, click the button with user icon (top right corner) to setup yourself up as a market participant.
@@ -168,7 +168,7 @@ Now let see how this was done and what is happening.
 
 ### Market
 
-#### Connection to Bondy
+#### Connection to Bondy Connect
 
 The connection to bondy is performed through a component that requires a fairly light configuration. This component uses [AutobahnPython](https://github.com/crossbario/autobahn-python), the WAMP client.
 
@@ -204,10 +204,10 @@ In line 3 we call a util function that returns the following dictionary:
 }
 ```
 
-This tells Autobahn to open a websocket session with Bondy attached to the `com.market.demo` realm and using WAMP Cryptosign authentication.
+This tells Autobahn to open a websocket session with Bondy Connect attached to the `com.market.demo` realm and using WAMP Cryptosign authentication.
 
 ::: info Note
-The file `bondy/etc/security_config.json.template` in the demo repository defines the `com.market.demo` realm. The Bondy container renders it with the keys from the generated `.env` file and loads it at boot.
+The file `bondy/etc/security_config.json.template` in the demo repository defines the `com.market.demo` realm. The Bondy Connect container renders it with the keys from the generated `.env` file and loads it at boot.
 :::
 
 
@@ -215,7 +215,7 @@ The file `bondy/etc/security_config.json.template` in the demo repository define
 
 Once connected, the `_on_join` method is called with the established session.
 
-Once it has established a session to Bondy on the `com.market.demo` realm, the market registers 8 RPCs under the following URIs:
+Once it has established a session to Bondy Connect on the `com.market.demo` realm, the market registers 8 RPCs under the following URIs:
 
 * `com.market.bidder.add` - Bind a bidder name to the caller's session
 * `com.market.bidder.gone` - Release the caller's bidder name
@@ -272,7 +272,7 @@ You can also bid for item using the item button at the end of the row.
 
 ### Bots
 
-Similarly the bots connect to Bondy with WAMP Cryptosign. All four bots share the `bot` identity; each one bids under its own name, which `com.market.bidder.add` binds to the bot's session.
+Similarly the bots connect to Bondy Connect with WAMP Cryptosign. All four bots share the `bot` identity; each one bids under its own name, which `com.market.bidder.add` binds to the bot's session.
 However, upon successful connections, the bots will only subscribe to the `com.market.opened` topic and wait until the marketplace is open before trying to bid on items.
 
 The subscription is simply done by calling `subscribe` on the session:

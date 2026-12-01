@@ -25,9 +25,9 @@ description: Build on, deploy and operate Bondy Connect, whichever protocol your
       kicker: 'Learning-oriented',
       heading: 'Tutorials',
       href: '/connect/tutorials/index',
-      blurb: 'Lessons that take you through building something end to end. Start here if you are new to Bondy; each one assumes only what came before it.',
+      blurb: 'Lessons that take you through building something end to end. Start here if you are new to Bondy Connect; each one assumes only what came before it.',
       links: [
-        { text: 'Get Bondy', href: '/connect/tutorials/getting_started/get_bondy' },
+        { text: 'Get Bondy Connect', href: '/connect/tutorials/getting_started/get_bondy' },
         { text: 'The marketplace demo', href: '/connect/tutorials/getting_started/marketplace' },
         { text: 'Your first WAMP component (Python)', href: '/connect/tutorials/wamp/wampy' },
         { text: 'The marketplace API gateway', href: '/connect/tutorials/getting_started/marketplace_api_gateway' },
@@ -64,10 +64,10 @@ description: Build on, deploy and operate Bondy Connect, whichever protocol your
       kicker: 'Understanding-oriented',
       heading: 'Concepts',
       href: '/connect/concepts/index',
-      blurb: 'What Bondy is, what it does, and why it is built the way it is. Read these when you want the model behind the behaviour rather than an instruction to follow.',
+      blurb: 'What Bondy Connect is, what it does, and why it is built the way it is. Read these when you want the model behind the behaviour rather than an instruction to follow.',
       links: [
         { text: 'What is WAMP?', href: '/connect/concepts/wamp/what_is_wamp' },
-        { text: 'What is Bondy?', href: '/connect/concepts/what_is_bondy' },
+        { text: 'What is Bondy Connect?', href: '/connect/concepts/what_is_bondy' },
         { text: 'Application networks', href: '/connect/concepts/application_networks' },
         { text: 'Architecture', href: '/connect/concepts/architecture' },
         { text: 'Clustering', href: '/connect/concepts/clustering' }

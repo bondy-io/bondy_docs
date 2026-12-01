@@ -1,5 +1,5 @@
 # API Gateway Expressions Reference
-Bondy API Specification use a logic-less, dynamically-typed interpolation domain-specific language embedded in Erlang (internally called _"Mops"_) for data transformation and dynamic configuration.
+Bondy Connect API Specification use a logic-less, dynamically-typed interpolation domain-specific language embedded in Erlang (internally called _"Mops"_) for data transformation and dynamic configuration.
 
 The expression language operates on the [API Context](/connect/reference/api_gateway/specification#api-context) and it works by expanding keys (or key paths) provided in a context and adding or updating keys in the same context object.
 

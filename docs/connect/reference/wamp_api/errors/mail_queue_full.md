@@ -6,7 +6,7 @@ More messages are waiting for this relay than `mail.relay.$name.queue.max_size` 
 
 Refusing is deliberate, and is the whole backpressure contract: a caller that blocked on a stalled relay would have moved the stall rather than absorbed it — and for the broker bridge, that somewhere else is a subscriber processing router events. So a full queue answers immediately and says the condition is temporary.
 
-A queue that fills persistently means the relay cannot keep up with what is being sent to it. Raise `pool.size` if the relay can take more concurrency, or `rate_limit.rate` if Bondy is throttling below what the relay allows; raising `queue.max_size` alone only delays the same answer.
+A queue that fills persistently means the relay cannot keep up with what is being sent to it. Raise `pool.size` if the relay can take more concurrency, or `rate_limit.rate` if Bondy Connect is throttling below what the relay allows; raising `queue.max_size` alone only delays the same answer.
 
 |Handle|Nature|HTTP status|
 |:---|:---|:---|

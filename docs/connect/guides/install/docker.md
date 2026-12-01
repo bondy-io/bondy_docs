@@ -6,13 +6,13 @@ const bondyVersion = theme.value.metadata.bondyVersion;
 </script>
 
 # Install using Docker
-This guide provides steps to install and configure Bondy on Docker using the official Docker images.
+This guide provides steps to install and configure Bondy Connect on Docker using the official Docker images.
 
 ::: tip Using your own image instead
 
 If you want to build and use your own Docker image, make sure you check the official images sources first as you might want to use them as your template.
 
-These are located at the Bondy's Github repository under the ["deployment" directory](https://github.com/bondy-io/bondy-connect/tree/develop/deployment).
+These are located at the Bondy Connect's Github repository under the ["deployment" directory](https://github.com/bondy-io/bondy-connect/tree/develop/deployment).
 :::
 
 The images include the Erlang runtime they were built with, so the host needs no Erlang. `deployment/Dockerfile` builds on Erlang/OTP 29.1.2 and runs on Debian trixie (slim); `deployment/alpine.Dockerfile` builds on Erlang/OTP 29.1.2 and runs on Alpine 3.24.2.
@@ -24,7 +24,7 @@ The images include the Erlang runtime they were built with, so the host needs no
 
 ### 1. Setup directory
 
-Bondy needs access to a configuration file and the ability to store its embedded database. Choose a directory (or create one) e.g. `bondy-docker` and define it as `BONDY_HOME`.
+Bondy Connect needs access to a configuration file and the ability to store its embedded database. Choose a directory (or create one) e.g. `bondy-docker` and define it as `BONDY_HOME`.
 
 ```bash
 BONDY_HOME=~/bondy-docker
@@ -37,7 +37,7 @@ mkdir -p ${BONDY_HOME}/etc
 mkdir -p ${BONDY_HOME}/data
 ```
 
-The `etc` directory will be used by you to store Bondy's configuration, while the `data` directory will be used by Bondy to store its embedded database files.
+The `etc` directory will be used by you to store Bondy Connect's configuration, while the `data` directory will be used by Bondy Connect to store its embedded database files.
 
 ### 2. Prepare a `security.config.json` file
 
@@ -120,10 +120,10 @@ Then copy the following content and save the file in the `${BONDY_HOME}/etc` dir
 ]
 ```
 
-This snippet allows any user (from any network) to authenticate to Bondy using `anonymous` authentication and perform all operations.
+This snippet allows any user (from any network) to authenticate to Bondy Connect using `anonymous` authentication and perform all operations.
 
 ::: warning
-For production use make sure you understand Bondy's Security system and configure it accordingly.
+For production use make sure you understand Bondy Connect's Security system and configure it accordingly.
 :::
 
 ### 3. Prepare the `bondy.conf` file
@@ -156,7 +156,7 @@ You should get the following output:
     └── security.config.json
 ```
 
-### 5. Run Bondy
+### 5. Run Bondy Connect
 
 Run the official image with `docker run`. The image is `leapsight/bondy-connect:{TAG}`, also published as `ghcr.io/bondy-io/bondy-connect:{TAG}`, where `{TAG}` is one of:
 

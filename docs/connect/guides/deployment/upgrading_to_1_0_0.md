@@ -5,7 +5,7 @@ related:
     - text: "Architecture"
       type: "Concept"
       link: "/connect/concepts/architecture"
-      description: "Bondy's storage and replication design: bondy_db, bondy_oplog, and bondy_mst."
+      description: "Bondy Connect's storage and replication design: bondy_db, bondy_oplog, and bondy_mst."
     - text: "Data Storage & Active Anti-entropy Configuration Reference"
       type: "Reference"
       link: "/connect/reference/configuration/data_storage"
@@ -22,7 +22,7 @@ related:
 
 # Upgrading to 1.0.0
 
-Bondy 1.0.0 replaces the storage and replication engine end to end: PlumDB and its RocksDB backend are gone, replaced by `bondy_db`, `bondy_oplog`, and `bondy_mst` (see [Architecture](/connect/concepts/architecture)). The on-disk format changed with it, and there is no in-place migration — a node running a pre-1.0.0 release cannot simply be upgraded and restarted; its data directory is unreadable by 1.0.0.
+Bondy Connect 1.0.0 replaces the storage and replication engine end to end: PlumDB and its RocksDB backend are gone, replaced by `bondy_db`, `bondy_oplog`, and `bondy_mst` (see [Architecture](/connect/concepts/architecture)). The on-disk format changed with it, and there is no in-place migration — a node running a pre-1.0.0 release cannot simply be upgraded and restarted; its data directory is unreadable by 1.0.0.
 
 This guide covers the supported migration path: back up your data using the backup mechanism your current release already has, stand up a fresh 1.0.0 deployment, and import that backup — 1.0.0's importer recognises the old file format and translates it automatically. The configuration and API changes that the upgrade also needs are in [Migrating from a Release Candidate](/connect/guides/deployment/migrating_from_a_release_candidate).
 
@@ -65,7 +65,7 @@ Your pre-1.0.0 release doesn't have 1.0.0's `bondy_export` module — it has the
 
 The target directory has to exist already — the call doesn't create it. The filename is generated for you; a call succeeding only means the backup was *scheduled*, not that it finished, since the actual work happens asynchronously (see the next step).
 
-::: tip Running Bondy in Docker
+::: tip Running Bondy Connect in Docker
 If the old deployment runs in Docker, `path` is a path *inside the container* (e.g. `/bondy/data/backup`). Mount a host directory there so the resulting file is reachable from outside the container to copy it to the new node.
 :::
 
@@ -112,7 +112,7 @@ Install the 1.0.0 release (see [Install from Source](/connect/guides/install/sou
 
 Check the file before the first start, because on 1.0.x a wrong `bondy.conf` does not stop the boot; from 1.1.0, a node refuses to start on an unknown key. The release's pre-start hook runs cuttlefish with `--allow_extra --silent`. With `--allow_extra`, cuttlefish skips a key that no schema maps, so an old key is dropped without a message and its subsystem runs on the default. A value that cuttlefish cannot parse stops the boot: cuttlefish generates no configuration for the whole file, and the error names the key and the reason.
 
-The check tool is `scripts/migrate_conf.escript` in the Bondy source tree; the release does not ship it. It needs `escript` (Erlang/OTP) on the `PATH` and finds cuttlefish and the schemas relative to the current directory, so run it from one of two places:
+The check tool is `scripts/migrate_conf.escript` in the Bondy Connect source tree; the release does not ship it. It needs `escript` (Erlang/OTP) on the `PATH` and finds cuttlefish and the schemas relative to the current directory, so run it from one of two places:
 
 * the root of a 1.0.0 source checkout, after `rebar3 compile`;
 * the root of the unpacked 1.0.0 release, with the script copied there. It reads `bin/cuttlefish` and the schemas under `releases/<vsn>/`.
@@ -221,11 +221,11 @@ Recreate each realm from your configuration or with `bondy.realm.create` calls, 
 :::
 
 ::: warning Change the `admin` password after the import
-The import writes the old deployment's master-realm `admin` user, old password included, over the one the new node created at first boot. `security.admin_user.password` does not change it: Bondy reads that key only when it creates the master realm, at a node's first boot. Change the password with `bondy.user.change_password` on `com.leapsight.bondy` once the import has finished. While it is still the former default, `bondy-admin`, every boot logs a warning.
+The import writes the old deployment's master-realm `admin` user, old password included, over the one the new node created at first boot. `security.admin_user.password` does not change it: Bondy Connect reads that key only when it creates the master realm, at a node's first boot. Change the password with `bondy.user.change_password` on `com.leapsight.bondy` once the import has finished. While it is still the former default, `bondy-admin`, every boot logs a warning.
 :::
 
 ::: warning Old passwords authenticate with the `password` method only
-The import keeps each password in the format it was stored in. A password stored in a format older than 1.2 (a `1.0` or `1.1` record) authenticates with the `password` method and the OAuth2 password grant. Bondy does not offer such a user `wampcra` or `wamp-scram`, because a challenge needs data that the old record does not hold. Change the password with `bondy.user.change_password` to store it in the current format, which both challenge methods accept.
+The import keeps each password in the format it was stored in. A password stored in a format older than 1.2 (a `1.0` or `1.1` record) authenticates with the `password` method and the OAuth2 password grant. Bondy Connect does not offer such a user `wampcra` or `wamp-scram`, because a challenge needs data that the old record does not hold. Change the password with `bondy.user.change_password` to store it in the current format, which both challenge methods accept.
 :::
 
 The import counts each record it did not write, by reason. The `skipped` object of the [import report](/connect/reference/wamp_api/export#import-report) holds the counts, and the node logs them in one `notice`, `"Import skipped some legacy records by reason"`, when the import finishes:
@@ -276,7 +276,7 @@ Follow these steps for a cluster that runs a 1.0.0 pre-release that already carr
 
    See the [Metrics Reference](/connect/reference/metrics).
 
-6. **Update remote-console calls to renamed modules.** If you call Bondy modules from a remote console or a script, use these names:
+6. **Update remote-console calls to renamed modules.** If you call Bondy Connect modules from a remote console or a script, use these names:
 
    | Pre-release module | Module in 1.0.0 |
    |---|---|

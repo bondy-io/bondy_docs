@@ -29,10 +29,10 @@ related:
 
 # MCP Gateway
 
-Bondy exposes the procedures and topics of a realm to AI agents as an **MCP
+Bondy Connect exposes the procedures and topics of a realm to AI agents as an **MCP
 server** — a [Model Context Protocol](https://modelcontextprotocol.io)
 endpoint where WAMP procedures appear as MCP *tools* and WAMP topics as MCP
-*resources*. An MCP client calls a tool; Bondy authenticates and authorizes
+*resources*. An MCP client calls a tool; Bondy Connect authenticates and authorizes
 the caller like any other client, routes the call to whatever callee is
 registered for the procedure — on this node, another cluster node, or across
 a bridge — and returns the result in MCP's shape. Nothing is special about
@@ -73,7 +73,7 @@ The MCP specification changed shape in 2026: revision `2026-07-28` removed
 protocol-level sessions, making every request self-contained, while the
 earlier revisions (`2025-06-18`, `2025-11-25`) establish a session with an
 `initialize` handshake and carry an `Mcp-Session-Id` header. Client SDKs
-straddle that line, so Bondy serves **both eras on one endpoint** and
+straddle that line, so Bondy Connect serves **both eras on one endpoint** and
 negotiates per client:
 
 - A **modern** request (`2026-07-28`) is served statelessly: authenticate,
@@ -81,7 +81,7 @@ negotiates per client:
   discover the endpoint's capabilities through the `server/discover` probe.
 - A **handshake-era** client gets a real session: `initialize` opens it,
   `Mcp-Session-Id` addresses it, a `GET` stream delivers server-to-client
-  notifications, and `DELETE` closes it. In a Bondy cluster the session
+  notifications, and `DELETE` closes it. In a Bondy Connect cluster the session
   lives on the node that opened it; any node can serve the client's next
   request and forwards it to the owner, so the endpoint works behind a
   non-sticky load balancer.
@@ -99,7 +99,7 @@ is not configured in MCP terms. It is *derived* from two layers:
 1. **Interface metadata** — documents describing WAMP procedures, topics
    and errors (descriptions and JSON Schemas), loaded through the
    [`bondy.interface.*` API](/connect/reference/wamp_api/interface) at
-   deploy time and replicated cluster-wide. This layer is a Bondy
+   deploy time and replicated cluster-wide. This layer is a Bondy Connect
    capability in its own right: the same store answers
    [WAMP Interface Reflection](/connect/reference/wamp_api/interface#wamp-interface-reflection),
    and MCP is one consumer among others.
@@ -139,7 +139,7 @@ the hash: prose can be corrected without re-approving the tool.
 
 ## Security model
 
-**Authentication and authorization are Bondy's, not MCP's.** A caller is
+**Authentication and authorization are Bondy Connect's, not MCP's.** A caller is
 authenticated against the realm and every tool call is authorized as a WAMP
 call on the underlying procedure.
 
@@ -148,7 +148,7 @@ authentication methods:
 
 - **`Bearer` with an OAuth2 JWT** — validated against the realm's OAuth2
   configuration; told apart from a ticket by its claims (`sub`).
-- **`Bearer` with a [Bondy ticket](/connect/reference/wamp_api/ticket)** —
+- **`Bearer` with a [Bondy Connect ticket](/connect/reference/wamp_api/ticket)** —
   including a role-restricted delegation ticket (below).
 - **`Basic`** — the realm's password authentication.
 - **No header** — an anonymous principal, when the realm permits
@@ -179,7 +179,7 @@ Beyond that, the endpoint applies, in order:
 - **Body bound** — a per-listener request size limit.
 
 When a tool needs more input mid-call (the specification's multi-round-trip
-mechanism), the continuation state Bondy hands the client is sealed in a
+mechanism), the continuation state Bondy Connect hands the client is sealed in a
 JWE under the realm's encryption keys and bound to the calling principal,
 the tool, and a hash of the arguments — a different caller, a different
 tool, or altered arguments cannot replay it, and it expires
@@ -198,14 +198,14 @@ X, Y and Z"), this is also how one user gets different capability through
 different channels: the web app session carries every role, the agent's
 ticket carries one.
 
-### What Bondy exposes to agents by default: nothing
+### What Bondy Connect exposes to agents by default: nothing
 
 `curated` is the default manifest mode, so a fresh node serves an MCP endpoint
 with an **empty** manifest. Describing a procedure for reflection is not
 consent to expose it to an agent; loading an overlay is the act that exposes,
 and it is the operator's.
 
-Bondy ships one overlay document and loads neither it nor anything else.
+Bondy Connect ships one overlay document and loads neither it nor anything else.
 [`bondy.mcp.overlay.suggested`](/connect/reference/wamp_api/mcp) hands it over;
 `bondy.mcp.overlay.load` puts it into effect. `bondy_sre_read` names the
 [alarm](/connect/reference/wamp_api/alarm) and
@@ -236,19 +236,19 @@ names it in a change record. `bondy.task.catalogue` supplies the material —
 every sanctioned procedure with its `impact`, `blast_radius` and argument
 schemas.
 
-## Bondy as an MCP client: upstreams
+## Bondy Connect as an MCP client: upstreams
 
 The projection also runs the other way. An **upstream** declaration
-(`mcp.upstreams.$name.*`) connects Bondy to a third-party MCP server and
+(`mcp.upstreams.$name.*`) connects Bondy Connect to a third-party MCP server and
 registers each of its tools as a WAMP procedure under a per-upstream URI
-prefix — so WAMP clients, and every MCP endpoint Bondy itself serves, can
-call tools that live elsewhere, with Bondy's own RBAC in front of them.
+prefix — so WAMP clients, and every MCP endpoint Bondy Connect itself serves, can
+call tools that live elsewhere, with Bondy Connect's own RBAC in front of them.
 
 Upstream tool definitions are pinned on first use: the hash of each tool's
 definition is stored, and a definition that later *drifts* has its
 procedure unregistered and blocked until an operator approves the new
 content. A compromised or updated upstream cannot silently change what a
-reviewed tool does. Upstream-supplied text is never merged into Bondy's own
+reviewed tool does. Upstream-supplied text is never merged into Bondy Connect's own
 served manifests — an upstream description is a prompt-injection channel,
 and the operator overlay is the only path onto an endpoint's catalogue.
 

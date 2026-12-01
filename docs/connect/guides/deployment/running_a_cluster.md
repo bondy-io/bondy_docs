@@ -12,19 +12,19 @@ related:
       type: WAMP API Reference
       link: /connect/reference/wamp_api/cluster
       description: Observe cluster membership and connectivity via WAMP.
-    - text: How to Monitor a Bondy Cluster with Prometheus and Grafana
+    - text: How to Monitor a Bondy Connect Cluster with Prometheus and Grafana
       type: Guide
       link: /connect/guides/administration/monitoring
       description: Watch cluster topology and health once nodes are joined.
 ---
 # Running a Cluster
 
-Bondy forms a cluster through Partisan's automatic peer discovery, configured entirely in `bondy.conf` — there is no join command to run. This guide configures DNS-based discovery, the recommended strategy for cloud and on-premise deployments alike, and points out the static-list alternative for small, fixed clusters.
+Bondy Connect forms a cluster through Partisan's automatic peer discovery, configured entirely in `bondy.conf` — there is no join command to run. This guide configures DNS-based discovery, the recommended strategy for cloud and on-premise deployments alike, and points out the static-list alternative for small, fixed clusters.
 
 **Prerequisites:** two or more hosts able to reach each other on the cluster peer port (`cluster.peer_port`, default `18086`); a DNS name that resolves to the IP address of every node in the cluster (for DNS-based discovery), or the fixed list of node addresses (for the static alternative).
 
 ::: warning Secure the peer plane first
-Bondy refuses to start a clustered node whose peer listener admits peers that have not authenticated. Anyone who can connect to such a listener can run commands on the node and read or change replicated credentials and realm signing keys. Read [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security) before you continue, and decide now between mutual TLS and peer authentication. No setting turns the refusal off.
+Bondy Connect refuses to start a clustered node whose peer listener admits peers that have not authenticated. Anyone who can connect to such a listener can run commands on the node and read or change replicated credentials and realm signing keys. Read [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security) before you continue, and decide now between mutual TLS and peer authentication. No setting turns the refusal off.
 :::
 
 ::: warning Start every node with clustering on and an empty data directory
@@ -32,7 +32,7 @@ Every node of a cluster runs with [`cluster.enabled = on`](/connect/reference/co
 :::
 
 ::: tip Just want to try this locally?
-For a local, single-host dev cluster with no DNS setup at all, use the `just node1` / `just node2` / `just node3` targets described in [How to Monitor a Bondy Cluster](/connect/guides/administration/monitoring#steps) — `just node1` and `just node2` form a two-node cluster on their own (node2 finds node1 through a static `list`), while `just node3` starts with discovery off and runs alone. The rest of this guide is for a real, multi-host deployment.
+For a local, single-host dev cluster with no DNS setup at all, use the `just node1` / `just node2` / `just node3` targets described in [How to Monitor a Bondy Connect Cluster](/connect/guides/administration/monitoring#steps) — `just node1` and `just node2` form a two-node cluster on their own (node2 finds node1 through a static `list`), while `just node3` starts with discovery off and runs alone. The rest of this guide is for a real, multi-host deployment.
 :::
 
 ## Steps
@@ -46,7 +46,7 @@ cluster.peer_discovery.enabled = on
 cluster.peer_discovery.type = dns
 ```
 
-With discovery on, Bondy joins every peer a lookup reports. There is no separate join setting.
+With discovery on, Bondy Connect joins every peer a lookup reports. There is no separate join setting.
 
 ### 2. Secure the peer plane
 
@@ -77,7 +77,7 @@ Create the key with `openssl rand -hex 32`. A peer proves that it holds the key 
 
 ### 3. Configure the DNS discovery strategy
 
-Point Bondy at a DNS name that resolves to every peer's address — a headless Kubernetes Service, a cloud provider's internal DNS, or your own zone:
+Point Bondy Connect at a DNS name that resolves to every peer's address — a headless Kubernetes Service, a cloud provider's internal DNS, or your own zone:
 
 ```text
 cluster.peer_discovery.config.record_type = a
@@ -89,13 +89,13 @@ cluster.peer_discovery.config.node_basename = bondy
 - `query` — the DNS name to look up.
 - `node_basename` — the Erlang node basename every peer uses (the part before `@` in its nodename), so a resolved IP can be turned into a full `nodename@ip` to connect to.
 
-::: tip Verifying your DNS setup independently of Bondy
-If nodes aren't finding each other, confirm the query itself resolves as expected before suspecting Bondy — e.g. `dig A bondy-cluster.internal` (for an `a`/`aaaa` query) or `dig SRV bondy-cluster.internal` (for `srv`), from one of the hosts that will run Bondy.
+::: tip Verifying your DNS setup independently of Bondy Connect
+If nodes aren't finding each other, confirm the query itself resolves as expected before suspecting Bondy — e.g. `dig A bondy-cluster.internal` (for an `a`/`aaaa` query) or `dig SRV bondy-cluster.internal` (for `srv`), from one of the hosts that will run Bondy Connect.
 :::
 
 ### 4. Start each node
 
-Start Bondy on every host. Each node polls DNS (`cluster.peer_discovery.polling_interval`, default `10s`, after an initial `cluster.peer_discovery.initial_delay` of `10s`) and joins any newly discovered peer automatically.
+Start Bondy Connect on every host. Each node polls DNS (`cluster.peer_discovery.polling_interval`, default `10s`, after an initial `cluster.peer_discovery.initial_delay` of `10s`) and joins any newly discovered peer automatically.
 
 ### 5. Verify
 
@@ -106,7 +106,7 @@ From any node, call [`bondy.cluster.members`](/connect/reference/wamp_api/cluste
 call bondy.cluster.members | jq
 ```
 
-For live connectivity rather than expected membership, use [`bondy.cluster.info`](/connect/reference/wamp_api/cluster#retrieve-cluster-info) instead — its `nodes` field lists only nodes this node currently has a connection to. Once the cluster is up, [How to Monitor a Bondy Cluster](/connect/guides/administration/monitoring) gives you a standing view of topology and per-node health.
+For live connectivity rather than expected membership, use [`bondy.cluster.info`](/connect/reference/wamp_api/cluster#retrieve-cluster-info) instead — its `nodes` field lists only nodes this node currently has a connection to. Once the cluster is up, [How to Monitor a Bondy Connect Cluster](/connect/guides/administration/monitoring) gives you a standing view of topology and per-node health.
 
 ## Using a static list instead
 
@@ -131,9 +131,9 @@ Adding a node is the same as forming the cluster: configure peer discovery on th
 
 To retire a node permanently, remove it from the membership with [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster#bondy-cluster-leave-node-map), called on the master realm with the node's name as `bondy.cluster.members` lists it. Leaving is a decommission, not a pause. To bring a node that has left back into the cluster, follow the joining rules in [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
 
-1. Call it first with the node's name as the only positional argument and `dry_run: true` in the keyword arguments, for example `Args = ["bondy3@10.0.0.3"]`, `KwArgs = {"dry_run": true}`. Bondy asks every remaining member whether it is ready and reports the result without removing anything.
+1. Call it first with the node's name as the only positional argument and `dry_run: true` in the keyword arguments, for example `Args = ["bondy3@10.0.0.3"]`, `KwArgs = {"dry_run": true}`. Bondy Connect asks every remaining member whether it is ready and reports the result without removing anything.
 
-2. If every remaining member answered and is ready, run the same call without `dry_run`. Bondy refuses the removal with an error when any remaining member is silent or not ready; resolve that member first.
+2. If every remaining member answered and is ready, run the same call without `dry_run`. Bondy Connect refuses the removal with an error when any remaining member is silent or not ready; resolve that member first.
 3. Stop the node, and remove it from your discovery source (the DNS record or the static `addresses` list) so the remaining nodes stop looking it up.
 4. When the remaining nodes have converged, retire the node's origins to release the bookkeeping they hold. See [Retiring a Decommissioned Node](/connect/reference/configuration/reclamation#retiring-a-decommissioned-node).
 
@@ -144,4 +144,4 @@ The remaining nodes reclaim the node's registrations and subscriptions on their 
 - [Clustering](/connect/concepts/clustering) — masterless clustering, state replication, and fault tolerance.
 - [Cluster Configuration Reference](/connect/reference/configuration/cluster) — every `cluster.*` key, including the TLS peer-plane options.
 - [Cluster](/connect/reference/wamp_api/cluster) — the `bondy.cluster.*` procedures and topics used to verify a cluster.
-- [How to Monitor a Bondy Cluster with Prometheus and Grafana](/connect/guides/administration/monitoring) — a standing view of cluster topology and health.
+- [How to Monitor a Bondy Connect Cluster with Prometheus and Grafana](/connect/guides/administration/monitoring) — a standing view of cluster topology and health.

@@ -7,7 +7,7 @@ related:
 ---
 # Bridge Relay Configuration Reference
 
-A bridge relay (Bondy Edge) connects one Bondy node, as a client, to a remote Bondy router, sharing a subset of procedures and topics between the two over a dedicated connection — distinct from [cluster](/connect/reference/configuration/cluster) peer connections, which join nodes into the same cluster. Each bridge is named (`$name`) and configured independently; a node can run several bridges to several remote routers at once.
+A bridge relay (Bondy Edge) connects one Bondy Connect node, as a client, to a remote Bondy Connect router, sharing a subset of procedures and topics between the two over a dedicated connection — distinct from [cluster](/connect/reference/configuration/cluster) peer connections, which join nodes into the same cluster. Each bridge is named (`$name`) and configured independently; a node can run several bridges to several remote routers at once.
 
 ## Enabling a bridge
 
@@ -17,7 +17,7 @@ Enables or disables the named bridge.
 
 @[config](bridge.$name.endpoint,string,'127.0.0.1:18092',v1.0.0-rc.1)
 
-The `host:port` of the remote Bondy router's bridge relay listener (see [Accepting bridges](#accepting-bridges) below for the listener side).
+The `host:port` of the remote Bondy Connect router's bridge relay listener (see [Accepting bridges](#accepting-bridges) below for the listener side).
 
 @[config](bridge.$name.transport,tcp&#124;tls,tcp,v1.0.0-rc.1)
 
@@ -75,12 +75,12 @@ Controls when the bridge connection process hibernates to reclaim memory: `idle`
 
 @[config](bridge.$name.max_frame_size,integer&#124;infinity,4194304,v1.0.0-rc.1)
 
-The largest frame, in bytes, the bridge is meant to accept. The value is a positive integer or `infinity`. The default, 4194304 (4 MiB), matches the frame limits of Bondy's other carriers.
+The largest frame, in bytes, the bridge is meant to accept. The value is a positive integer or `infinity`. The default, 4194304 (4 MiB), matches the frame limits of Bondy Connect's other carriers.
 
 `0` is rejected. Use `infinity` for no limit.
 
 ::: warning Not enforced in this release
-Bondy validates and stores this value, but the bridge connection does not apply it. The connection reads length-prefixed frames with no size limit taken from this key.
+Bondy Connect validates and stores this value, but the bridge connection does not apply it. The connection reads length-prefixed frames with no size limit taken from this key.
 :::
 
 ## Keepalive
@@ -156,11 +156,11 @@ Not implemented. A bridge configured with this key fails to start. Use `cryptosi
 
 @[config](bridge.$name.realm.$id.cryptosign.exec,string,N/A,v1.0.0-rc.1)
 
-An external executable that performs the signing. Bondy runs it directly, never through a shell, with two arguments: the public key and the raw challenge bytes. It sends the program's standard output, unchanged, as the signature, and the remote router decodes that signature as hexadecimal, so the program has to print the hex-encoded Ed25519 signature and nothing else. The program has to answer within 10 seconds. Bondy also runs it once when the bridge starts, to check that it works.
+An external executable that performs the signing. Bondy Connect runs it directly, never through a shell, with two arguments: the public key and the raw challenge bytes. It sends the program's standard output, unchanged, as the signature, and the remote router decodes that signature as hexadecimal, so the program has to print the hex-encoded Ed25519 signature and nothing else. The program has to answer within 10 seconds. Bondy Connect also runs it once when the bridge starts, to check that it works.
 
 @[config](bridge.$name.realm.$id.cryptosign.privkey_env_var,string,N/A,v1.0.0-rc.1)
 
-Name of an environment variable holding the hex-encoded Ed25519 private key (the 32-byte seed). Bondy reads the variable when the bridge starts and signs with that key; the bridge fails to start if the variable is unset.
+Name of an environment variable holding the hex-encoded Ed25519 private key (the 32-byte seed). Bondy Connect reads the variable when the bridge starts and signs with that key; the bridge fails to start if the variable is unset.
 
 @[config](bridge.$name.realm.$id.cryptosign.privkey,string,N/A,v1.0.0-rc.1)
 
@@ -175,7 +175,7 @@ Embeds the hex-encoded private key directly in `bondy.conf`. This exists for loc
 The value is a match spec: `<uri> <match-type> <direction>`, where `<match-type>` is `exact`, `prefix`, or `wildcard`, and `<direction>` is `in`, `out` (the default), or `both`.
 
 ::: warning Accepted but not enforced
-Bondy validates this key, but the running bridge does not filter procedure sharing by it. The bridge proxies every local registration on the realm to the remote router, whatever this key says and whether or not it is set. Do not rely on it to keep a procedure off the remote router.
+Bondy Connect validates this key, but the running bridge does not filter procedure sharing by it. The bridge proxies every local registration on the realm to the remote router, whatever this key says and whether or not it is set. Do not rely on it to keep a procedure off the remote router.
 :::
 
 @[config](bridge.$name.realm.$id.topic.$tid,string,N/A,v1.0.0-rc.1)
@@ -192,7 +192,7 @@ These two keys apply to every bridge on the node. They mirror the cluster's [`ro
 
 @[config](bridge.forward.ack,on|off,off,v1.0.0-rc.15)
 
-Meant to request acknowledged delivery for messages forwarded over bridges. Bondy accepts and stores this value, but no part of Bondy reads it in this release, so it has no effect.
+Meant to request acknowledged delivery for messages forwarded over bridges. Bondy Connect accepts and stores this value, but no part of Bondy Connect reads it in this release, so it has no effect.
 
 @[config](bridge.forward.retransmission,on|off,off,v1.0.0-rc.15)
 

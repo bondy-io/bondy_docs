@@ -33,7 +33,7 @@ The request failed because the authid provided does not exist.
         },
         'details': {
             'type': 'object',
-            'description': 'Holds authid, the authid that does not exist, when Bondy knows it. authid also appears at the top level.'
+            'description': 'Holds authid, the authid that does not exist, when Bondy Connect knows it. authid also appears at the top level.'
         }
 	})"
 />

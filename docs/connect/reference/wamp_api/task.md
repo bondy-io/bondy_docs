@@ -82,7 +82,7 @@ an unpinned `true` would be exactly the sanction nobody checked.
 `observe_with` says *where to look*, not what to expect. It does not state a
 condition to test.
 
-`args` describes the call for a caller building it. Bondy does not validate a
+`args` describes the call for a caller building it. Bondy Connect does not validate a
 call against these schemas; what is verified is that each list has one entry
 per positional argument the procedure actually accepts.
 

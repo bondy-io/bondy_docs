@@ -4,7 +4,7 @@ related:
     - type: concepts
       text: Realms
       link: /connect/concepts/realms
-      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy belong to a Realm.
+      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy Connect belong to a Realm.
     - type: tutorial
       text: How to use Same-sign on
       link: /connect/tutorials/security/same_sign_on
@@ -13,9 +13,9 @@ related:
 # Realm
 Creating, retrieving and managing realms and also enabling, disabling and checking per realm security status.
 
-[Realms](/connect/concepts/realms) are routing and administrative domains that act as namespaces. All resources in Bondy belong to a Realm. Messages are routed separately for each individual realm so sessions attached to a realm won’t see message routed on another realm.
+[Realms](/connect/concepts/realms) are routing and administrative domains that act as namespaces. All resources in Bondy Connect belong to a Realm. Messages are routed separately for each individual realm so sessions attached to a realm won’t see message routed on another realm.
 
-Every procedure on this page is available only to sessions attached to the **Master Realm**. Bondy refuses the call from a session attached to any other realm.
+Every procedure on this page is available only to sessions attached to the **Master Realm**. Bondy Connect refuses the call from a session attached to any other realm.
 
 <!--@include: ../parts/realm_data.md-->
 
@@ -785,7 +785,7 @@ call bondy.realm.security.enable "com.leapsight.test_creation_1"
 Disables security for the realm identified with `uri`.
 
 ::: danger Danger
-Disabling security removes the various authentication and authorization checks that take place when establishing a session, performing operations against a Bondy Realm and/or routing messages.
+Disabling security removes the various authentication and authorization checks that take place when establishing a session, performing operations against a Bondy Connect Realm and/or routing messages.
 Use this option only during development.
 :::
 

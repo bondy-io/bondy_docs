@@ -12,17 +12,17 @@ related:
 ---
 # Advanced Publish/Subscribe
 
-This page explains the Publish/Subscribe features Bondy implements beyond plain topic subscription: event retention, pattern-based subscriptions, publisher exclusion and identification, subscriber black- and whitelisting, Payload Passthru Mode and topic reflection. Each feature is controlled by options on `PUBLISH` or `SUBSCRIBE`. For which WAMP features Bondy announces and implements, see [WAMP](/connect/reference/protocols/wamp).
+This page explains the Publish/Subscribe features Bondy Connect implements beyond plain topic subscription: event retention, pattern-based subscriptions, publisher exclusion and identification, subscriber black- and whitelisting, Payload Passthru Mode and topic reflection. Each feature is controlled by options on `PUBLISH` or `SUBSCRIBE`. For which WAMP features Bondy Connect announces and implements, see [WAMP](/connect/reference/protocols/wamp).
 
 ## Event Retention
 
 Event retention lets the router keep the most recent event published to a topic and deliver it to a session that subscribes later. A subscriber that joins after the event was published still gets the last known value.
 
-A realm holds at most one retained event per topic. A new retained publication replaces the previous one. Bondy stores the event whether or not the topic has subscribers at the time.
+A realm holds at most one retained event per topic. A new retained publication replaces the previous one. Bondy Connect stores the event whether or not the topic has subscribers at the time.
 
 ### Retaining an Event
 
-The publisher asks Bondy to retain an event with the `retain` option:
+The publisher asks Bondy Connect to retain an event with the `retain` option:
 
 ::: code-group sdk
 
@@ -41,7 +41,7 @@ ok = bondy_connect_client:publish(
 
 :::
 
-A retained event lives until it is replaced or expires. The publisher sets its lifetime in seconds with the Bondy-specific `_retained_ttl` option. Without it, Bondy applies `wamp.message_retention.default_ttl`; a value of `0` means the event never expires. An event larger than `wamp.message_retention.max_message_size` is delivered to current subscribers but not retained. See [message retention](/connect/reference/configuration/wamp) for these settings.
+A retained event lives until it is replaced or expires. The publisher sets its lifetime in seconds with the Bondy-specific `_retained_ttl` option. Without it, Bondy Connect applies `wamp.message_retention.default_ttl`; a value of `0` means the event never expires. An event larger than `wamp.message_retention.max_message_size` is delivered to current subscribers but not retained. See [message retention](/connect/reference/configuration/wamp) for these settings.
 
 ::: code-group sdk
 
@@ -105,11 +105,11 @@ end,
 
 :::
 
-When Bondy creates the subscription, it sends the retained event at once, followed by new events as they are published. A repeated `SUBSCRIBE` that returns the existing subscription does not send the retained event again. A retained event carries `retained: true` in its details, so the subscriber can tell it apart from a live event.
+When Bondy Connect creates the subscription, it sends the retained event at once, followed by new events as they are published. A repeated `SUBSCRIBE` that returns the existing subscription does not send the retained event again. A retained event carries `retained: true` in its details, so the subscriber can tell it apart from a live event.
 
 The subscription's matching policy applies to retained events too. A `prefix` or `wildcard` subscription receives the retained event of every matching topic, not just one.
 
-The publisher's delivery constraints travel with the retained event. Bondy applies the publication's session ID, `authid` and `authrole` lists when a later subscriber asks for the retained event. Because `exclude_me` defaults to `true`, a publisher does not receive its own retained event unless it published with `exclude_me: false`.
+The publisher's delivery constraints travel with the retained event. Bondy Connect applies the publication's session ID, `authid` and `authrole` lists when a later subscriber asks for the retained event. Because `exclude_me` defaults to `true`, a publisher does not receive its own retained event unless it published with `exclude_me: false`.
 
 ### Use Cases
 
@@ -119,11 +119,11 @@ The publisher's delivery constraints travel with the retained event. Bondy appli
 
 ## Event History
 
-Bondy does not implement event history; it retains only the most recent event per topic (see [Event Retention](#event-retention) and [WAMP](/connect/reference/protocols/wamp)).
+Bondy Connect does not implement event history; it retains only the most recent event per topic (see [Event Retention](#event-retention) and [WAMP](/connect/reference/protocols/wamp)).
 
 ## Pattern-based Subscriptions
 
-A subscription can match many topics by giving a URI pattern and a matching policy in the `match` option. Bondy supports the three WAMP policies: `exact` (the default), `prefix` and `wildcard`. Because one subscription can then receive events from several topics, Bondy always includes the concrete `topic` in the event details.
+A subscription can match many topics by giving a URI pattern and a matching policy in the `match` option. Bondy Connect supports the three WAMP policies: `exact` (the default), `prefix` and `wildcard`. Because one subscription can then receive events from several topics, Bondy Connect always includes the concrete `topic` in the event details.
 
 ### Prefix Matching
 
@@ -259,7 +259,7 @@ wampy.subscribe('com.myapp.services.', {
 
 ## Publication Trust Levels
 
-Bondy does not implement publication trust levels. See [WAMP](/connect/reference/protocols/wamp).
+Bondy Connect does not implement publication trust levels. See [WAMP](/connect/reference/protocols/wamp).
 
 ## Publisher Exclusion
 
@@ -329,12 +329,12 @@ ok = bondy_connect_client:publish(
 
 ## Publisher Identification
 
-An event can tell the subscriber who published it. The publisher controls disclosure with the `disclose_me` option, which defaults to `true`. Unless the publisher sets `disclose_me: false`, Bondy adds these attributes to the event details:
+An event can tell the subscriber who published it. The publisher controls disclosure with the `disclose_me` option, which defaults to `true`. Unless the publisher sets `disclose_me: false`, Bondy Connect adds these attributes to the event details:
 
 - `publisher`: the publisher's session ID.
 - `publisher_authid`: the publisher's authentication ID.
 - `publisher_authrole`: the publisher's authentication role. Absent when the publisher's session has no role.
-- `_publisher_guid`: the publisher's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the publisher's `WELCOME`. This is a Bondy extension.
+- `_publisher_guid`: the publisher's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the publisher's `WELCOME`. This is a Bondy Connect extension.
 
 The subscriber does not need to ask for this information.
 
@@ -406,7 +406,7 @@ A publisher can restrict which subscribers receive an event. It lists session ID
 
 A subscriber receives the event only when every list the publisher sent admits it. A session with several roles is eligible when any of its roles is in `eligible_authrole`, and excluded when any of them is in `exclude_authrole`. An empty `eligible` list admits no subscriber.
 
-The lists apply to every subscription, whatever its match policy. Bondy applies the session ID lists when it matches subscriptions. Each node applies the `authid` and `authrole` lists to its own subscribers when it delivers the event, because only that node holds the subscriber's session.
+The lists apply to every subscription, whatever its match policy. Bondy Connect applies the session ID lists when it matches subscriptions. Each node applies the `authid` and `authrole` lists to its own subscribers when it delivers the event, because only that node holds the subscriber's session.
 
 ### Eligible List (Whitelist)
 
@@ -450,7 +450,7 @@ ok = bondy_connect_client:publish(
 
 ### Combining with Publisher Exclusion
 
-When `exclude_me` is `true`, which is the default, Bondy adds the publisher's own session to the exclude list. A session that appears in both `eligible` and the exclude list does not receive the event.
+When `exclude_me` is `true`, which is the default, Bondy Connect adds the publisher's own session to the exclude list. A session that appears in both `eligible` and the exclude list does not receive the event.
 
 ::: code-group sdk
 
@@ -494,20 +494,20 @@ ok = bondy_connect_client:publish(
 
 ## Subscription Revocation
 
-Bondy does not implement subscription revocation. See [WAMP](/connect/reference/protocols/wamp).
+Bondy Connect does not implement subscription revocation. See [WAMP](/connect/reference/protocols/wamp).
 
 ## Payload Passthru Mode
 
-In Payload Passthru Mode the publisher sends a payload Bondy does not read. The payload is often encrypted end to end, or encoded in a format only the publisher and subscribers understand. Bondy routes it without decoding it.
+In Payload Passthru Mode the publisher sends a payload Bondy Connect does not read. The payload is often encrypted end to end, or encoded in a format only the publisher and subscribers understand. Bondy Connect routes it without decoding it.
 
-A publisher turns on Payload Passthru Mode by setting `ppt_scheme` in the `PUBLISH` options. The payload must then be a single binary value in the arguments list, with no keyword arguments; Bondy rejects any other payload shape. These options describe the payload:
+A publisher turns on Payload Passthru Mode by setting `ppt_scheme` in the `PUBLISH` options. The payload must then be a single binary value in the arguments list, with no keyword arguments; Bondy Connect rejects any other payload shape. These options describe the payload:
 
 - `ppt_scheme` (required): identifies the key management scheme, for example the name of a key provider known to the subscribers.
 - `ppt_serializer`: the serializer used to encode the payload, such as `json`, `msgpack` or `cbor`, or a tunnelled protocol such as `mqtt`.
 - `ppt_cipher`: the encryption algorithm, required when the payload is encrypted.
 - `ppt_keyid`: the identifier of the key used to encrypt the payload.
 
-Bondy copies the `ppt_*` options into the details of each `EVENT`, so the subscriber learns how to decode the payload.
+Bondy Connect copies the `ppt_*` options into the details of each `EVENT`, so the subscriber learns how to decode the payload.
 
 ::: code-group sdk
 
@@ -524,7 +524,7 @@ wampy.publish('com.myapp.sensor.frame', [encryptedFrame], {}, {
 
 ### Tradeoffs
 
-The router cannot inspect, validate or transform a passthru payload. Bondy's own procedures need to read their arguments, so they refuse a `CALL` that uses Payload Passthru Mode (see [Serialization](/connect/reference/serialization#payload-passthru-mode)). Decoding and decryption are the subscriber's job.
+The router cannot inspect, validate or transform a passthru payload. Bondy Connect's own procedures need to read their arguments, so they refuse a `CALL` that uses Payload Passthru Mode (see [Serialization](/connect/reference/serialization#payload-passthru-mode)). Decoding and decryption are the subscriber's job.
 
 ### Use Cases
 
@@ -534,11 +534,11 @@ The router cannot inspect, validate or transform a passthru payload. Bondy's own
 
 ## Sharded Subscriptions
 
-Bondy does not implement sharded subscriptions. See [WAMP](/connect/reference/protocols/wamp).
+Bondy Connect does not implement sharded subscriptions. See [WAMP](/connect/reference/protocols/wamp).
 
 ## Topic Reflection
 
-Bondy implements the WAMP topic reflection procedures `wamp.reflection.topic.list` and `wamp.reflection.topic.describe`. They return the topics a realm has described and the metadata recorded for each one. See [Interface](/connect/reference/wamp_api/interface).
+Bondy Connect implements the WAMP topic reflection procedures `wamp.reflection.topic.list` and `wamp.reflection.topic.describe`. They return the topics a realm has described and the metadata recorded for each one. See [Interface](/connect/reference/wamp_api/interface).
 
 ## Best Practices
 
@@ -631,7 +631,7 @@ bondy_connect_client:subscribe(
 - Configuration updates
 
 **Do not use retention for:**
-- High-frequency streams. Bondy's retention store is not built for high publication rates.
+- High-frequency streams. Bondy Connect's retention store is not built for high publication rates.
 - Large payloads. Events above `wamp.message_retention.max_message_size` are not retained.
 
 ### Publisher Identification
@@ -648,6 +648,6 @@ Disclosure is on by default. Set `disclose_me: false` when subscribers have no r
 - **Payload Passthru Mode**: opaque payloads described by `ppt_*` options.
 - **Topic reflection**: `wamp.reflection.topic.*`.
 
-Bondy does not implement event history, publication trust levels, subscription revocation or sharded subscriptions.
+Bondy Connect does not implement event history, publication trust levels, subscription revocation or sharded subscriptions.
 
 For fundamental concepts, see [Publish/Subscribe](/connect/concepts/wamp/pubsub). For practical patterns, see [Beyond the Basics](/connect/concepts/wamp/beyond_the_basics).

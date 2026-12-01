@@ -21,7 +21,7 @@ related:
 
 # Sending Email
 
-There are two ways to send email from Bondy, and they share one send path:
+There are two ways to send email from Bondy Connect, and they share one send path:
 
 - **Call a procedure.** A client that knows it wants to send an email calls
   [`bondy.mail.send`](/connect/reference/wamp_api/mail).
@@ -56,14 +56,14 @@ const [result] = await session.call("bondy.mail.send", [{
 //   receipt: "2.0.0 Ok: queued", attempts: 1 }
 ```
 
-You did not name a realm: Bondy takes it from your session, and naming a
+You did not name a realm: Bondy Connect takes it from your session, and naming a
 different one is refused. You did not name a sender either, so the message goes
 out as the relay's configured `from` — which is why a caller cannot spoof by
 default.
 
 ::: info A receipt is not a delivery guarantee
 It means the relay accepted the message. What happens after that is between the
-relay and the recipient; Bondy does not process bounces.
+relay and the recipient; Bondy Connect does not process bounces.
 :::
 
 ## Send without waiting
@@ -101,7 +101,7 @@ const [status] = await session.call("bondy.mail.status.get", [result.id]);
 | `sent` | A relay took responsibility for it. |
 | `failed` | A relay was shown the message and it will not be delivered. |
 | `shed` | Dropped from the queue before any relay saw it — it outlived `queue.ttl`, or the worker holding it stopped. |
-| `unknown` | Bondy cannot say. |
+| `unknown` | Bondy Connect cannot say. |
 
 `unknown` means the id never existed, the record has aged out of
 `mail.status.ttl`, it belongs to another realm, or its owning node is
@@ -127,11 +127,11 @@ sends one email. Three things to know:
 - **The window is `mail.status.ttl`** (one hour by default). A retry policy
   that outlasts it will send twice.
 - **Scope the key to something specific.** `order-42` is not an imaginative
-  key; Bondy already scopes it to your realm, but two features in the same
+  key; Bondy Connect already scopes it to your realm, but two features in the same
   realm can still collide.
 - **A key is spent once a relay has been shown the message**, whatever the
   relay then did with it. Reusing a key whose message `failed` reports the
-  failure and sends nothing, because Bondy cannot tell a relay that never saw
+  failure and sends nothing, because Bondy Connect cannot tell a relay that never saw
   a message from one that accepted it and dropped the connection. A key whose
   message was never offered to a relay — refused by a full queue, or `shed` —
   is free, and reusing it sends.
@@ -244,7 +244,7 @@ try {
 
 Errors carry the relay's **name** and, for a rejection, the three-digit reply
 code. They never carry the relay's hostname, its credentials, or the text of
-its reply — a relay banner is written by someone other than Bondy and may say
+its reply — a relay banner is written by someone other than Bondy Connect and may say
 anything at all.
 
 ## See also

@@ -31,7 +31,7 @@ Number of retry attempts on transport failures, using jittered exponential backo
 
 @[config](http_connector.services.$service.tls_verify,verify_peer&#124;verify_none,verify_peer,v1.0.0)
 
-Whether Bondy verifies the upstream service's TLS certificate when `base_url` uses `https`. With `verify_peer`, Bondy checks the certificate against the trust store managed by the [certificate manager](/connect/reference/configuration/cert_manager). With `verify_none`, Bondy skips verification for this service only: the connection is still encrypted, but the upstream is not authenticated. Use `verify_none` only for development or testing.
+Whether Bondy Connect verifies the upstream service's TLS certificate when `base_url` uses `https`. With `verify_peer`, Bondy Connect checks the certificate against the trust store managed by the [certificate manager](/connect/reference/configuration/cert_manager). With `verify_none`, Bondy Connect skips verification for this service only: the connection is still encrypted, but the upstream is not authenticated. Use `verify_none` only for development or testing.
 
 The setting applies to the service's connection pool, so it covers every procedure mapped to the service.
 
@@ -102,7 +102,7 @@ Consecutive probe failures required before the pool is marked down and the servi
 Consecutive successful probes required, once a service recovers, before the service-down alarm is cleared. The pool itself is marked up (and starts serving calls again) fail-open on the very first successful probe regardless of this setting — only alarm clearing is gated, so a flapping upstream doesn't flap the page while still resuming traffic as soon as it's reachable.
 
 ::: tip Alarms
-After `failure_threshold` consecutive failures, Bondy raises an OTP alarm with id `{http_connector_service_down, ServiceName}`. It's counted by the existing `bondy_alarms` / `bondy_alarm_active{alarm_id}` Prometheus metrics and appears in the bundled Grafana dashboard's active-alarms panel — no separate exposition needed.
+After `failure_threshold` consecutive failures, Bondy Connect raises an OTP alarm with id `{http_connector_service_down, ServiceName}`. It's counted by the existing `bondy_alarms` / `bondy_alarm_active{alarm_id}` Prometheus metrics and appears in the bundled Grafana dashboard's active-alarms panel — no separate exposition needed.
 :::
 
 
@@ -229,7 +229,7 @@ The WAMP procedure URI to register (e.g. `com.billing.get_invoice`). **Required.
 
 @[config](http_connector.services.$service.procedures.$proc.realm,string,,v1.0.0)
 
-The Bondy realm to register the procedure in. **Required.**
+The Bondy Connect realm to register the procedure in. **Required.**
 
 @[config](http_connector.services.$service.procedures.$proc.method,get|post|put|patch|delete|head,get,v1.0.0)
 

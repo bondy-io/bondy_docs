@@ -1,6 +1,6 @@
 # Data Storage & Active Anti-entropy Configuration Reference
 
-Bondy's storage layer is `bondy_db`: a sharded key/value facade with per-table CRDT semantics, backed by `bondy_oplog` (per-shard write-ahead log, Merkle Search Tree anti-entropy, and the applier that maintains materialised projections). Durable tables persist to a `leveled` LSM-tree store. Bondy provisions exactly two databases: `main` (durable — security, realms, the API gateway, tickets/tokens) and `registry` (ephemeral, in-memory — registrations and subscriptions).
+Bondy Connect's storage layer is `bondy_db`: a sharded key/value facade with per-table CRDT semantics, backed by `bondy_oplog` (per-shard write-ahead log, Merkle Search Tree anti-entropy, and the applier that maintains materialised projections). Durable tables persist to a `leveled` LSM-tree store. Bondy Connect provisions exactly two databases: `main` (durable — security, realms, the API gateway, tickets/tokens) and `registry` (ephemeral, in-memory — registrations and subscriptions).
 
 > **Concept:** see [Architecture](/connect/concepts/architecture) for how sharding, replication, and convergence fit together. This page covers the full `db.*` configuration surface: sharding and placement, pack-store durability, and anti-entropy sync.
 
@@ -55,7 +55,7 @@ Seal driver for the durable shard pack-store MST. `async` rolls the incoming pac
 
 @[config](db.leveled.journal.trim_interval,duration_time_units,1h,v1.1.0)
 
-Interval at which Bondy trims each durable leveled store's journal back to the files still needed to recover the ledger. Bondy opens every durable store in leveled's `head_only` mode. In that mode each write lands twice: the whole cell in the ledger, and the same object specs, payload included, in the journal. The journal exists only to recover the ledger after an unclean stop; no read path reads it. Leveled never reclaims this journal on its own in `head_only` mode.
+Interval at which Bondy Connect trims each durable leveled store's journal back to the files still needed to recover the ledger. Bondy Connect opens every durable store in leveled's `head_only` mode. In that mode each write lands twice: the whole cell in the ledger, and the same object specs, payload included, in the journal. The journal exists only to recover the ledger after an unclean stop; no read path reads it. Leveled never reclaims this journal on its own in `head_only` mode.
 
 A trim drops the journal files strictly older than the one holding the ledger's persisted sequence number. A clean restart would not replay that history, so trimming it costs no durability. Leveled deletes a dropped file only once no snapshot can still read it, so disk space returns a few seconds after each pass. The pass scans the journal manifest and rewrites nothing, so it is cheap; the interval only sets how promptly disk space returns. Global — applies to every durable store node-wide.
 
@@ -164,11 +164,11 @@ Batched-mode fsync size trigger: the writer fsyncs once accumulated un-fsynced b
 
 @[config](db.oplog.drain.stall_alarm,duration_time_units,1m,v1.1.0)
 
-How long a per-shard WAL drain may actively process frames without committing any new consumer position before Bondy raises a `bondy_oplog_drain_stalled` alarm (visible via `/metrics` and cleared automatically once the drain progresses again). This guards against a wedged or endlessly-re-reading log consumer on a node that anti-entropy would otherwise still report as converged. `0` disables the detector.
+How long a per-shard WAL drain may actively process frames without committing any new consumer position before Bondy Connect raises a `bondy_oplog_drain_stalled` alarm (visible via `/metrics` and cleared automatically once the drain progresses again). This guards against a wedged or endlessly-re-reading log consumer on a node that anti-entropy would otherwise still report as converged. `0` disables the detector.
 
 @[config](db.oplog.frontier.hole_alarm,duration_time_units,5m,v1.1.0)
 
-How long a shard may carry a hole in its applied frontier before Bondy raises a `bondy_oplog_frontier_hole` alarm. A hole is a run of one origin's sequence numbers that this replica never received, while later sequences from the same origin are already applied. The replica holds its reported frontier below the hole. Peers therefore keep re-offering that origin, and the shard's Merkle Search Tree cannot truncate past the hole.
+How long a shard may carry a hole in its applied frontier before Bondy Connect raises a `bondy_oplog_frontier_hole` alarm. A hole is a run of one origin's sequence numbers that this replica never received, while later sequences from the same origin are already applied. The replica holds its reported frontier below the hole. Peers therefore keep re-offering that origin, and the shard's Merkle Search Tree cannot truncate past the hole.
 
 Short-lived holes are routine: a local WAL commit lands out of sequence order, or a missing sequence is one anti-entropy round away. The alarm therefore fires on the age of a hole, not on its occurrence. Keep this value well above `db.oplog.aae.interval`. The `bondy_oplog_instance_frontier_holes` gauge shows current holes without waiting for the alarm. `0` disables the detector and clears any alarm it raised.
 
@@ -178,15 +178,15 @@ The detector runs whether `db.oplog.aae` is on or off. A node with anti-entropy 
 
 @[config](db.index.primary_scan_limit,integer,1000000,v1.1.0)
 
-Maximum number of primary cells one stale-index fallback read may enumerate. When a secondary index is stale, Bondy answers the query by scanning every primary cell in the realm and recomputing each value's index terms. This limit stops that scan from running unbounded. Size it to the number of cells in your largest realm. Global — applies to every database node-wide.
+Maximum number of primary cells one stale-index fallback read may enumerate. When a secondary index is stale, Bondy Connect answers the query by scanning every primary cell in the realm and recomputing each value's index terms. This limit stops that scan from running unbounded. Size it to the number of cells in your largest realm. Global — applies to every database node-wide.
 
 ::: warning A scan that reaches the limit returns incomplete results
-When the scan reaches the limit, Bondy returns the cells it has read so far and logs a warning naming the realm and the limit. The caller is not told that the result may be incomplete. If a realm holds more cells than this limit, raise it.
+When the scan reaches the limit, Bondy Connect returns the cells it has read so far and logs a warning naming the realm and the limit. The caller is not told that the result may be incomplete. If a realm holds more cells than this limit, raise it.
 :::
 
 ## Active Anti-entropy
 
-Bondy's storage layer converges leaderlessly: peers compare Merkle Search Tree root hashes and exchange only the divergent pages, rather than comparing every key. A sync scheduler discovers peers from the live Partisan cluster membership and runs sync sessions over a dedicated Partisan channel, converging each node's view of every replicated table — security (users/grants), realms, the API gateway, the registry, and more.
+Bondy Connect's storage layer converges leaderlessly: peers compare Merkle Search Tree root hashes and exchange only the divergent pages, rather than comparing every key. A sync scheduler discovers peers from the live Partisan cluster membership and runs sync sessions over a dedicated Partisan channel, converging each node's view of every replicated table — security (users/grants), realms, the API gateway, the registry, and more.
 
 > **Concept:** see [Convergence](/connect/concepts/convergence) for what a sync round does, how a replica that is genuinely behind is detected, and what the repair costs; and [Clustering](/connect/concepts/clustering) for how this fits into cluster formation.
 
@@ -204,11 +204,11 @@ Interval between sync scheduler ticks. Each tick, the scheduler asks the peer so
 
 Slows the live syncs of a shard whose data has settled. A live sync is the sync of a shard that already holds data; it pulls only the pages the shard is missing. When this option is on, a shard syncs at the tick interval while its data changes. Once its data settles, the scheduler doubles the interval between its syncs, up to `db.oplog.aae.live_sync.max`. The first change resets the shard to the tick interval. When this option is off, every live shard syncs on every tick. A shard that backs the authentication freshness fence always syncs on every tick, so this option never delays authentication.
 
-**Known limitation.** Every shard that a Bondy node starts backs the authentication freshness fence. On a Bondy node this option therefore has no effect: the scheduler starts a live sync for every shard on every tick.
+**Known limitation.** Every shard that a Bondy Connect node starts backs the authentication freshness fence. On a Bondy Connect node this option therefore has no effect: the scheduler starts a live sync for every shard on every tick.
 
 @[config](db.oplog.aae.live_sync.max,duration_time_units,5s,v1.1.0)
 
-The longest interval between the live syncs of a shard whose data has settled. Changes propagate by pull only, so this value is also the longest time such a shard takes to learn of a change on a peer. Set it below the convergence time you need. Only relevant when `db.oplog.aae` and `db.oplog.aae.live_sync` are both on. On a Bondy node this option has no effect; see the known limitation of `db.oplog.aae.live_sync`.
+The longest interval between the live syncs of a shard whose data has settled. Changes propagate by pull only, so this value is also the longest time such a shard takes to learn of a change on a peer. Set it below the convergence time you need. Only relevant when `db.oplog.aae` and `db.oplog.aae.live_sync` are both on. On a Bondy Connect node this option has no effect; see the known limitation of `db.oplog.aae.live_sync`.
 
 ### Concurrency and Memory
 
@@ -221,7 +221,7 @@ The number of live sync sessions that can run at once on this node. Two kinds of
 
 The value also sets the size of a round. A session pulls `db.oplog.aae.max_pages_in_flight` divided by this value pages in each round, so a higher value makes each round smaller.
 
-**Known limitation.** Every shard that a Bondy node starts backs the authentication freshness fence. On a Bondy node this option therefore does not limit how many live syncs run. It only sets the size of a round.
+**Known limitation.** Every shard that a Bondy Connect node starts backs the authentication freshness fence. On a Bondy Connect node this option therefore does not limit how many live syncs run. It only sets the size of a round.
 
 @[config](db.oplog.aae.max_pages_in_flight,integer,2048,v1.1.0)
 
@@ -245,7 +245,7 @@ The number of bootstraps this node serves to other nodes at once. The node refus
 
 Makes the scheduler yield to node load. On every tick the scheduler compares a load signal with `db.oplog.aae.load_run_queue_threshold`. While the signal is at or above the threshold, the scheduler does not start the live syncs of a shard that does not back the authentication freshness fence. It starts bootstraps and the live syncs of fence-backing shards as usual, and it does not stop a session that runs. It starts the deferred syncs on the next tick below the threshold.
 
-**Known limitation.** Every shard that a Bondy node starts backs the authentication freshness fence. On a Bondy node this option therefore defers nothing. `bondy_oplog_sync_scheduler_yielding` still reports when the load is at or above the threshold.
+**Known limitation.** Every shard that a Bondy Connect node starts backs the authentication freshness fence. On a Bondy Connect node this option therefore defers nothing. `bondy_oplog_sync_scheduler_yielding` still reports when the load is at or above the threshold.
 
 @[config](db.oplog.aae.load_run_queue_threshold,float,2.0,v1.1.0)
 
@@ -292,9 +292,9 @@ How long the fence may refuse new authentication before the node raises the [`bo
 
 ## Storage Engine (leveled)
 
-The `db.leveled.*` keys are passed to every durable leveled store this node starts. They are advanced tuning keys, and most deployments leave them at their defaults. Each default is leveled's own, except `db.leveled.cache_size`, which keeps the 2000 Bondy has always used. The keys are global, like `db.wal.*`. The ephemeral `registry` database keeps its projection in memory and starts no leveled store, so none of them apply to it.
+The `db.leveled.*` keys are passed to every durable leveled store this node starts. They are advanced tuning keys, and most deployments leave them at their defaults. Each default is leveled's own, except `db.leveled.cache_size`, which keeps the 2000 Bondy Connect has always used. The keys are global, like `db.wal.*`. The ephemeral `registry` database keeps its projection in memory and starts no leveled store, so none of them apply to it.
 
-A leveled store has two parts. The **ledger** is an LSM tree of keys and their current values, maintained by the **penciller**. The **journal** is an append-only log of writes, used only to recover the ledger after an unclean stop. Bondy opens every store in leveled's `head_only` mode, in which leveled never compacts the journal; `db.leveled.journal.trim_interval` is what bounds it.
+A leveled store has two parts. The **ledger** is an LSM tree of keys and their current values, maintained by the **penciller**. The **journal** is an append-only log of writes, used only to recover the ledger after an unclean stop. Bondy Connect opens every store in leveled's `head_only` mode, in which leveled never compacts the journal; `db.leveled.journal.trim_interval` is what bounds it.
 
 ### Caches
 
@@ -334,11 +334,11 @@ Maximum number of objects in one journal file. This is the companion bound to `d
 
 Whether leveled flushes to disk after every write. `none` lets the operating system schedule the flush. `sync` forces a flush per write, which is markedly slower unless the hardware absorbs it (a battery-backed write cache).
 
-This key governs the durable projection, not the write-ahead log. A write is already durable in the WAL before it reaches leveled; `db.oplog.wal.fsync_mode` governs that. With `none`, Bondy fsyncs the leveled journal itself before it truncates the log or checkpoints anything a write was claimed to cover.
+This key governs the durable projection, not the write-ahead log. A write is already durable in the WAL before it reaches leveled; `db.oplog.wal.fsync_mode` governs that. With `none`, Bondy Connect fsyncs the leveled journal itself before it truncates the log or checkpoints anything a write was claimed to cover.
 
 #### Journal Compaction
 
-The following four keys are accepted but have **no effect**. Journal compaction never runs: leveled accepts compaction only for stores not in `head_only` mode, and Bondy opens every store in `head_only` mode. The descriptions state what each key would control if compaction ran.
+The following four keys are accepted but have **no effect**. Journal compaction never runs: leveled accepts compaction only for stores not in `head_only` mode, and Bondy Connect opens every store in `head_only` mode. The descriptions state what each key would control if compaction ran.
 
 @[config](db.leveled.waste_retention_period,off&#124;duration_secs,off,v1.0.0)
 
@@ -372,7 +372,7 @@ Compression level, used when `db.leveled.compression_method` is `zstd`. Higher v
 
 @[config](db.leveled.compression_point,on_receipt&#124;on_compact,on_receipt,v1.0.0)
 
-When leveled compresses journal records. `on_receipt` compresses each record as it arrives, spending CPU on the write path to keep the journal small. `on_compact` defers compression to journal compaction, which never runs in Bondy. With `on_compact`, journal records therefore stay uncompressed. This key governs the journal only; the ledger uses `db.leveled.ledger_compression`.
+When leveled compresses journal records. `on_receipt` compresses each record as it arrives, spending CPU on the write path to keep the journal small. `on_compact` defers compression to journal compaction, which never runs in Bondy Connect. With `on_compact`, journal records therefore stay uncompressed. This key governs the journal only; the ledger uses `db.leveled.ledger_compression`.
 
 @[config](db.leveled.ledger_compression,as_store&#124;native&#124;lz4&#124;zstd&#124;none,as_store,v1.0.0)
 
@@ -394,7 +394,7 @@ The same bound for snapshots registered as long-running, such as full-store fold
 
 @[config](db.leveled.log_level,debug&#124;info&#124;warning&#124;error&#124;critical,info,v1.0.0)
 
-Minimum severity at which leveled logs. It is independent of Bondy's own log level, because leveled is verbose at `debug`.
+Minimum severity at which leveled logs. It is independent of Bondy Connect's own log level, because leveled is verbose at `debug`.
 
 @[config](db.leveled.stats_percentage,integer,10,v1.0.0)
 
@@ -410,7 +410,7 @@ Every storage-related `bondy.conf` key was renamed or removed when 1.0.0 replace
 
 ### Renamed in 1.1.0
 
-The keys of the operation log moved under `db.oplog.`, grouped by the component they configure: anti-entropy, write-ahead log, pack store, heap collection, compaction, the frontier and drain alarms, reclamation and origin retirement. The journal trim moved under `db.leveled.journal.`, and the primary scan limit under `db.index.`. A 1.1.0 node refuses to start on an old name, and the error names the new key. Run `scripts/migrate_conf.escript check` from the Bondy repository on your `bondy.conf` before you upgrade: it lists each old key with its new name.
+The keys of the operation log moved under `db.oplog.`, grouped by the component they configure: anti-entropy, write-ahead log, pack store, heap collection, compaction, the frontier and drain alarms, reclamation and origin retirement. The journal trim moved under `db.leveled.journal.`, and the primary scan limit under `db.index.`. A 1.1.0 node refuses to start on an old name, and the error names the new key. Run `scripts/migrate_conf.escript check` from the Bondy Connect repository on your `bondy.conf` before you upgrade: it lists each old key with its new name.
 
 @[configDeprecated](db.primary_scan_limit,db.index.primary_scan_limit,v1.1.0)
 

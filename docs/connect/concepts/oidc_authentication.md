@@ -12,7 +12,7 @@ related:
     - text: Realms
       type: Concepts
       link: /connect/concepts/realms
-      description: Realms are the administrative and security boundary in Bondy.
+      description: Realms are the administrative and security boundary in Bondy Connect.
     - text: HTTP API Gateway Specification
       type: Reference
       link: /connect/reference/api_gateway/specification
@@ -20,15 +20,15 @@ related:
 ---
 # OIDC Authentication
 
-Bondy can act as an OpenID Connect (OIDC) Relying Party, allowing users to authenticate via external Identity Providers (IdPs) such as Azure AD, Google, Okta, or any OIDC-compliant provider.
+Bondy Connect can act as an OpenID Connect (OIDC) Relying Party, allowing users to authenticate via external Identity Providers (IdPs) such as Azure AD, Google, Okta, or any OIDC-compliant provider.
 
 ## Overview
 
 ::: definition OpenID Connect Relying Party
-An OIDC Relying Party (RP) is an application that delegates user authentication to an external Identity Provider (IdP) using the OpenID Connect protocol. Bondy implements the Authorization Code flow with PKCE, exchanging an authorization code for identity and access tokens.
+An OIDC Relying Party (RP) is an application that delegates user authentication to an external Identity Provider (IdP) using the OpenID Connect protocol. Bondy Connect implements the Authorization Code flow with PKCE, exchanging an authorization code for identity and access tokens.
 :::
 
-OIDC authentication in Bondy bridges the gap between web-based single sign-on and WAMP sessions. After a user authenticates with an external IdP, Bondy issues a **Bondy Ticket** (a signed JWT) and sets it as a browser cookie. This ticket can then be used to establish WAMP sessions over [HTTP transports](/connect/concepts/http_transports) (Longpoll or SSE) without requiring the user to re-authenticate.
+OIDC authentication in Bondy Connect bridges the gap between web-based single sign-on and WAMP sessions. After a user authenticates with an external IdP, Bondy Connect issues a **Bondy Ticket** (a signed JWT) and sets it as a browser cookie. This ticket can then be used to establish WAMP sessions over [HTTP transports](/connect/concepts/http_transports) (Longpoll or SSE) without requiring the user to re-authenticate.
 
 ## How It Works
 
@@ -38,11 +38,11 @@ The following diagram shows the end-to-end flow from browser login to an authent
 
 ### Step-by-step
 
-1. **Login redirect** — The SPA redirects the user to Bondy's `/oidc/login` endpoint. Bondy generates a cryptographic state token, nonce, and PKCE code verifier, stores them temporarily, and redirects the user to the IdP's authorization endpoint.
+1. **Login redirect** — The SPA redirects the user to Bondy Connect's `/oidc/login` endpoint. Bondy Connect generates a cryptographic state token, nonce, and PKCE code verifier, stores them temporarily, and redirects the user to the IdP's authorization endpoint.
 
 2. **IdP authentication** — The user authenticates at the IdP (e.g. enters credentials, completes MFA).
 
-3. **Callback** — The IdP redirects back to Bondy's callback endpoint with an authorization code. Bondy:
+3. **Callback** — The IdP redirects back to Bondy Connect's callback endpoint with an authorization code. Bondy Connect:
    - Validates the state token (single-use, expires after 5 minutes)
    - Exchanges the code for tokens using PKCE
    - Fetches additional claims from the IdP's userinfo endpoint
@@ -50,11 +50,11 @@ The following diagram shows the end-to-end flow from browser login to an authent
    - Optionally auto-provisions a local user record
    - Issues a signed Bondy Ticket (JWT)
 
-4. **Cookie issuance** — Bondy sets two cookies and redirects the user back to the SPA:
+4. **Cookie issuance** — Bondy Connect sets two cookies and redirects the user back to the SPA:
    - `bondy_ticket_<realm_uri>` — The signed JWT ticket
    - `bondy_csrf_<realm_uri>` — A CSRF protection token
 
-5. **WAMP session** — The SPA opens a WAMP session over [Longpoll or SSE](/connect/concepts/http_transports). The browser automatically sends the ticket cookie. Bondy verifies the ticket and authenticates the WAMP session without requiring additional credentials.
+5. **WAMP session** — The SPA opens a WAMP session over [Longpoll or SSE](/connect/concepts/http_transports). The browser automatically sends the ticket cookie. Bondy Connect verifies the ticket and authenticates the WAMP session without requiring additional credentials.
 
 
 ## OIDC Provider Configuration
@@ -68,11 +68,11 @@ OIDC providers are configured per-realm in the realm's `info.oidc_providers` map
 | `client_secret` | string | Yes | — | The OAuth2 client secret. |
 | `redirect_uri` | string | Yes | — | The callback URL registered with the IdP. Must match exactly. |
 | `scopes` | list | Yes | `["openid","profile","email"]` | OAuth2 scopes to request during authorization. |
-| `authid_claim` | string | Yes | `"preferred_username"` | The ID token or userinfo claim to use as the Bondy `authid`. Falls back to the `sub` claim if not present. |
-| `auto_provision` | boolean | Yes | `false` | When `true`, Bondy automatically creates a local user record on first OIDC login. |
+| `authid_claim` | string | Yes | `"preferred_username"` | The ID token or userinfo claim to use as the Bondy Connect `authid`. Falls back to the `sub` claim if not present. |
+| `auto_provision` | boolean | Yes | `false` | When `true`, Bondy Connect automatically creates a local user record on first OIDC login. |
 | `role_claim` | string | Yes | `"roles"` | The claim containing the user's roles. Supports dotted notation for nested claims (e.g. `"realm_access.roles"`). |
 | `role_claim_fallback` | string | Yes | `"role"` | Fallback claim if the primary `role_claim` is absent. |
-| `role_mapping` | map | No | `{}` | Maps IdP role names to Bondy group names. Unmapped roles pass through unchanged. |
+| `role_mapping` | map | No | `{}` | Maps IdP role names to Bondy Connect group names. Unmapped roles pass through unchanged. |
 | `ticket_expiry_secs` | integer | No | Global default | Per-provider override for ticket lifetime in seconds. |
 | `allow_unsafe_http` | boolean | Yes | `false` | Allow plain HTTP issuer URLs. Only use for development or testing. |
 | `cookie_domain` | string | No | — | The `Domain` attribute for cookies (e.g. `.example.com`). Enables cookie sharing across subdomains. |
@@ -121,15 +121,15 @@ The `sources` entry lets OIDC users authenticate with the ticket cookie from any
 
 ### Sources
 
-Bondy applies the realm's [sources](/connect/reference/wamp_api/source) to an OIDC user as it does to any other user. The OIDC ticket authenticates only when the realm admits the `oidcrp` method from the client's address, in its `authmethods` and a source. When the ticket arrives in the cookie, the realm must also admit `cookie`, the method for credentials carried in a cookie. This holds for a WAMP session opened with the cookie, for a path the `oidc` scheme protects, for the Admin API, and for the [verify route](/connect/reference/api_gateway/specification#verify-route).
+Bondy Connect applies the realm's [sources](/connect/reference/wamp_api/source) to an OIDC user as it does to any other user. The OIDC ticket authenticates only when the realm admits the `oidcrp` method from the client's address, in its `authmethods` and a source. When the ticket arrives in the cookie, the realm must also admit `cookie`, the method for credentials carried in a cookie. This holds for a WAMP session opened with the cookie, for a path the `oidc` scheme protects, for the Admin API, and for the [verify route](/connect/reference/api_gateway/specification#verify-route).
 
 The login applies the same check. After the provider authenticates the user, the callback issues the ticket only when the realm admits `oidcrp` for that user from the client's address, and otherwise answers `403` with `no_authmethod`. With `auto_provision`, a refused login creates no user record.
 
 ::: warning Deprecated
-A realm that admits `cookie` but not `oidcrp` still accepts the OIDC ticket, and Bondy logs a warning once per realm on each node. A later release removes this. Add `oidcrp` to the realm's `authmethods` and a source that allows it.
+A realm that admits `cookie` but not `oidcrp` still accepts the OIDC ticket, and Bondy Connect logs a warning once per realm on each node. A later release removes this. Add `oidcrp` to the realm's `authmethods` and a source that allows it.
 :::
 
-It holds whether or not Bondy keeps a user record for the subject. Without `auto_provision` there is no record, so only sources assigned to `all` can match: a source that names users requires those users to exist.
+It holds whether or not Bondy Connect keeps a user record for the subject. Without `auto_provision` there is no record, so only sources assigned to `all` can match: a source that names users requires those users to exist.
 
 
 ## API Gateway Security Scheme
@@ -171,7 +171,7 @@ The version's own paths require the ticket cookie. The realm's `authmethods` mus
 
 ## Cookies
 
-Bondy sets two cookies after a successful OIDC callback:
+Bondy Connect sets two cookies after a successful OIDC callback:
 
 ### Ticket Cookie
 
@@ -200,22 +200,22 @@ Bondy sets two cookies after a successful OIDC callback:
 | **Max-Age** | Same as ticket expiry |
 
 ::: info Cookie Domain
-If your SPA and Bondy are served from different subdomains of the same parent domain (e.g. `app.example.com` and `api.example.com`), set `cookie_domain` to `.example.com` so both subdomains can access the cookies. Also add the SPA's origin, `https://app.example.com`, to `allowed_redirect_origins`, so that login and logout can send the browser back to it.
+If your SPA and Bondy Connect are served from different subdomains of the same parent domain (e.g. `app.example.com` and `api.example.com`), set `cookie_domain` to `.example.com` so both subdomains can access the cookies. Also add the SPA's origin, `https://app.example.com`, to `allowed_redirect_origins`, so that login and logout can send the browser back to it.
 
-If the SPA and Bondy share the same origin, you do not need to set `cookie_domain` or `allowed_redirect_origins`.
+If the SPA and Bondy Connect share the same origin, you do not need to set `cookie_domain` or `allowed_redirect_origins`.
 :::
 
 
 ## CSRF Protection
 
-Bondy uses the **double-submit cookie** pattern for CSRF protection on [HTTP transport](/connect/concepts/http_transports) endpoints.
+Bondy Connect uses the **double-submit cookie** pattern for CSRF protection on [HTTP transport](/connect/concepts/http_transports) endpoints.
 
 The SPA has to:
 
 1. Read the `bondy_csrf_<realm_uri>` cookie value from `document.cookie`.
 2. Include it as the `X-CSRF-Token` header on every `POST` request to the Longpoll and SSE transport endpoints, and on every request other than `GET`, `HEAD` or `OPTIONS` to a path the `oidc` scheme protects.
 
-Bondy validates that the header value matches the CSRF cookie of the realm whose ticket cookie authenticated the request. A browser signed in to several realms holds one pair per realm. Requests without a matching header receive a `403 Forbidden` response.
+Bondy Connect validates that the header value matches the CSRF cookie of the realm whose ticket cookie authenticated the request. A browser signed in to several realms holds one pair per realm. Requests without a matching header receive a `403 Forbidden` response.
 
 ::: tip
 The CSRF cookie has `HttpOnly` set to `false` so that JavaScript can read it. The ticket cookie has `HttpOnly` set to `true`, so JavaScript cannot read the ticket. An SPA that needs the session's details calls `bondy.session.self` over the WAMP session.
@@ -224,7 +224,7 @@ The CSRF cookie has `HttpOnly` set to `false` so that JavaScript can read it. Th
 
 ## Token Refresh
 
-When a Bondy ticket is issued from an OIDC flow that includes a refresh token, Bondy automatically refreshes the underlying OIDC access token before it expires. This happens transparently in the background.
+When a Bondy Connect ticket is issued from an OIDC flow that includes a refresh token, Bondy Connect automatically refreshes the underlying OIDC access token before it expires. This happens transparently in the background.
 
 - A pool of refresh workers periodically scans for sessions with expiring access tokens.
 - Each worker calls the IdP's token endpoint using `oidcc_token:refresh/3`.
@@ -232,7 +232,7 @@ When a Bondy ticket is issued from an OIDC flow that includes a refresh token, B
 - If refresh fails (e.g. the refresh token has been revoked), the ticket remains valid until its own expiry but the OIDC tokens become stale.
 
 ::: info
-The ticket's `expires_at` is set to the greater of the configured `ticket_expiry_secs` and the refresh token's remaining TTL. This ensures the Bondy session lasts as long as the IdP session can be renewed.
+The ticket's `expires_at` is set to the greater of the configured `ticket_expiry_secs` and the refresh token's remaining TTL. This ensures the Bondy Connect session lasts as long as the IdP session can be renewed.
 :::
 
 
@@ -240,7 +240,7 @@ The ticket's `expires_at` is set to the greater of the configured `ticket_expiry
 
 The logout endpoint (`GET` or `POST <base_path>/oidc/logout`) performs the following:
 
-1. Reads and revokes the Bondy ticket from the `bondy_ticket_<realm_uri>` cookie.
+1. Reads and revokes the Bondy Connect ticket from the `bondy_ticket_<realm_uri>` cookie.
 2. Clears both the ticket and CSRF cookies.
 3. If the IdP supports [RP-Initiated Logout](https://openid.net/specs/openid-connect-rpinitiated-1_0.html), redirects the user to the IdP's `end_session_endpoint` with the `id_token_hint` and `post_logout_redirect_uri`.
 4. Otherwise, redirects directly to the SPA.
@@ -253,5 +253,5 @@ The logout endpoint (`GET` or `POST <base_path>/oidc/logout`) performs the follo
 | `cookie_same_site` | From provider config | Override the cookies' `SameSite` attribute for clearing |
 
 ::: warning Important
-The logout handler is designed to be resilient. If the realm or provider no longer exists on this Bondy node, or the realm has no OIDC providers configured, it still clears the cookies and redirects. Ticket revocation is best-effort.
+The logout handler is designed to be resilient. If the realm or provider no longer exists on this Bondy Connect node, or the realm has no OIDC providers configured, it still clears the cookies and redirects. Ticket revocation is best-effort.
 :::

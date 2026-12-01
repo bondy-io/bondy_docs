@@ -2,7 +2,7 @@
 When no subscription exists for the given subscription id.
 
 ## Description
-Raised by [`wamp.subscription.get`](/connect/reference/wamp_api/subscription#get-a-subscription), [`wamp.subscription.list_subscribers`](/connect/reference/wamp_api/subscription#list-a-subscription-s-subscribers), and [`wamp.subscription.count_subscribers`](/connect/reference/wamp_api/subscription#count-a-subscription-s-subscribers) when every reachable cluster node confirms no subscription with the given id exists — whether it never existed, was since removed, or lived on a node that has left the cluster. If a node holding it could not be reached to confirm its absence, Bondy raises [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable) instead of this error, so as not to report a false negative.
+Raised by [`wamp.subscription.get`](/connect/reference/wamp_api/subscription#get-a-subscription), [`wamp.subscription.list_subscribers`](/connect/reference/wamp_api/subscription#list-a-subscription-s-subscribers), and [`wamp.subscription.count_subscribers`](/connect/reference/wamp_api/subscription#count-a-subscription-s-subscribers) when every reachable cluster node confirms no subscription with the given id exists — whether it never existed, was since removed, or lived on a node that has left the cluster. If a node holding it could not be reached to confirm its absence, Bondy Connect raises [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable) instead of this error, so as not to report a false negative.
 
 ##### Positional Results
 <DataTreeView

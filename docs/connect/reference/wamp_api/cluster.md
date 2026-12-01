@@ -8,7 +8,7 @@ related:
     - text: Running a Cluster
       type: Guide
       link: /connect/guides/deployment/running_a_cluster
-      description: Form and grow a Bondy cluster using automatic peer discovery.
+      description: Form and grow a Bondy Connect cluster using automatic peer discovery.
     - text: Cluster Configuration Reference
       type: Reference
       link: /connect/reference/configuration/cluster
@@ -131,7 +131,7 @@ None.
 
 ## Topics
 
-Bondy republishes Partisan's own connection-level events as WAMP events on the Master Realm, so a session can observe connectivity changes in real time rather than polling [`bondy.cluster.info`](#retrieve-cluster-info).
+Bondy Connect republishes Partisan's own connection-level events as WAMP events on the Master Realm, so a session can observe connectivity changes in real time rather than polling [`bondy.cluster.info`](#retrieve-cluster-info).
 
 ##### bondy.cluster.connection.up{.wamp-topic}
 Published whenever this node's Partisan connection to a peer comes up — including the first connection to a newly joined node, and a reconnection after a transient network issue.
@@ -260,7 +260,7 @@ entries gone.
 There is no procedure that undoes this. Run the dry run first.
 :::
 
-**The survey.** Before removing anything, Bondy asks every member that will
+**The survey.** Before removing anything, Bondy Connect asks every member that will
 remain whether it is ready, and refuses the removal when any of them is
 **silent** or reports itself **not ready**. Both are the same hazard: the
 retirement pass that follows reaps origins no live member claims, is
@@ -288,14 +288,14 @@ survey that every member answered.
 registered instances than its peers is the under-advertising case the survey
 cannot rule out by itself, and a cluster may be heterogeneous by design — so
 the count is put in front of the operator rather than turned into a refusal
-Bondy would be guessing at.
+Bondy Connect would be guessing at.
 
 #### Errors
 
 | Error | When |
 |---|---|
-| `bondy.error.not_found` | `node` is not in the current membership. Call `bondy.cluster.members` to check the name. Bondy resolves the name without creating an atom, so it refuses an unknown name and does not intern it. Before 1.3.0, Bondy returned `bondy.error.internal_error`. |
-| `bondy.error.unavailable` | The survey found a member that did not answer or that is not ready. `details.reason` is `members_silent` or `members_not_ready`, and `details.members` names the members. The error is transient: call again when every member is ready. Call with `dry_run: true` to read the survey. Before 1.3.0, Bondy returned `bondy.error.internal_error`. |
+| `bondy.error.not_found` | `node` is not in the current membership. Call `bondy.cluster.members` to check the name. Bondy Connect resolves the name without creating an atom, so it refuses an unknown name and does not intern it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. |
+| `bondy.error.unavailable` | The survey found a member that did not answer or that is not ready. `details.reason` is `members_silent` or `members_not_ready`, and `details.members` names the members. The error is transient: call again when every member is ready. Call with `dry_run: true` to read the survey. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. |
 | `bondy.error.invalid_value` | `node` is not a string. |
 | `bondy.error.cluster_disabled` | The node runs with [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled), so it has no cluster to change. Nothing is changed. |
 | `wamp.error.not_authorized` | Called from a realm other than the master realm. |

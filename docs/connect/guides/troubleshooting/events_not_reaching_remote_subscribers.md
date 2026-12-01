@@ -102,5 +102,5 @@ Depth multiplied by service time estimates the wait of each message in a queue.
 ## See also
 
 - [Prometheus Metrics Reference](/connect/reference/metrics#event-delivery-path) for every histogram on the delivery path.
-- [WAMP Compliance](/connect/reference/protocols/wamp#nc1) for the ordering Bondy guarantees between nodes.
+- [WAMP Compliance](/connect/reference/protocols/wamp#nc1) for the ordering Bondy Connect guarantees between nodes.
 - [Diagnosing Calls That Find No Callee](/connect/guides/troubleshooting/calls_that_find_no_callee) for the same routing view applied to calls.

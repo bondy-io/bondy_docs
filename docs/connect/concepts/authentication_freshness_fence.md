@@ -29,7 +29,7 @@ settings control it, and how the node settings and the listener setting combine.
 ## The problem
 
 Every node of a cluster holds its own copy of users and grants, and the nodes
-synchronise those copies in the background. Bondy has no consensus round, so a
+synchronise those copies in the background. Bondy Connect has no consensus round, so a
 copy can be out of date. A node with an out-of-date copy would accept a user
 that another node has already revoked.
 

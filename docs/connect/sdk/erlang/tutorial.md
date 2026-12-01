@@ -21,23 +21,23 @@ related:
 
 # Getting Started with the Bondy Connect SDK for Erlang
 
-Bondy Connect SDK (`bondy_connect`) is Bondy's own WAMP client for the BEAM — the same client Bondy itself would use if it were talking to another Bondy. By the end of this tutorial you will have a small Erlang program that connects to a Bondy router, serves a procedure and calls it, and publishes and receives an event, using nothing but the public `bondy_connect` API.
+Bondy Connect SDK (`bondy_connect`) is Bondy Connect's own WAMP client for the BEAM — the same client Bondy Connect itself would use if it were talking to another Bondy Connect. By the end of this tutorial you will have a small Erlang program that connects to a Bondy Connect router, serves a procedure and calls it, and publishes and receives an event, using nothing but the public `bondy_connect` API.
 
-`bondy_connect` has no dependency on the `bondy` router application, so everything here runs against any Bondy node from an ordinary Erlang shell — you do not need to be inside Bondy's own release to follow along.
+`bondy_connect` has no dependency on the `bondy` router application, so everything here runs against any Bondy Connect node from an ordinary Erlang shell — you do not need to be inside Bondy Connect's own release to follow along.
 
 ## Before you start
 
 You need:
 
 - **Erlang/OTP 29 or later** and **rebar3**.
-- **A running Bondy node** reachable over raw TCP on `127.0.0.1:18082` (Bondy's default `wamp_tcp` listener). If you don't have one yet, follow [Get Bondy](/connect/tutorials/getting_started/get_bondy) first.
+- **A running Bondy Connect node** reachable over raw TCP on `127.0.0.1:18082` (Bondy Connect's default `wamp_tcp` listener). If you don't have one yet, follow [Get Bondy Connect](/connect/tutorials/getting_started/get_bondy) first.
 - **A realm your client can attach to.** This tutorial uses anonymous authentication against a realm named `com.example.realm`. The realm must permit the `anonymous` user and grant `wamp.call`, `wamp.register`, `wamp.subscribe` and `wamp.publish`. See [Realms](/connect/concepts/realms) and the [Realm reference](/connect/reference/wamp_api/realm) if you need to create one.
 
 Everything below is plain Erlang, typed into a `rebar3 shell` (or a project's own shell) one block at a time — copy each block in order and it will work as shown.
 
 ## Step 1 — Add the dependency
 
-`bondy_connect` ships inside the Bondy umbrella repository. Depend on it with `git_subdir` in `rebar.config`:
+`bondy_connect` ships inside the Bondy Connect umbrella repository. Depend on it with `git_subdir` in `rebar.config`:
 
 ```erlang
 {deps, [
@@ -47,7 +47,7 @@ Everything below is plain Erlang, typed into a `rebar3 shell` (or a project's ow
 ]}.
 ```
 
-The application is `bondy_connect_sdk`. It declares its sibling applications (`bondy_connect_lib`, `bondy_wamp`, `bondy_regulator`) as dependencies of its own, fetched from the same release tag, so you declare only this one. Use the tag of the Bondy release your router runs.
+The application is `bondy_connect_sdk`. It declares its sibling applications (`bondy_connect_lib`, `bondy_wamp`, `bondy_regulator`) as dependencies of its own, fetched from the same release tag, so you declare only this one. Use the tag of the Bondy Connect release your router runs.
 
 It is an ordinary OTP application, so start it (and the applications it depends on) before opening a connection:
 
@@ -55,7 +55,7 @@ It is an ordinary OTP application, so start it (and the applications it depends 
 {ok, _} = application:ensure_all_started(bondy_connect_sdk).
 ```
 
-## Step 2 — Connect to Bondy
+## Step 2 — Connect to Bondy Connect
 
 `connect/1` takes a **spec** map describing the transport, the realm, and how to authenticate. It blocks until the WAMP session is established (handshake and authentication) and hands back an opaque connection handle.
 
@@ -130,7 +130,7 @@ end,
 {ok, _SubId} = bondy_connect_client:subscribe(Conn, <<"com.example.ticks">>, OnTick).
 ```
 
-Now publish an event to that topic. By default Bondy does not deliver an event to the session that published it, so this publication sets `exclude_me => false`:
+Now publish an event to that topic. By default Bondy Connect does not deliver an event to the session that published it, so this publication sets `exclude_me => false`:
 
 ```erlang
 ok = bondy_connect_client:publish(
@@ -158,7 +158,7 @@ You didn't have to write any of it defensively against the network: `bondy_conne
 
 ## Going further: a first look at progressive calls
 
-Every call so far has been all-or-nothing: the caller waits, and one message comes back. Bondy's dealer can also stream a result back in pieces as the callee produces them — **progressive call results** — which is worth a first look before you move on, because it changes the shape of the callee's handler and the caller's reply.
+Every call so far has been all-or-nothing: the caller waits, and one message comes back. Bondy Connect's dealer can also stream a result back in pieces as the callee produces them — **progressive call results** — which is worth a first look before you move on, because it changes the shape of the callee's handler and the caller's reply.
 
 A callee that wants to emit progress receives a `progress` fun in its details map — but only when the caller asked for it, so a well-behaved handler falls back to a no-op when the fun isn't there:
 

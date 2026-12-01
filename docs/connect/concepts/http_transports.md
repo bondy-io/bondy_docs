@@ -12,11 +12,11 @@ related:
     - text: Realms
       type: Concepts
       link: /connect/concepts/realms
-      description: Realms are the administrative and security boundary in Bondy.
+      description: Realms are the administrative and security boundary in Bondy Connect.
 ---
 # HTTP Transports: Longpoll & SSE
 
-Bondy provides two HTTP-based transports for WAMP sessions, enabling WAMP communication in environments where WebSocket connections are unavailable or impractical.
+Bondy Connect provides two HTTP-based transports for WAMP sessions, enabling WAMP communication in environments where WebSocket connections are unavailable or impractical.
 
 ## Overview
 
@@ -94,7 +94,7 @@ curl -X POST "https://api.example.com/wamp/longpoll/<transport_id>/send" \
 ```
 :::
 
-Returns `202 Accepted` on success, `404` if the transport is not found. Bondy refuses a body larger than 4 MiB with `413`.
+Returns `202 Accepted` on success, `404` if the transport is not found. Bondy Connect refuses a body larger than 4 MiB with `413`.
 
 #### Receive
 
@@ -103,7 +103,7 @@ Blocks until a WAMP message is available or the timeout expires.
 Returns `200` with the JSON-encoded WAMP message, or `204 No Content` on timeout.
 
 ::: info
-The listener's [`longpoll.poll_timeout`](/connect/reference/configuration/listeners#listeners.$name.longpoll.poll_timeout) sets how long Bondy holds a receive request, and defaults to 30 seconds. A client sends a new receive request immediately after each response, which keeps the long-polling loop running.
+The listener's [`longpoll.poll_timeout`](/connect/reference/configuration/listeners#listeners.$name.longpoll.poll_timeout) sets how long Bondy Connect holds a receive request, and defaults to 30 seconds. A client sends a new receive request immediately after each response, which keeps the long-polling loop running.
 :::
 
 #### Close
@@ -191,11 +191,11 @@ Identical to the Longpoll `/close` endpoint.
 
 ## Cookie-Based Authentication
 
-When a client opens a transport session (`/open`) and the request includes a valid `bondy_ticket_<realm>` cookie, Bondy uses **cookie-based authentication** to establish the WAMP session.
+When a client opens a transport session (`/open`) and the request includes a valid `bondy_ticket_<realm>` cookie, Bondy Connect uses **cookie-based authentication** to establish the WAMP session.
 
 ### How It Works
 
-1. During `/open`, Bondy reads the `bondy_ticket_<realm>` cookie, verifies the JWT signature, and stores the ticket claims in the transport session.
+1. During `/open`, Bondy Connect reads the `bondy_ticket_<realm>` cookie, verifies the JWT signature, and stores the ticket claims in the transport session.
 
 2. The client sends a WAMP `HELLO` message with `authmethods: ["cookie"]`:
    ```json
@@ -208,9 +208,9 @@ When a client opens a transport session (`/open`) and the request includes a val
    }]
    ```
 
-3. Bondy detects the stored auth claims and authenticates the session using the `cookie` auth method — no challenge is issued, and a `WELCOME` message is returned immediately.
+3. Bondy Connect detects the stored auth claims and authenticates the session using the `cookie` auth method — no challenge is issued, and a `WELCOME` message is returned immediately.
 
-4. On subsequent `/send` and `/receive` requests, Bondy re-validates the ticket cookie to ensure the session remains authorized.
+4. On subsequent `/send` and `/receive` requests, Bondy Connect re-validates the ticket cookie to ensure the session remains authorized.
 
 ::: warning Important
 The realm's `authmethods` configuration has to include both `"oidcrp"` and `"cookie"` for the OIDC-to-WAMP flow to work, and [sources](/connect/concepts/oidc_authentication#sources) must allow both from the client's address:
@@ -295,15 +295,15 @@ Each HTTP transport session is backed by a persistent server-side process that:
 - Cleans up the WAMP session when the transport process terminates
 
 ::: info Inactivity Timeout
-If no client requests arrive within [`wamp.http_transport.idle_timeout`](/connect/reference/configuration/wamp#wamp.http_transport.idle_timeout), Bondy terminates the transport session and its WAMP session, and discards the queued messages of that transport. Each request resets the timeout. For SSE, an active SSE stream connection prevents the inactivity timeout from firing.
+If no client requests arrive within [`wamp.http_transport.idle_timeout`](/connect/reference/configuration/wamp#wamp.http_transport.idle_timeout), Bondy Connect terminates the transport session and its WAMP session, and discards the queued messages of that transport. Each request resets the timeout. For SSE, an active SSE stream connection prevents the inactivity timeout from firing.
 :::
 
 ### The outbound queue
 
 A long-poll client is not connected at all between polls, and an SSE stream can drop and reconnect while the session survives. Messages for such a session therefore wait in a bounded queue per transport. The node-wide [`wamp.http_transport.queue.*`](/connect/reference/configuration/wamp#wamp.http_transport.queue.max_messages) keys bound it; WebSocket and RawSocket sessions never use it.
 
-- When a new message would exceed `max_messages` or `max_bytes`, Bondy evicts the oldest entry of that transport to make room. Bondy applies no other eviction policy.
+- When a new message would exceed `max_messages` or `max_bytes`, Bondy Connect evicts the oldest entry of that transport to make room. Bondy Connect applies no other eviction policy.
 - A message older than `message_ttl` is not delivered: a poll skips it and the periodic sweep removes it.
 - The router's messages and the synchronous replies to the client's own messages, such as an inline `ERROR`, share one queue, in the order they were produced.
 
-When the router ends a session with `ABORT` or `GOODBYE`, Bondy queues that last message after anything still waiting and closes the WAMP session. The transport stays until long-poll requests or an SSE stream have delivered everything up to and including the last message, and then ends. A client that is between polls, or reconnecting its stream, gets the last message from its next request, and the request after that answers `404` with `transport_not_found`. Nothing the router queued after the last message is delivered. If no request comes within 10 seconds of the close or of the last delivery, Bondy drops the message and ends the transport. A poll that is waiting when the transport ends for any other reason, such as the inactivity timeout, answers `204`, and the next one `404`.
+When the router ends a session with `ABORT` or `GOODBYE`, Bondy Connect queues that last message after anything still waiting and closes the WAMP session. The transport stays until long-poll requests or an SSE stream have delivered everything up to and including the last message, and then ends. A client that is between polls, or reconnecting its stream, gets the last message from its next request, and the request after that answers `404` with `transport_not_found`. Nothing the router queued after the last message is delivered. If no request comes within 10 seconds of the close or of the last delivery, Bondy Connect drops the message and ends the transport. A poll that is waiting when the transport ends for any other reason, such as the inactivity timeout, answers `204`, and the next one `404`.

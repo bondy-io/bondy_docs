@@ -4,7 +4,7 @@ related:
     - text: Registry Routing (RIB)
       type: Concept
       link: /connect/concepts/registry_routing
-      description: How Bondy routes events across a cluster without replicating every subscription to every node.
+      description: How Bondy Connect routes events across a cluster without replicating every subscription to every node.
     - text: Registration
       type: WAMP API Reference
       link: /connect/reference/wamp_api/registration
@@ -16,12 +16,12 @@ related:
 ---
 
 # Subscription
-A subscription is a subscriber's interest in a topic URI. Bondy creates one when a client sends a WAMP `SUBSCRIBE`, and removes it on `UNSUBSCRIBE` or when the owning session closes. The procedures mirror those of [Registration](/connect/reference/wamp_api/registration).
+A subscription is a subscriber's interest in a topic URI. Bondy Connect creates one when a client sends a WAMP `SUBSCRIBE`, and removes it on `UNSUBSCRIBE` or when the owning session closes. The procedures mirror those of [Registration](/connect/reference/wamp_api/registration).
 
-Bondy exposes subscription introspection as two procedure families. Both read the same underlying data.
+Bondy Connect exposes subscription introspection as two procedure families. Both read the same underlying data.
 
 - **`bondy.subscription.*`** takes the realm URI as its first positional argument. A session in the master realm (`com.leapsight.bondy`) uses this family to read another realm. The enumerations are cluster-wide and keyset-**paginated**.
-- **`wamp.subscription.*`** is the WAMP Meta API. Each procedure takes exactly the arguments the WAMP specification gives and acts on the caller's realm. Results take the shapes the WAMP specification gives. No procedure in this family takes a realm argument: a call with extra positional arguments fails with `wamp.error.invalid_argument` ("Invalid number of positional arguments."). The cluster-wide set of subscriptions has no fixed bound, so each `wamp.subscription.*` enumeration is capped. Past the ceiling it raises `bondy.error.too_many_results` and points the caller to the paginated family. Bondy does not truncate the result.
+- **`wamp.subscription.*`** is the WAMP Meta API. Each procedure takes exactly the arguments the WAMP specification gives and acts on the caller's realm. Results take the shapes the WAMP specification gives. No procedure in this family takes a realm argument: a call with extra positional arguments fails with `wamp.error.invalid_argument` ("Invalid number of positional arguments."). The cluster-wide set of subscriptions has no fixed bound, so each `wamp.subscription.*` enumeration is capped. Past the ceiling it raises `bondy.error.too_many_results` and points the caller to the paginated family. Bondy Connect does not truncate the result.
 
 Only the node that owns a subscription holds its full record. Other nodes know it only through the RIB's compact summary (see [Registry Routing (RIB)](/connect/concepts/registry_routing)). Both families run a cluster-wide query to answer a call.
 
@@ -104,7 +104,7 @@ The two keyword arguments below drive pagination.
 None.
 
 #### Errors
-Raises `wamp.error.invalid_argument` if this procedure did not mint `cursor`, or if an incompatible release minted it. `details.reason` is `stale` or `malformed`. In both cases, restart from the first page: omit `cursor`. Before 1.3.0, Bondy returned `bondy.error.internal_error`. Unlike `limit`, a cursor has no tolerant fallback: a resume position cannot be guessed.
+Raises `wamp.error.invalid_argument` if this procedure did not mint `cursor`, or if an incompatible release minted it. `details.reason` is `stale` or `malformed`. In both cases, restart from the first page: omit `cursor`. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. Unlike `limit`, a cursor has no tolerant fallback: a resume position cannot be guessed.
 
 ### Match a topic URI (paginated)
 ##### bondy.subscription.match(realm_uri, uri) -> page(subscription) {.wamp-procedure}
@@ -149,7 +149,7 @@ Same as [`bondy.subscription.list`](#list-subscriptions-paginated).
 
 ### Get a subscription in a realm
 ##### bondy.subscription.get([realm_uri, ]subscription_id) -> subscription {.wamp-procedure}
-As [`wamp.subscription.get`](#get-a-subscription), for the named realm. The realm URI may be omitted, because the procedure takes no optional argument; Bondy then uses the caller's realm.
+As [`wamp.subscription.get`](#get-a-subscription), for the named realm. The realm URI may be omitted, because the procedure takes no optional argument; Bondy Connect then uses the caller's realm.
 
 #### Call
 ##### Positional Args
@@ -158,7 +158,7 @@ As [`wamp.subscription.get`](#get-a-subscription), for the named realm. The real
     :data="JSON.stringify({
         '0':{
             'type': 'uri',
-            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy uses the caller\'s realm.'
+            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy Connect uses the caller\'s realm.'
         },
         '1':{
             'type': 'id',
@@ -190,7 +190,7 @@ Same as [`wamp.subscription.get`](#get-a-subscription). Naming a realm other tha
 
 ### List a subscription's subscribers in a realm
 ##### bondy.subscription.list_subscribers([realm_uri, ]subscription_id) -> id[] {.wamp-procedure}
-As [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), for the named realm. The realm URI may be omitted; Bondy then uses the caller's realm.
+As [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), for the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
 
 #### Call
 ##### Positional Args
@@ -199,7 +199,7 @@ As [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), f
     :data="JSON.stringify({
         '0':{
             'type': 'uri',
-            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy uses the caller\'s realm.'
+            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy Connect uses the caller\'s realm.'
         },
         '1':{
             'type': 'id',
@@ -231,7 +231,7 @@ Same as [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscriber
 
 ### Count a subscription's subscribers in a realm
 ##### bondy.subscription.count_subscribers([realm_uri, ]subscription_id) -> integer {.wamp-procedure}
-As [`wamp.subscription.count_subscribers`](#count-a-subscription-s-subscribers), for the named realm. The realm URI may be omitted; Bondy then uses the caller's realm.
+As [`wamp.subscription.count_subscribers`](#count-a-subscription-s-subscribers), for the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
 
 #### Call
 ##### Positional Args
@@ -240,7 +240,7 @@ As [`wamp.subscription.count_subscribers`](#count-a-subscription-s-subscribers),
     :data="JSON.stringify({
         '0':{
             'type': 'uri',
-            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy uses the caller\'s realm.'
+            'description' : 'Optional. The URI of the realm the subscription belongs to. When the call carries one positional argument, that argument is the subscription id and Bondy Connect uses the caller\'s realm.'
         },
         '1':{
             'type': 'id',
@@ -301,7 +301,7 @@ Raises `bondy.error.too_many_results` past the enumeration ceiling.
 
 ### Look up a subscription
 ##### wamp.subscription.lookup(topic_uri[, options]) -> id | null {.wamp-procedure}
-Returns the subscription stored under exactly `(topic_uri, options.match)` in the caller's realm. Every subscriber holds its own subscription in Bondy, so when several subscribers share that key, the result is the oldest subscription under it.
+Returns the subscription stored under exactly `(topic_uri, options.match)` in the caller's realm. Every subscriber holds its own subscription in Bondy Connect, so when several subscribers share that key, the result is the oldest subscription under it.
 
 #### Call
 ##### Positional Args
@@ -489,9 +489,9 @@ None.
 Raises `wamp.error.no_such_subscription` or `bondy.error.unavailable`, with the same distinction as [`wamp.subscription.get`](#get-a-subscription).
 
 ## Topics
-Bondy publishes these meta events on a subscription's lifecycle, subject to the `wamp.meta_events` setting (`demand` by default: an event is only produced when a matching subscriber exists). Because delivery isn't guaranteed, a consumer takes a snapshot of the current state with [`wamp.subscription.list`](#list-subscriptions) (or the paginated family) after subscribing, which also covers the gap between subscribing and the next emitted event.
+Bondy Connect publishes these meta events on a subscription's lifecycle, subject to the `wamp.meta_events` setting (`demand` by default: an event is only produced when a matching subscriber exists). Because delivery isn't guaranteed, a consumer takes a snapshot of the current state with [`wamp.subscription.list`](#list-subscriptions) (or the paginated family) after subscribing, which also covers the gap between subscribing and the next emitted event.
 
-Bondy does not publish `wamp.subscription.on_create` or `wamp.subscription.on_delete`. The WAMP specification has the router publish them when a topic URI gains its first subscription and loses its last. A cluster cannot decide which subscription is the first or the last without coordinating its nodes. Each node would announce its own, and a subscriber would see a URI deleted while other nodes still serve it. To learn whether a topic URI has subscriptions, call [`wamp.subscription.lookup`](#look-up-a-subscription) or [`wamp.subscription.list`](#list-subscriptions).
+Bondy Connect does not publish `wamp.subscription.on_create` or `wamp.subscription.on_delete`. The WAMP specification has the router publish them when a topic URI gains its first subscription and loses its last. A cluster cannot decide which subscription is the first or the last without coordinating its nodes. Each node would announce its own, and a subscriber would see a URI deleted while other nodes still serve it. To learn whether a topic URI has subscriptions, call [`wamp.subscription.lookup`](#look-up-a-subscription) or [`wamp.subscription.list`](#list-subscriptions).
 
 ### wamp.subscription.on_subscribe{.wamp-topic}
 Published for every new subscription, whether or not the topic URI already has other subscriptions.
@@ -523,7 +523,7 @@ Published for every new subscription, whether or not the topic URI already has o
 />
 
 ### wamp.subscription.on_unsubscribe{.wamp-topic}
-Published for every removed subscription: the client unsubscribes, or its session ends. Bondy publishes it whether or not other subscriptions of the topic URI remain.
+Published for every removed subscription: the client unsubscribes, or its session ends. Bondy Connect publishes it whether or not other subscriptions of the topic URI remain.
 
 ##### Positional Results
 <DataTreeView

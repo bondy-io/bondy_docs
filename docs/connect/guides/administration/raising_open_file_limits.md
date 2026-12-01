@@ -5,11 +5,11 @@ related:
       link: /connect/guides/configuration/configuration_basics
       description: Locating and writing bondy.conf, datatypes, defaults, and variable substitution.
 ---
-# How to Raise Bondy's Open File Limit
+# How to Raise Bondy Connect's Open File Limit
 
-Bondy can accumulate a large number of open file handles during operation — the storage backend's periodic merges of data files are normal and expected, but they mean a low open-files limit will eventually block Bondy from creating new files it needs.
+Bondy Connect can accumulate a large number of open file handles during operation — the storage backend's periodic merges of data files are normal and expected, but they mean a low open-files limit will eventually block Bondy Connect from creating new files it needs.
 
-**Prerequisites:** shell access to the host or container running Bondy, with permission to change system limits (root, or `sudo`, for a permanent change).
+**Prerequisites:** shell access to the host or container running Bondy Connect, with permission to change system limits (root, or `sudo`, for a permanent change).
 
 ## Steps
 
@@ -37,7 +37,7 @@ Bondy can accumulate a large number of open file handles during operation — th
 
 On most Linux distributions, the total limit for open files is controlled by `sysctl`.
 
-If Bondy runs as the `bondy` user, add the following settings to the `/etc/security/limits.conf` file:
+If Bondy Connect runs as the `bondy` user, add the following settings to the `/etc/security/limits.conf` file:
 
 ```bash
 bondy soft nofile 65536
@@ -68,7 +68,7 @@ hard nofile 200000
 
 Save and close the file.
 
-(Optional) If you will be accessing the Bondy nodes via secure shell (SSH), also edit `/etc/ssh/sshd_config` and set the following line:
+(Optional) If you will be accessing the Bondy Connect nodes via secure shell (SSH), also edit `/etc/ssh/sshd_config` and set the following line:
 
 ```
 UseLogin yes
@@ -124,7 +124,7 @@ docker run --ulimit nofile=2000000:2000000 ...
 
 ## Result
 
-Bondy's process can hold open a soft limit of `65536` files and a hard limit of `200000`, surviving both a shell restart and (where configured) a Docker daemon or container restart. Confirm with `ulimit -a` (or, for a running Bondy process, by inspecting `/proc/<pid>/limits` on Linux).
+Bondy Connect's process can hold open a soft limit of `65536` files and a hard limit of `200000`, surviving both a shell restart and (where configured) a Docker daemon or container restart. Confirm with `ulimit -a` (or, for a running Bondy Connect process, by inspecting `/proc/<pid>/limits` on Linux).
 
 ## See also
 

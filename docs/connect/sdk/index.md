@@ -3,7 +3,7 @@ related:
     - text: WAMP Client Libraries
       type: Reference
       link: /connect/reference/clients/index
-      description: Community WAMP libraries that work with Bondy, by language.
+      description: Community WAMP libraries that work with Bondy Connect, by language.
     - text: Connections and Sessions
       type: Concepts
       link: /connect/concepts/wamp/sessions
@@ -16,7 +16,7 @@ related:
 
 # Bondy Connect SDKs
 
-The Bondy Connect SDK is Bondy's own client library. A component uses it to open a session with a Bondy router, and then to call and register procedures and to publish and subscribe to topics.
+The Bondy Connect SDK is Bondy Connect's own client library. A component uses it to open a session with a Bondy Connect router, and then to call and register procedures and to publish and subscribe to topics.
 
 There is one SDK for each language. Pick yours.
 
@@ -28,4 +28,4 @@ The how-to guides and the concept pages show their examples with one tab for eac
 
 ## Other languages
 
-Bondy speaks standard WAMP, so a component in a language without an SDK connects with a community WAMP library. [WAMP Client Libraries](/connect/reference/clients/index) lists the ones known to work with Bondy.
+Bondy Connect speaks standard WAMP, so a component in a language without an SDK connects with a community WAMP library. [WAMP Client Libraries](/connect/reference/clients/index) lists the ones known to work with Bondy Connect.

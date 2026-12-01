@@ -20,10 +20,10 @@ related:
       description: A tutorial that demonstrates a simple marketplace with Python microservices and a VueJS Web App.
 ---
 # HTTP API Gateway Specification
-An API Gateway specification is a document that tells Bondy how to route incoming HTTP requests to your WAMP APIs or to external HTTP/REST APIs.
+An API Gateway specification is a document that tells Bondy Connect how to route incoming HTTP requests to your WAMP APIs or to external HTTP/REST APIs.
 
 ## Overview
-An API Gateway Specification document is a JSON data structure that _declaratively_ defines an HTTP/REST API and how Bondy should handle each HTTP Request e.g. by converting it into a WAMP operation or forwarding it to an upstream (external) HTTP/REST API. This includes capabilities for data transformation.
+An API Gateway Specification document is a JSON data structure that _declaratively_ defines an HTTP/REST API and how Bondy Connect should handle each HTTP Request e.g. by converting it into a WAMP operation or forwarding it to an upstream (external) HTTP/REST API. This includes capabilities for data transformation.
 
 ::: definition A declarative Finite State Machine (FSM)
 In effect, an API Gateway Specification is a declarative definition of an API Gateway Finite State Machine that exposes an HTTP/REST API and converts its nouns and verbs to either WAMP or other HTTP/REST [actions](#action-object).
@@ -109,7 +109,7 @@ This object will be accessible with the expression `{{action.result}}`.
 ### Error Object
 The shape of `{{action.error}}` when an action fails, for either a [WAMP Action](#wamp-action) or a [Forward Action](#forward-action).
 
-For a WAMP action, the error is the called procedure's own WAMP `ERROR` message, with an added `status_code`. Bondy derives `status_code` from `error_uri` through the default HTTP status of the [error catalogue](/connect/reference/errors), not through the specification's `status_codes` map:
+For a WAMP action, the error is the called procedure's own WAMP `ERROR` message, with an added `status_code`. Bondy Connect derives `status_code` from `error_uri` through the default HTTP status of the [error catalogue](/connect/reference/errors), not through the specification's `status_codes` map:
 
 ```json
 {
@@ -173,7 +173,7 @@ curl -X "POST" "http://localhost:18080/accounts/" \
 }'
 ```
 
-Let's explore a some example to demonstrate how you can use expression in Bondy's configuration objects to read data from the HTTP Request.
+Let's explore a some example to demonstrate how you can use expression in Bondy Connect's configuration objects to read data from the HTTP Request.
 
 The following table shows some example expressions being evaluated against the API Context for the above HTTP Request.
 
@@ -261,18 +261,18 @@ The API object is the root of an API Specification. It contains one or more [API
 :::
 
 ### Request matching
-Bondy serves the paths of a specification only to requests whose host matches the specification's `host`.
+Bondy Connect serves the paths of a specification only to requests whose host matches the specification's `host`.
 
-When more than one host, or more than one path, matches a request, the most specific one answers it. At the first segment where two hosts or two paths differ in kind, a literal segment wins over a binding such as `:id`, and a binding wins over `[...]`. The host or path `_` comes last. Bondy compares hosts from the top-level domain.
+When more than one host, or more than one path, matches a request, the most specific one answers it. At the first segment where two hosts or two paths differ in kind, a literal segment wins over a binding such as `:id`, and a binding wins over `[...]`. The host or path `_` comes last. Bondy Connect compares hosts from the top-level domain.
 
-Bondy's own paths, such as `/ping` and `/metrics`, belong to the host `_`. When a specification declares one of these paths, the outcome depends on the specification's `host`:
+Bondy Connect's own paths, such as `/ping` and `/metrics`, belong to the host `_`. When a specification declares one of these paths, the outcome depends on the specification's `host`:
 
-- With the host `_`, Bondy's own path answers the request.
+- With the host `_`, Bondy Connect's own path answers the request.
 - With any other host, the specification's path answers requests for that host.
 
-When two specifications declare the same path for the same host, only one of them answers it. In each of these cases Bondy logs a warning and serves the other paths of the specification.
+When two specifications declare the same path for the same host, only one of them answers it. In each of these cases Bondy Connect logs a warning and serves the other paths of the specification.
 
-Bondy serves a specification's paths only while its realm exists. When the realm is deleted, its specifications stay stored and their paths stop being served. After the realm is created again, the next rebuild of the routes on a node serves them again on that node. Loading or deleting any specification triggers a rebuild.
+Bondy Connect serves a specification's paths only while its realm exists. When the realm is deleted, its specifications stay stored and their paths stop being served. After the realm is created again, the next rebuild of the routes on a node serves them again on that node. Loading or deleting any specification triggers a rebuild.
 
 
 ## Version Object
@@ -542,10 +542,10 @@ The API Specification parser will use this object to find a default value for th
 ## Security Object
 The Security Object defines how requests to an API version authenticate. The router enforces three of the schemes the parser accepts:
 
-| `type` | Requests to the version's paths | Routes Bondy adds under the version's `base_path` |
+| `type` | Requests to the version's paths | Routes Bondy Connect adds under the version's `base_path` |
 |---|---|---|
 | (empty object) | Served without authentication. | None. |
-| `oauth2` | Require a valid Bondy OAuth2 access token. | The token and revoke paths, `/oauth/jwks`, and a [verify route](#verify-route). |
+| `oauth2` | Require a valid Bondy Connect OAuth2 access token. | The token and revoke paths, `/oauth/jwks`, and a [verify route](#verify-route). |
 | `oidc` | Require the realm's OIDC ticket cookie, `bondy_ticket_<realm_uri>`. A request other than `GET`, `HEAD` or `OPTIONS` must also send the value of the `bondy_csrf_<realm_uri>` cookie in `x-csrf-token`. | `/oidc/login`, `/oidc/<provider>/callback`, `/oidc/logout`, and a [verify route](#verify-route). See [OIDC Authentication](/connect/concepts/oidc_authentication). |
 | `basic` | **Refused** with `401`. | None. |
 | `api_key` | **Refused** with `401`. | None. |
@@ -553,16 +553,16 @@ The Security Object defines how requests to an API version authenticate. The rou
 Each scheme accepts only the keys listed for it below. The parser refuses any other key, including `scopes`: the gateway checks no OAuth2 scope.
 
 ::: danger `basic` and `api_key` do not protect a path
-A specification using one of these schemes loads, but Bondy refuses every request to the version's own paths. It never serves them without authentication. Use `oauth2` or `oidc` to protect an HTTP API.
+A specification using one of these schemes loads, but Bondy Connect refuses every request to the version's own paths. It never serves them without authentication. Use `oauth2` or `oidc` to protect an HTTP API.
 :::
 
-An `oidc` path authenticates the cookie the way a WAMP session opened with it authenticates: the realm must admit `cookie` and the ticket's own method (`oidcrp` for a ticket the OIDC login flow issued, `ticket` for any other), the ticket's scope must cover the realm, and its issuer must be trusted by the realm. A ticket issued for an identity Bondy does not store takes its roles from the ticket.
+An `oidc` path authenticates the cookie the way a WAMP session opened with it authenticates: the realm must admit `cookie` and the ticket's own method (`oidcrp` for a ticket the OIDC login flow issued, `ticket` for any other), the ticket's scope must cover the realm, and its issuer must be trusted by the realm. A ticket issued for an identity Bondy Connect does not store takes its roles from the ticket.
 
 ### OAuth2 Authentication
 
 <DataTreeView :data="oauth2" :maxDepth="10" />
 
-When the `oauth2` scheme refuses a request, Bondy answers `401` with the [error payload](/connect/reference/errors#the-error-payload). The `WWW-Authenticate` header follows [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750#section-3). A request that presents no token gets the realm alone. A presented token that Bondy refuses gets `error="invalid_token"`.
+When the `oauth2` scheme refuses a request, Bondy Connect answers `401` with the [error payload](/connect/reference/errors#the-error-payload). The `WWW-Authenticate` header follows [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750#section-3). A request that presents no token gets the realm alone. A presented token that Bondy Connect refuses gets `error="invalid_token"`.
 
 | Request | `WWW-Authenticate` | Error `uri` |
 |---|---|---|
@@ -584,7 +584,7 @@ When the `oauth2` scheme refuses a request, Bondy answers `401` with the [error 
 
 ### Verify route
 
-The `oauth2` and `oidc` schemes add a route that lets a reverse proxy, such as NGINX with `auth_request`, ask whether a request carries a valid Bondy credential. It is mounted at `<base_path>/oauth/verify` for `oauth2` and `<base_path>/oidc/verify` for `oidc`; set `verify_path` in the Security Object to change it. It verifies against the realm the specification is bound to.
+The `oauth2` and `oidc` schemes add a route that lets a reverse proxy, such as NGINX with `auth_request`, ask whether a request carries a valid Bondy Connect credential. It is mounted at `<base_path>/oauth/verify` for `oauth2` and `<base_path>/oidc/verify` for `oidc`; set `verify_path` in the Security Object to change it. It verifies against the realm the specification is bound to.
 
 The route accepts `GET` and `HEAD`. It reads the credential from the first of these that is present, and does not fall back to a later one if that credential fails:
 
@@ -592,7 +592,7 @@ The route accepts `GET` and `HEAD`. It reads the credential from the first of th
 2. `X-Bondy-Ticket: <ticket>`
 3. The `bondy_ticket_<realm_uri>` cookie set by the OIDC login flow
 
-It checks the credential's signature, expiry and revocation; that its scope covers the realm and its issuer is trusted by the realm; that the user is enabled and still exists; and that the realm still allows connections. A credential issued by the OIDC login flow for an identity Bondy does not store locally passes without a local user.
+It checks the credential's signature, expiry and revocation; that its scope covers the realm and its issuer is trusted by the realm; that the user is enabled and still exists; and that the realm still allows connections. A credential issued by the OIDC login flow for an identity Bondy Connect does not store locally passes without a local user.
 
 The route also applies the realm's `authmethods` and [sources](/connect/reference/wamp_api/source) to the credential's own method: `oidcrp` for a ticket the OIDC login flow issued, `ticket` for any other ticket, `oauth2` for an access token. A credential sent in the ticket cookie also needs `cookie`. The caller's address is the listener's source IP. Behind a reverse proxy that is the proxy's address, unless the listener [trusts the proxy's forwarding headers](/connect/reference/configuration/listeners#trusted-proxies).
 
@@ -616,7 +616,7 @@ Each node reads the file on every boot, before its listeners start, and stores e
 
 The file only adds and updates specifications. Removing a specification from the file does not delete it from the store; delete it with the `bondy.http_gateway.api.delete` WAMP procedure.
 
-Bondy validates every specification in the file before it stores any of them:
+Bondy Connect validates every specification in the file before it stores any of them:
 
 - A missing file logs a warning, and the boot continues.
 - A file that is not valid JSON logs an error. Nothing from it is loaded, and the node does not boot.
@@ -625,9 +625,9 @@ Bondy validates every specification in the file before it stores any of them:
 ## Default Values
 
 ### Status Codes
-Every error URI in Bondy's catalogue has a default HTTP status, listed in the `HTTP` column of the [Error Reference](/connect/reference/errors). When a `wamp_call` or `wamp_publish` action fails and the `on_error` response sets no `status_code`, the gateway answers with the default status of the error URI. For a URI that is not in the catalogue, including an application's own error URI, the default status is `500`.
+Every error URI in Bondy Connect's catalogue has a default HTTP status, listed in the `HTTP` column of the [Error Reference](/connect/reference/errors). When a `wamp_call` or `wamp_publish` action fails and the `on_error` response sets no `status_code`, the gateway answers with the default status of the error URI. For a URI that is not in the catalogue, including an application's own error URI, the default status is `500`.
 
-Bondy also initialises the [API Context](#api-context) `status_codes` map from the catalogue. The specification's `status_codes` key overrides or extends that map, at the API level and again at the version level. The map changes a response status only through an expression that reads it, such as `{{status_codes |> get({{action.error.error_uri}}, 500) |> integer}}` in `on_error.status_code`:
+Bondy Connect also initialises the [API Context](#api-context) `status_codes` map from the catalogue. The specification's `status_codes` key overrides or extends that map, at the API level and again at the version level. The map changes a response status only through an expression that reads it, such as `{{status_codes |> get({{action.error.error_uri}}, 500) |> integer}}` in `on_error.status_code`:
 
 ```json
 {

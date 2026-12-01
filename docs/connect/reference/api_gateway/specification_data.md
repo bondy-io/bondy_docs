@@ -168,7 +168,7 @@ const context = {
         "type": "map",
         "required": false,
         "mutable": true,
-        "description": "A mapping of error URIs to HTTP status codes. Bondy initialises it from the default HTTP status of each URI in the [error catalogue](/connect/reference/errors). The [API Object](/connect/reference/api_gateway/specification#api-object) `status_codes` entries override it, and so do the [Version Object](/connect/reference/api_gateway/specification#version-object) entries for that version's paths. Only an expression that reads this map uses it; see [Status Codes](/connect/reference/api_gateway/specification#status-codes).",
+        "description": "A mapping of error URIs to HTTP status codes. Bondy Connect initialises it from the default HTTP status of each URI in the [error catalogue](/connect/reference/errors). The [API Object](/connect/reference/api_gateway/specification#api-object) `status_codes` entries override it, and so do the [Version Object](/connect/reference/api_gateway/specification#version-object) entries for that version's paths. Only an expression that reads this map uses it; see [Status Codes](/connect/reference/api_gateway/specification#status-codes).",
         "default":"The error catalogue defaults."
     }
 };
@@ -223,7 +223,7 @@ const api = {
         "type": "string",
         "required": true,
         "mutable": false,
-        "description": "A string used for matching the incoming HTTP request HOST header value. Hosts with and without a trailing dot are equivalent for routing. Similarly, hosts with and without a leading dot are also equivalent e.g. `cowboy.example.org`, `cowboy.example.org.` and `.cowboy.example.org` are equivalent. A pattern using the keyword `:` and wildcard `_` can be used to match multiple domains e.g. `mydomain.:_` will match `mydomain.foo` and `mydomain.bar` but not `mydomain.foo.baz`. Bondy serves the specification's paths only to requests whose host matches. See [Request matching](/connect/reference/api_gateway/specification#request-matching)."
+        "description": "A string used for matching the incoming HTTP request HOST header value. Hosts with and without a trailing dot are equivalent for routing. Similarly, hosts with and without a leading dot are also equivalent e.g. `cowboy.example.org`, `cowboy.example.org.` and `.cowboy.example.org` are equivalent. A pattern using the keyword `:` and wildcard `_` can be used to match multiple domains e.g. `mydomain.:_` will match `mydomain.foo` and `mydomain.bar` but not `mydomain.foo.baz`. Bondy Connect serves the specification's paths only to requests whose host matches. See [Request matching](/connect/reference/api_gateway/specification#request-matching)."
     },
     "realm_uri": {
         "type": "string",
@@ -281,14 +281,14 @@ const version = {
         "type": "map",
         "required": true,
         "mutable": false,
-        "description": "A mapping of paths to Path Objects. Paths are relative URL paths and can contain patterns and optional segments. The path `/` is invalid while the path `/ws` is reserved (used by Bondy for requesting Websocket connections)."
+        "description": "A mapping of paths to Path Objects. Paths are relative URL paths and can contain patterns and optional segments. The path `/` is invalid while the path `/ws` is reserved (used by Bondy Connect for requesting Websocket connections)."
     },
     "is_active": {
         "type": "boolean",
         "required": false,
         "mutable": false,
         "default": "`true`",
-        "description": "Whether Bondy serves the paths of this version. When `false`, Bondy adds no route for the version."
+        "description": "Whether Bondy Connect serves the paths of this version. When `false`, Bondy Connect adds no route for the version."
     },
     "is_deprecated": {
         "type": "boolean",
@@ -302,7 +302,7 @@ const version = {
         "required": false,
         "mutable": false,
         "default": '`200`',
-        "description": "The parser accepts this key. Bondy does not use its value."
+        "description": "The parser accepts this key. Bondy Connect does not use its value."
     },
     "info": {
         "type": "map",

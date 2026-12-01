@@ -1,6 +1,6 @@
 # Logging Configuration Reference
 
-Bondy logs through Erlang/OTP's Logger application. Every log event carries one of eight severity levels, most to least severe:
+Bondy Connect logs through Erlang/OTP's Logger application. Every log event carries one of eight severity levels, most to least severe:
 
 |Level|Description|
 |:---|---|
@@ -25,7 +25,7 @@ The primary log level. An event less severe than this is discarded immediately, 
 
 A handler takes the events that pass `log.level`, applies its own level and filters, formats each event as one line, and writes it to its destination. Every handler has its own overload protection, file sync, filter, and formatter settings.
 
-Bondy ships one handler, `default`, configured under `log.handlers.default.*`. Additional handlers are declared under `log.handlers.$id.*`, where `$id` is a name you choose. Both families accept the same keys with the same defaults, with one exception: `log.handlers.default.enabled` defaults to `on`, while `log.handlers.$id.enabled` defaults to `off`. Bondy builds a handler only when its `enabled` key is `on`, so a new handler needs at least that key set.
+Bondy Connect ships one handler, `default`, configured under `log.handlers.default.*`. Additional handlers are declared under `log.handlers.$id.*`, where `$id` is a name you choose. Both families accept the same keys with the same defaults, with one exception: `log.handlers.default.enabled` defaults to `on`, while `log.handlers.$id.enabled` defaults to `off`. Bondy Connect builds a handler only when its `enabled` key is `on`, so a new handler needs at least that key set.
 
 Each section below documents the `$id` keys in full, then lists the matching `log.handlers.default.*` keys.
 
@@ -45,19 +45,19 @@ Every key the fragment leaves out takes its default. `config.type = file` is req
 
 @[config](log.handlers.$id.enabled,on&#124;off,off,v1.0.0)
 
-Whether the handler `$id` exists. Bondy only builds handlers whose `enabled` key is `on`; every other key under `log.handlers.$id` is ignored while this is `off`.
+Whether the handler `$id` exists. Bondy Connect only builds handlers whose `enabled` key is `on`; every other key under `log.handlers.$id` is ignored while this is `off`.
 
 @[config](log.handlers.$id.backend,disk&#124;console,console,v1.0.0)
 
 The Logger handler module behind this handler: `console` selects OTP's `logger_std_h`, which writes to standard output, standard error, or a file, depending on `config.type`. `disk` selects OTP's `logger_disk_log_h`.
 
 ::: warning `disk` is rejected in this release
-`logger_disk_log_h` accepts only `wrap` or `halt` as its type, but Bondy always passes `config.type`, whose values are `standard_io`, `standard_error` or `file`. OTP Logger therefore rejects a `disk` handler with an `invalid_config` error. To write to a file, keep `backend = console` and set `config.type = file`.
+`logger_disk_log_h` accepts only `wrap` or `halt` as its type, but Bondy Connect always passes `config.type`, whose values are `standard_io`, `standard_error` or `file`. OTP Logger therefore rejects a `disk` handler with an `invalid_config` error. To write to a file, keep `backend = console` and set `config.type = file`.
 :::
 
 @[config](log.handlers.$id.level,debug&#124;info&#124;notice&#124;warning&#124;error&#124;critical&#124;alert&#124;emergency,info,v1.0.0)
 
-The handler's own level, applied after `log.level`. An event must pass both to be written, so setting this below `log.level` has no effect. Use `log.level` to change what Bondy captures at all, and this key to make one handler stricter than the others.
+The handler's own level, applied after `log.level`. An event must pass both to be written, so setting this below `log.level` has no effect. Use `log.level` to change what Bondy Connect captures at all, and this key to make one handler stricter than the others.
 
 @[config](log.handlers.$id.config.type,standard_io&#124;standard_error&#124;file,standard_io,v1.0.0)
 
@@ -68,14 +68,14 @@ The destination of a `console` handler: standard output, standard error, or the 
 The log file path when `config.type` is `file`. A relative path is resolved against the node's working directory. Because `config.type` always has a value (`standard_io` unless set), setting `config.file` alone is not enough: OTP Logger rejects a `standard_io` or `standard_error` handler that names a file. Set `config.type = file` together with this key.
 
 ::: tip Running under a supervisor
-When Bondy runs attached to a terminal (e.g. `bondy-connect console`) or under a process supervisor that captures standard output (Docker, systemd), leave the default handler on `standard_io` and let the supervisor own log capture and rotation, rather than pointing Bondy at a file it would then need to rotate itself.
+When Bondy Connect runs attached to a terminal (e.g. `bondy-connect console`) or under a process supervisor that captures standard output (Docker, systemd), leave the default handler on `standard_io` and let the supervisor own log capture and rotation, rather than pointing Bondy Connect at a file it would then need to rotate itself.
 :::
 
 The default handler accepts the same keys under `log.handlers.default`.
 
 @[config](log.handlers.default.enabled,on&#124;off,on,v1.0.0)
 
-Whether the default handler is active. Turning it off silences Bondy's logging entirely unless another handler is enabled.
+Whether the default handler is active. Turning it off silences Bondy Connect's logging entirely unless another handler is enabled.
 
 @[config](log.handlers.default.backend,disk&#124;console,console,v1.0.0)
 
@@ -198,7 +198,7 @@ A handler that writes to a file can sync buffered data to disk at a fixed interv
 Controls repeated file sync.
 
 ::: warning The flag is inverted in this release
-Bondy's configuration translation turns repeated sync *off* when this key is `on`, and keeps `filesync_repeat_interval` when it is `off`. With the defaults, a file handler therefore does not sync on an interval. To get repeated sync, set this key to `off`.
+Bondy Connect's configuration translation turns repeated sync *off* when this key is `on`, and keeps `filesync_repeat_interval` when it is `off`. With the defaults, a file handler therefore does not sync on an interval. To get repeated sync, set this key to `off`.
 :::
 
 @[config](log.handlers.$id.config.filesync_repeat_interval,duration,5s,v1.0.0)
@@ -217,11 +217,11 @@ See [`log.handlers.$id.config.filesync_repeat_interval`](#log.handlers.$id.confi
 
 ## Filtering
 
-Every handler runs a fixed chain of filters on each event that passes its level. Bondy builds the chain from the keys below:
+Every handler runs a fixed chain of filters on each event that passes its level. Bondy Connect builds the chain from the keys below:
 
 1. Progress reports are written or dropped according to `allow_progress_reports`.
 2. Events from processes whose group leader is on a remote node are dropped.
-3. Events with no `domain` metadata are written. Bondy's own log events carry no domain, so they pass here.
+3. Events with no `domain` metadata are written. Bondy Connect's own log events carry no domain, so they pass here.
 4. Events in a domain named in `filter_domains` are written. Events in one of the known domains (`otp`, `ssl`, `bondy_audit`) that is not named are dropped.
 5. An event no filter decided on is handled by `filter_default`.
 
@@ -253,7 +253,7 @@ See [`log.handlers.$id.allow_progress_reports`](#log.handlers.$id.allow_progress
 
 ## Formatting
 
-Every handler formats events with Bondy's `bondy_logger_formatter`, which writes each event as one line of `key=value` pairs:
+Every handler formats events with Bondy Connect's `bondy_logger_formatter`, which writes each event as one line of `key=value` pairs:
 
 ```
 when=2026-01-01T10:00:00.000000+00:00 level=info pid=<0.1234.0> at=bondy_mod:fun/2:42 description="..." node=bondy@127.0.0.1 realm=com.example ...
@@ -371,7 +371,7 @@ See [`log.handlers.$id.formatter.time_designator`](#log.handlers.$id.formatter.t
 
 ## Log messages
 
-Bondy logs structured reports. The `description` field of each record below is fixed text, so an alert can match on it exactly. Where two records share a `description`, the alert also matches on `reason`. Each entry lists the record's other fields, its level, and when Bondy emits it.
+Bondy Connect logs structured reports. The `description` field of each record below is fixed text, so an alert can match on it exactly. Where two records share a `description`, the alert also matches on `reason`. Each entry lists the record's other fields, its level, and when Bondy Connect emits it.
 
 ### Replication and compaction
 
@@ -391,7 +391,7 @@ description => "GC stalled: the trigger returned an error for this instance. For
 
 **Level:** warning.
 
-**Emitted:** when a compaction or reclamation run stalls, at most once every 60 seconds for each instance and scheduler. The limit applies to the log only. `bondy_oplog_gc_scheduler_events_total` counts every trigger outcome, and `bondy_oplog_reclamation_stalled_total` counts every reclamation stall (see [Metrics](/connect/reference/metrics)). Bondy never logs the reason `idle`. On a node that runs alone, `no_members` means that [`cluster.enabled`](/connect/reference/configuration/cluster#cluster.enabled) is still `on`.
+**Emitted:** when a compaction or reclamation run stalls, at most once every 60 seconds for each instance and scheduler. The limit applies to the log only. `bondy_oplog_gc_scheduler_events_total` counts every trigger outcome, and `bondy_oplog_reclamation_stalled_total` counts every reclamation stall (see [Metrics](/connect/reference/metrics)). Bondy Connect never logs the reason `idle`. On a node that runs alone, `no_members` means that [`cluster.enabled`](/connect/reference/configuration/cluster#cluster.enabled) is still `on`.
 
 #### Bootstrap refused: peer behind truncation
 
@@ -469,7 +469,7 @@ description => "Node removed from the cluster"
 
 **Level:** notice.
 
-**Emitted:** by the node that serves [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster), after the survey finds every remaining member answering and ready. When the survey refuses a removal, Bondy does not log this record.
+**Emitted:** by the node that serves [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster), after the survey finds every remaining member answering and ready. When the survey refuses a removal, Bondy Connect does not log this record.
 
 ### Authentication
 
@@ -525,7 +525,7 @@ reason => idle_timeout
 
 **Level:** error.
 
-**Emitted:** when Bondy closes a WebSocket connection that stayed idle for [`listeners.$name.websocket.idle_timeout`](/connect/reference/configuration/listeners#listeners.$name.websocket.idle_timeout). Other WebSocket closures also use the description `Connection closed`, with a different `reason`.
+**Emitted:** when Bondy Connect closes a WebSocket connection that stayed idle for [`listeners.$name.websocket.idle_timeout`](/connect/reference/configuration/listeners#listeners.$name.websocket.idle_timeout). Other WebSocket closures also use the description `Connection closed`, with a different `reason`.
 
 ### Shutdown
 

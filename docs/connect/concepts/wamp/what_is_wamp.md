@@ -122,7 +122,7 @@ One protocol and one connection cover both the function call and the event notif
 
 ### Compared to MCP and similar agent protocols
 
-MCP focuses on connecting AI models to data sources and tools, typically through a client-server pattern. It does not, by itself, provide native Pub/Sub for agent coordination, peer-to-peer semantics for symmetric agent interaction, built-in authentication and authorization, or multi-tenancy. Building a complete agent system on MCP means pairing it with additional protocols and infrastructure for those concerns; WAMP provides all of them from a single router. See [What is Bondy](/connect/concepts/what_is_bondy) for a WAMP router built on this model.
+MCP focuses on connecting AI models to data sources and tools, typically through a client-server pattern. It does not, by itself, provide native Pub/Sub for agent coordination, peer-to-peer semantics for symmetric agent interaction, built-in authentication and authorization, or multi-tenancy. Building a complete agent system on MCP means pairing it with additional protocols and infrastructure for those concerns; WAMP provides all of them from a single router. See [What is Bondy Connect](/connect/concepts/what_is_bondy) for a WAMP router built on this model.
 
 ### Example use cases
 
@@ -337,5 +337,5 @@ Together, these mean a WAMP Router provides RPC, Pub/Sub, authentication, author
 
 ## See also
 
-- [What is Bondy](/connect/concepts/what_is_bondy) — a production WAMP router implementing everything described here.
+- [What is Bondy Connect](/connect/concepts/what_is_bondy) — a production WAMP router implementing everything described here.
 - [Architecture](/connect/concepts/architecture) — how a WAMP router's storage and routing layers are built.

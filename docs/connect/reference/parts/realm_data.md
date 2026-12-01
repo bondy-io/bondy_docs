@@ -128,7 +128,7 @@ const realmPublic = {
         "type": "array",
         "required": true,
         "mutable": true,
-        "description": "The list of the authentication methods allowed by this realm. Allowed values: 'anonymous', 'cookie', 'cryptosign', 'oauth2', 'oidcrp', 'password', 'ticket', 'tls', 'trust', 'wamp-scram', 'wampcra'. Bondy never offers 'tls' or 'oidcrp' to a WAMP session; see [Authentication Method](/connect/reference/glossary#authentication-method-authmethod).",
+        "description": "The list of the authentication methods allowed by this realm. Allowed values: 'anonymous', 'cookie', 'cryptosign', 'oauth2', 'oidcrp', 'password', 'ticket', 'tls', 'trust', 'wamp-scram', 'wampcra'. Bondy Connect never offers 'tls' or 'oidcrp' to a WAMP session; see [Authentication Method](/connect/reference/glossary#authentication-method-authmethod).",
         "default": "The realm's prototype value if the realm inherits from a prototype, otherwise `[\"anonymous\", \"password\", \"oauth2\", \"wampcra\", \"ticket\"]`.",
         "items" : {
             "type": "string"
@@ -221,7 +221,7 @@ const realmPublic = {
                     "type": "array",
                     "required": true,
                     "mutable": true,
-                    "description": "A list of permissions. Each permission is a URI. The WAMP permissions are 'wamp.register', 'wamp.unregister', 'wamp.subscribe', 'wamp.unsubscribe', 'wamp.call', 'wamp.cancel' and 'wamp.publish'. Bondy also checks 'bondy.issue' before it issues a ticket.",
+                    "description": "A list of permissions. Each permission is a URI. The WAMP permissions are 'wamp.register', 'wamp.unregister', 'wamp.subscribe', 'wamp.unsubscribe', 'wamp.call', 'wamp.cancel' and 'wamp.publish'. Bondy Connect also checks 'bondy.issue' before it issues a ticket.",
                     "items": {
                         "type": "string"
                     }

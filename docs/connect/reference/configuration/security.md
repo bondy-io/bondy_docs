@@ -23,7 +23,7 @@ Notice that disabling the anonymous disables the `anonymous` authentication meth
 
 @[config](security.automatically_create_realms,on|off,off,v0.8.3)
 
-Defines whether Bondy creates a new realm when a session wants to attach to a non existing realm.
+Defines whether Bondy Connect creates a new realm when a session wants to attach to a non existing realm.
 
 ::: warning
 We strongly recommend to disable this option and only enable it for development or testing purposes.
@@ -31,11 +31,11 @@ We strongly recommend to disable this option and only enable it for development 
 
 @[config](security.admin_user.password,string,none,v1.0.0)
 
-The initial password of the `admin` user in the master realm (`com.leapsight.bondy`). Bondy ships no default credential for this user.
+The initial password of the `admin` user in the master realm (`com.leapsight.bondy`). Bondy Connect ships no default credential for this user.
 
-Bondy reads this key only when it creates the master realm, which happens when the node does not find the realm in its store — on the first boot of a fresh install. After that the stored password is the one that counts: changing this key has no effect. Change the password through the user API instead.
+Bondy Connect reads this key only when it creates the master realm, which happens when the node does not find the realm in its store — on the first boot of a fresh install. After that the stored password is the one that counts: changing this key has no effect. Change the password through the user API instead.
 
-If the key is unset (or empty), Bondy generates a random password and logs it once, at `notice` level, as `generated_password`. Record it from the log when it appears; Bondy does not show it again.
+If the key is unset (or empty), Bondy Connect generates a random password and logs it once, at `notice` level, as `generated_password`. Record it from the log when it appears; Bondy Connect does not show it again.
 
 ::: warning Clusters
 Each node that creates the master realm resolves the password on its own, and a generated password differs from node to node. In a multi-node cluster, set the same value on every node so that the replicated `admin` user converges to one password.
@@ -57,14 +57,14 @@ used. This default is used when the caller does not specify a protocol.
 @[config](security.password.protocol.upgrade.enabled,on|off,off,v1.0.0-rc.1)
 
 Controls whether a password protocol upgrade is performed during
-password migrations. A password migration occurs when Bondy changes the
+password migrations. A password migration occurs when Bondy Connect changes the
 internal representation of the password object to accommodate new protocols,
 features or bug fixes. Normally some of this changes can be done without
 user input, but when these changes include a re-calculation of the salted
 hash they can only happened during authentication or when the user changes
 the password.
 
-If this option is set to `on`, then Bondy will try to upgrade the password
+If this option is set to `on`, then Bondy Connect will try to upgrade the password
 protocol of an existing password to the protocol defined by the
 `security.password.protocol` option using the default parameters defined in
 the `security.password.{SelectedProtocol}.{Option}` options.
@@ -124,7 +124,7 @@ Lifetime of a refresh token. A client uses a still-valid refresh token to obtain
 
 @[config](oauth2.refresh_token.limit,integer,25,v1.0.0-rc.38)
 
-Maximum number of refresh tokens held concurrently per user. When a new token takes a user over this limit, Bondy removes the token of that user that expires soonest. Among tokens that expire in the same second, Bondy removes the one that was written first. Bondy does not remove the token that it has just issued.
+Maximum number of refresh tokens held concurrently per user. When a new token takes a user over this limit, Bondy Connect removes the token of that user that expires soonest. Among tokens that expire in the same second, Bondy Connect removes the one that was written first. Bondy Connect does not remove the token that it has just issued.
 
 The value is a whole number of tokens, 1 or more. A value with a unit suffix, such as `25KB`, or `0` stops configuration generation at boot with an error that names the key. Before 1.0.1 the key accepted a size, so `25KB` meant 25600 tokens.
 
@@ -162,7 +162,7 @@ they are incompatible with the idea of tickets.
 
 @[config](security.ticket.allow_not_found,on|off,on,v1.0.0-rc.1)
 
-Defines whether Bondy will allow a valid ticket to be used for
+Defines whether Bondy Connect will allow a valid ticket to be used for
 authentication when a local copy of the ticket has not been found in
 storage. This might happen if the ticket data has not yet been synchronised
 to the node handling the authentication request.
@@ -173,36 +173,36 @@ This setting does not apply to a revoked ticket. A node that holds the revocatio
 @[config](security.ticket.expiry_time,time_duration_units,30d,v1.0.0-rc.1)
 
 The lifetime of a new authentication ticket when the issue request does not
-state one. Bondy does not accept a ticket on or after its expiration time.
+state one. Bondy Connect does not accept a ticket on or after its expiration time.
 
 
 @[config](security.ticket.max_expiry_time,time_duration_units,30d,v1.0.0-rc.1)
 
 The maximum lifetime of a new authentication ticket. When an issue request
-asks for a longer lifetime, Bondy issues the ticket with this one.
+asks for a longer lifetime, Bondy Connect issues the ticket with this one.
 
 @[config](security.ticket.scope.local.persistence,on|off,on,v1.0.0-rc.1)
 
 Controls whether local scope tickets are persistent. If enabled the
-ticket will be stored in Bondy's database. Otherwise the ticket is not
+ticket will be stored in Bondy Connect's database. Otherwise the ticket is not
 stored.
 
 @[config](security.ticket.scope.sso.persistence,on|off,on,v1.0.0-rc.1)
 
 Controls whether SSO scope tickets are persistent. If enabled the
-ticket will be stored in Bondy's database. Otherwise the ticket is not
+ticket will be stored in Bondy Connect's database. Otherwise the ticket is not
 stored.
 
 @[config](security.ticket.scope.client_local.persistence,on|off,on,v1.0.0-rc.1)
 
 Controls whether client-local scope tickets are persistent. If enabled
-the ticket will be stored in Bondy's database. Otherwise the ticket is not
+the ticket will be stored in Bondy Connect's database. Otherwise the ticket is not
 stored.
 
 @[config](security.ticket.scope.client_sso.persistence,on|off,on,v1.0.0-rc.1)
 
 Controls whether client-SSO scope tickets are persistent. If enabled the
-ticket will be stored in Bondy's database. Otherwise the ticket is not
+ticket will be stored in Bondy Connect's database. Otherwise the ticket is not
 stored.
 
 ## Authentication: OIDC
@@ -251,9 +251,9 @@ Each delay is brought forward by a random amount of up to 25% of this value. Eve
 
 The filename of a security JSON configuration file, which allows you to statically configure realms and its users, groups, sources and permissions.
 
-Bondy Security can be completely configured dynamically via API, read more about this in the Security section.
+Bondy Connect Security can be completely configured dynamically via API, read more about this in the Security section.
 
-This options is for those cases when you want to ensure a given configuration is applied every time Bondy restarts.
+This options is for those cases when you want to ensure a given configuration is applied every time Bondy Connect restarts.
 
 :::warning
 Every node applies the security configuration on startup, persisting it to the embedded replica of the database. Eventually, when it joins a cluster, this will trigger an active anti-entropy exchange, synchronising the data with peer nodes.
@@ -325,7 +325,7 @@ A source IP behind a shared NAT or reverse proxy is throttled collectively with 
 
 ## Realm Signing Keys
 
-Realm private keys can be encrypted at rest (AES-256-GCM) using a master key. Bondy resolves the master key when it first needs it and caches it until the node restarts. The keyring **fails closed**: while the master key cannot be resolved, Bondy neither encrypts nor decrypts realm keys, and it never falls back to plaintext.
+Realm private keys can be encrypted at rest (AES-256-GCM) using a master key. Bondy Connect resolves the master key when it first needs it and caches it until the node restarts. The keyring **fails closed**: while the master key cannot be resolved, Bondy Connect neither encrypts nor decrypts realm keys, and it never falls back to plaintext.
 
 @[config](security.master_key.provider,none&#124;env&#124;aws_sm,none,v1.0.0)
 
@@ -333,7 +333,7 @@ Enables encryption at rest and selects where the master key material comes from.
 
 @[config](security.master_key.env.var,string,none,v1.0.0)
 
-Name of the environment variable holding the master key. Required when `provider = env`: there is no default, and an unset name leaves the key unresolvable, so Bondy refuses to encrypt or decrypt rather than fall back to plaintext. A base64-encoded 32-byte key can be generated with `openssl rand -base64 32`, for example into `BONDY_SECRET_KEY`.
+Name of the environment variable holding the master key. Required when `provider = env`: there is no default, and an unset name leaves the key unresolvable, so Bondy Connect refuses to encrypt or decrypt rather than fall back to plaintext. A base64-encoded 32-byte key can be generated with `openssl rand -base64 32`, for example into `BONDY_SECRET_KEY`.
 
 @[config](security.master_key.aws_sm.secret_id,string,none,v1.0.0)
 
@@ -353,10 +353,10 @@ How the resolved master key material is encoded. `base64` decodes it to raw byte
 
 @[config](security.master_key.id,integer,1,v1.0.0)
 
-The key id written into every new encryption envelope. The value is an integer from 0 to 65535, because the envelope stores the id in 16 bits. Bondy refuses to start with a value outside that range.
+The key id written into every new encryption envelope. The value is an integer from 0 to 65535, because the envelope stores the id in 16 bits. Bondy Connect refuses to start with a value outside that range.
 
 ::: danger Do not change this on a node with encrypted data
-Bondy resolves only the current key id. Envelopes written under any other id cannot be decrypted, so changing this value makes every realm key encrypted before the change unreadable. Bondy does not support master key rotation.
+Bondy Connect resolves only the current key id. Envelopes written under any other id cannot be decrypted, so changing this value makes every realm key encrypted before the change unreadable. Bondy Connect does not support master key rotation.
 :::
 
 ::: warning Cluster-wide requirement

@@ -12,7 +12,7 @@ related:
 ---
 
 # OAuth2 Administration
-An OAuth2 **API client** and a **resource owner** are both, underneath, an ordinary [RBAC user](/connect/reference/wamp_api/user) — Bondy just forces membership in a reserved group when creating one: `api_clients` for a client, `resource_owners` for a resource owner. There is no separate storage or entity type; `bondy.oauth2.client.add`, for instance, is `bondy.user.add` with the `api_clients` group appended to whatever groups you passed. The result, and the `username`/`groups`/`meta` fields you can set on it, are exactly the [user](/connect/reference/wamp_api/user#types) type.
+An OAuth2 **API client** and a **resource owner** are both, underneath, an ordinary [RBAC user](/connect/reference/wamp_api/user) — Bondy Connect just forces membership in a reserved group when creating one: `api_clients` for a client, `resource_owners` for a resource owner. There is no separate storage or entity type; `bondy.oauth2.client.add`, for instance, is `bondy.user.add` with the `api_clients` group appended to whatever groups you passed. The result, and the `username`/`groups`/`meta` fields you can set on it, are exactly the [user](/connect/reference/wamp_api/user#types) type.
 
 This page covers the `bondy.oauth2.*` procedures that manage these identities and their refresh tokens administratively. The client-facing token issuance and revocation flow — the `/oauth/token` and `/oauth/revoke` HTTP endpoints a resource owner's application actually calls — is covered in [OAuth2 Token](/connect/reference/wamp_api/oauth2_token).
 
@@ -384,7 +384,7 @@ These reserved `bondy.oauth2.*` URIs do not perform an operation:
 - `bondy.oauth2.token.lookup` — deprecated; raises `bondy.error.deprecated_procedure`.
 
 ::: tip Client/resource owner lifecycle topics are reserved, not published
-`bondy.oauth2.client.added`/`.deleted`/`.updated` and `bondy.oauth2.resource_owner.added`/`.deleted`/`.updated` are reserved URIs that Bondy never actually publishes to. Since a client or resource owner is an RBAC user, subscribe to [`bondy.user.added`/`.updated`/`.deleted`](/connect/reference/wamp_api/user#topics) instead if you need to observe these changes.
+`bondy.oauth2.client.added`/`.deleted`/`.updated` and `bondy.oauth2.resource_owner.added`/`.deleted`/`.updated` are reserved URIs that Bondy Connect never actually publishes to. Since a client or resource owner is an RBAC user, subscribe to [`bondy.user.added`/`.updated`/`.deleted`](/connect/reference/wamp_api/user#topics) instead if you need to observe these changes.
 :::
 
 ## See also

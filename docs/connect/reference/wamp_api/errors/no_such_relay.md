@@ -4,7 +4,7 @@ When the named mail relay does not exist.
 ## Description
 The request named a relay that is not declared in `bondy.conf`, or named none while several are configured and `mail.default_relay` is unset.
 
-Bondy does not guess which relay a caller meant when there are several: guessing is how mail goes out through the wrong one. Call [`bondy.mail.relay.list`](/connect/reference/wamp_api/mail) to see the relays the calling realm may use.
+Bondy Connect does not guess which relay a caller meant when there are several: guessing is how mail goes out through the wrong one. Call [`bondy.mail.relay.list`](/connect/reference/wamp_api/mail) to see the relays the calling realm may use.
 
 This can also occur *after* a message was queued, if the relay was reconfigured away while the message was waiting.
 

@@ -215,7 +215,7 @@ const issue_opts = {
         description: "",
         mutable: true,
         required: false,
-        default: "The value of Bondy configuration parameter 'security.ticket.expiry_time'. Bondy caps the value at 'security.ticket.max_expiry_time'."
+        default: "The value of Bondy Connect configuration parameter 'security.ticket.expiry_time'. Bondy Connect caps the value at 'security.ticket.max_expiry_time'."
     },
     allow_sso : {
         type: "boolean",
@@ -283,7 +283,7 @@ const claims = {
     },
     expires_at: {
         type: "integer",
-        description: "The expiration time, in seconds since the Unix epoch. Bondy rejects the ticket on or after this time. Bondy allows a leeway of 2 minutes by default.",
+        description: "The expiration time, in seconds since the Unix epoch. Bondy Connect rejects the ticket on or after this time. Bondy Connect allows a leeway of 2 minutes by default.",
         mutable: false,
         required: false
     },
@@ -295,7 +295,7 @@ const claims = {
     },
     issued_on: {
         type: "string",
-        description: "The Bondy nodename in which the ticket was issued.",
+        description: "The Bondy Connect nodename in which the ticket was issued.",
         mutable: false,
         required: false
     },

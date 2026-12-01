@@ -95,7 +95,7 @@ clear.
 
 ## 4. Check what you may do
 
-Read the entry's `tasks`. **An empty list is an answer**: Bondy has no
+Read the entry's `tasks`. **An empty list is an answer**: Bondy Connect has no
 sanctioned remediation for that condition, and twelve of the fourteen conditions are
 in that position. Fix the underlying cause or escalate — do not improvise
 against the admin API.

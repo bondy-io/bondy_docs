@@ -7,11 +7,11 @@ To enable the Kafka Bridge modify the `broker_bridge.kafka.enabled` option in th
 broker_bridge.kafka.enabled = on
 ```
 
-Subscriptions are configured through a specification file, loaded when Bondy starts.
+Subscriptions are configured through a specification file, loaded when Bondy Connect starts.
 
 ## Statically configuring subscriptions
 
-To configure one or more subscriptions you need to define a specification file using the [Broker Bridge Specification Object](/connect/reference/configuration/broker_bridge#broker-bridge-specification-object) format and modify the `bondy.conf` to tell Bondy where to find it.
+To configure one or more subscriptions you need to define a specification file using the [Broker Bridge Specification Object](/connect/reference/configuration/broker_bridge#broker-bridge-specification-object) format and modify the `bondy.conf` to tell Bondy Connect where to find it.
 
 The following snippet provides an example subscriptions specification file.
 
@@ -50,7 +50,7 @@ The following snippet provides an example subscriptions specification file.
 
 ```
 
-The following snippet shows how to modify the `bondy.conf` file to tell Bondy where to locate the file and how to configure the bridge (this is particular to the Kafka Bridge).
+The following snippet shows how to modify the `bondy.conf` file to tell Bondy Connect where to locate the file and how to configure the bridge (this is particular to the Kafka Bridge).
 
 ```shell
 broker_bridge.config_file = $(platform_etc_dir)/broker_bridge_config.json
@@ -87,4 +87,4 @@ The `broker_bridge.kafka.topics.wamp_events` key names the Kafka topic. The expr
 
 ## Dynamically configuring subscriptions
 
-Bondy has no WAMP or HTTP API for adding or removing a subscription at runtime. The specification file, loaded at startup as shown above, is the only way to configure the Kafka Bridge.
+Bondy Connect has no WAMP or HTTP API for adding or removing a subscription at runtime. The specification file, loaded at startup as shown above, is the only way to configure the Kafka Bridge.

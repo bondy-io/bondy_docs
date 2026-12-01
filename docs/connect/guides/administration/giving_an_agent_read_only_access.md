@@ -21,7 +21,7 @@ related:
 
 # Giving an Agent Read-Only Access
 
-Let an SRE agent observe a Bondy cluster over MCP — read alarms, correlate them
+Let an SRE agent observe a Bondy Connect cluster over MCP — read alarms, correlate them
 with the catalogue, watch transitions, and recommend a remediation — without
 giving it the ability to change anything, and without handing it an operator's
 credential.
@@ -37,7 +37,7 @@ the alarm and task APIs answer in. You also need a master-realm session for
 yourself to run the steps below.
 
 ::: warning This is a master-realm grant
-The agent will hold a credential for the most privileged realm Bondy has.
+The agent will hold a credential for the most privileged realm Bondy Connect has.
 Everything below narrows what that credential can do, but the narrowing is the
 protection — review it as you would any master-realm grant, not as a monitoring
 convenience.
@@ -46,7 +46,7 @@ convenience.
 ## 1. Get the shipped overlay document
 
 Call [`bondy.mcp.overlay.suggested`](/connect/reference/wamp_api/mcp). It takes
-no arguments and returns the documents Bondy ships:
+no arguments and returns the documents Bondy Connect ships:
 
 ```json
 {"documents": [{"id": "bondy_sre_read", "version": "1.0.0", "entries": [ ... ]}]}
@@ -123,7 +123,7 @@ and revoking the ticket revokes the agent.
 ## 5. Point the agent at the endpoint
 
 The agent presents the ticket as a `Bearer` credential against the master
-realm's MCP path. Bondy tells a ticket from an OAuth2 JWT by its claims, so no
+realm's MCP path. Bondy Connect tells a ticket from an OAuth2 JWT by its claims, so no
 extra configuration is needed.
 
 ## 6. Verify the projection
@@ -149,12 +149,12 @@ act.
 ## Letting the agent act, later
 
 If you decide an agent should run a remediation, that is a second, deliberate
-change and Bondy ships nothing for it. Write your own overlay document naming
+change and Bondy Connect ships nothing for it. Write your own overlay document naming
 the specific procedures you sanction, grant a second group `wamp.call` on
 exactly those URIs, and issue the agent a ticket carrying that group.
 
 Read [`bondy.task.catalogue`](/connect/reference/wamp_api/task) first. It gives
 you each procedure's `impact`, `blast_radius`, whether it is `idempotent`, what
 `reverses` it, and whether it supports `dry_run` — which is the material for
-deciding which ones you are prepared to sanction, and the reason Bondy does not
+deciding which ones you are prepared to sanction, and the reason Bondy Connect does not
 decide it for you.

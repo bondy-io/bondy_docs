@@ -81,7 +81,7 @@ sum by (event) (
 - **`inflight` sits at the limit, and the `bootstrap_capped` rate is comparable to or above the `bootstrap_started` rate.** Bootstraps wait for slots. Raise `db.oplog.aae.bootstrap.max_concurrency`. A higher value puts more snapshot work on the peers that serve the bootstraps.
 - **`inflight` is below the limit and nothing is capped.** Slots are free. Go to step 4.
 
-Two settings cannot be the cause on a Bondy node. [`db.oplog.aae.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.max_concurrency) does not limit the live syncs of a Bondy node, and [`db.oplog.aae.load_adaptive`](/connect/reference/configuration/data_storage#db.oplog.aae.load_adaptive) defers none of its sessions. Each option's reference entry states this known limitation.
+Two settings cannot be the cause on a Bondy Connect node. [`db.oplog.aae.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.max_concurrency) does not limit the live syncs of a Bondy Connect node, and [`db.oplog.aae.load_adaptive`](/connect/reference/configuration/data_storage#db.oplog.aae.load_adaptive) defers none of its sessions. Each option's reference entry states this known limitation.
 
 ### 4. Check whether peers refuse bootstraps {#step-4}
 

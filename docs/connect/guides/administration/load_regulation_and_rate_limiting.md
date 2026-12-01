@@ -28,17 +28,17 @@ The first is **overload**: legitimate work arrives faster than this node can per
 
 The second is **abuse**: a single source sends far more than its fair share — a reconnect storm, a credential-stuffing run, a runaway publisher loop. The node may be nowhere near saturation. The problem is the distribution of the load, not its total.
 
-Bondy answers the first with **load regulation** and the second with **rate limiting**. This guide explains both: what each mechanism measures, when it acts, what a client observes when it does, and what you can watch to tell whether it is working.
+Bondy Connect answers the first with **load regulation** and the second with **rate limiting**. This guide explains both: what each mechanism measures, when it acts, what a client observes when it does, and what you can watch to tell whether it is working.
 
 Two diagrams accompany it: the ingress lanes below and the [pools and queues](#the-pools-at-a-glance) further down; the closing [regulators at a glance](#the-regulators-at-a-glance) then collects every regulator into two tables. The diagrams are dense by design, so each one zooms in place — use the controls, double-click, or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> and scroll, and drag to pan. They stay sharp at any zoom.
 
 Start with ingress. Each transport gets its own lane because the gates genuinely differ per lane — and the dashed boxes are worth noting early: they mark the spots where no regulator sits, which on the cluster peer planes is deliberate.
 
-<ZoomSvg src="/assets/load_regulation_ingress.svg" alt="Bondy ingress and admission per transport: five lanes — HTTP/HTTPS (API Gateway, Admin API, MCP, SSE, long-poll), WAMP WebSocket, WAMP TCP/TLS, Partisan and Bondy Bridge Relay — each running from client through listener and acceptors, connection admission, connection process, the per-request or HELLO admission gate, and the per-source-IP and per-session rate limits with their node, listener and realm scopes." />
+<ZoomSvg src="/assets/load_regulation_ingress.svg" alt="Bondy Connect ingress and admission per transport: five lanes — HTTP/HTTPS (API Gateway, Admin API, MCP, SSE, long-poll), WAMP WebSocket, WAMP TCP/TLS, Partisan and Bondy Connect Bridge Relay — each running from client through listener and acceptors, connection admission, connection process, the per-request or HELLO admission gate, and the per-source-IP and per-session rate limits with their node, listener and realm scopes." />
 
 ## Two questions, two mechanisms
 
-Every regulator in Bondy answers one of two questions.
+Every regulator in Bondy Connect answers one of two questions.
 
 **Load regulation** asks *"is this node able to do more work right now?"* The answer is about the node, and it is the same answer for every client. When it is "no", the cheapest correct response is to refuse new work immediately and keep serving the work already accepted.
 
@@ -50,7 +50,7 @@ The two compose. A node can be healthy and still throttle an abusive client; it 
 
 Load regulation needs a number that means "this node is behind". CPU utilisation is the obvious candidate and the wrong one: a node at 100% CPU that is keeping up is healthy, and a node at 60% CPU whose work is stuck behind a few long-running processes is not.
 
-The signal Bondy uses instead is the **run queue** — the count of processes that are ready to run and waiting for a scheduler. This measures scheduling delay directly, which is the thing that actually degrades: a session open is cheap in CPU terms, and it takes seconds anyway when its process sits behind several thousand others.
+The signal Bondy Connect uses instead is the **run queue** — the count of processes that are ready to run and waiting for a scheduler. This measures scheduling delay directly, which is the thing that actually degrades: a session open is cheap in CPU terms, and it takes seconds anyway when its process sits behind several thousand others.
 
 Two subsystems sample this signal, in two different shapes, because they are asking different questions.
 
@@ -72,7 +72,7 @@ A ratio rather than a count, because the comparison is against an intuitive figu
 
 ## Refusing work at the door
 
-The cheapest work is work never accepted. When the node is busy, Bondy refuses **new sessions** at the earliest point it can.
+The cheapest work is work never accepted. When the node is busy, Bondy Connect refuses **new sessions** at the earliest point it can.
 
 With [`load_regulation.hello.enabled`](/connect/reference/configuration/overload_protection#load_regulation.hello.enabled) on (the default), a `HELLO` arriving while the node is in the busy state is answered immediately with an `ABORT` carrying `wamp.error.unavailable`. The cost to the node is a parse and an encoded reply.
 
@@ -103,7 +103,7 @@ Sheds increment `bondy_wamp_dropped_total` with `reason="shed"` and a `family` l
 
 The flow pool is one of seven bounded pools and queues on the request path. They differ in what feeds them, what bounds them, and — the part worth knowing before an incident — what each does when it fills. Only the flow pool loses messages outright.
 
-<ZoomSvg src="/assets/load_regulation_pools.svg" alt="Bondy pools and worker queues: router pool, flow pool, session manager pool, job manager pool and FIFO queues, registry partitions, transport queue and anti-entropy reactor pool, each showing what feeds it, its configuration keys, and its overflow behaviour." />
+<ZoomSvg src="/assets/load_regulation_pools.svg" alt="Bondy Connect pools and worker queues: router pool, flow pool, session manager pool, job manager pool and FIFO queues, registry partitions, transport queue and anti-entropy reactor pool, each showing what feeds it, its configuration keys, and its overflow behaviour." />
 
 ::: tip Reading logs during a shed storm
 The log line accompanying a shed is itself rate-limited, so a shed storm cannot turn into a log storm. Expect fewer log lines than the counter suggests — trust the counter.
@@ -127,8 +127,8 @@ A node also limits the bootstraps it serves to other nodes, with [`db.oplog.aae.
 Both throttles, and the concurrency cap, exempt the shards that back the authentication freshness fence. Those shards start a sync on every tick, so throttling does not delay the confirmation of freshness that the fence reads.
 :::
 
-::: warning Known limitation: the throttles do not act on a Bondy node
-Every shard that a Bondy node starts backs the authentication freshness fence. On a Bondy node `db.oplog.aae.live_sync` and `db.oplog.aae.load_adaptive` therefore have no effect, and `db.oplog.aae.max_concurrency` does not limit how many live syncs run; it only sets the size of the batch each session pulls. The page budget and the two bootstrap limits apply as described.
+::: warning Known limitation: the throttles do not act on a Bondy Connect node
+Every shard that a Bondy Connect node starts backs the authentication freshness fence. On a Bondy Connect node `db.oplog.aae.live_sync` and `db.oplog.aae.load_adaptive` therefore have no effect, and `db.oplog.aae.max_concurrency` does not limit how many live syncs run; it only sets the size of the batch each session pulls. The page budget and the two bootstrap limits apply as described.
 :::
 
 The work anti-entropy triggers when a sync lands — session close, RBAC cache invalidation, routing summary updates — runs on its own pool, sized by [`load_regulation.aae_reactor.pool.size`](/connect/reference/configuration/overload_protection#load_regulation.aae_reactor.pool.size). Events are sharded by cell key, so a given cell's changes always run on the same worker and stay ordered. Raising this helps only when reactions for many distinct cells are in flight at once.
@@ -156,7 +156,7 @@ The hard threshold answers an admission question that must not flap; the smoothe
 | Bootstrap serve limit | the node that serves snapshots to recovering nodes | count of bootstraps it serves | the next bootstrap is refused; the asking node retries after its backoff | `db.oplog.aae.bootstrap.serve.max_concurrency` (8) | `bondy_oplog_bootstrap_serve_refused_total` |
 | Anti-entropy page budget | peak memory | reconciliation pages in flight | batches shrink; the budget does not depend on dataset size | `db.oplog.aae.max_pages_in_flight` (2048) | — |
 | Live-sync backoff | steady-state background cost | whether the shard's data moved | poll interval backs off geometrically to `db.oplog.aae.live_sync.max` (5s), resets on change | `db.oplog.aae.live_sync` (`on`) | — |
-| Load-adaptive throttle | routing during a spike | the smoothed run-queue ratio | that tick's non-fence live syncs are skipped (none on a Bondy node, see the known limitation above); bootstraps and running syncs continue | `db.oplog.aae.load_adaptive` (`off`) | `bondy_oplog_sync_scheduler_yielding` |
+| Load-adaptive throttle | routing during a spike | the smoothed run-queue ratio | that tick's non-fence live syncs are skipped (none on a Bondy Connect node, see the known limitation above); bootstraps and running syncs continue | `db.oplog.aae.load_adaptive` (`off`) | `bondy_oplog_sync_scheduler_yielding` |
 | Rate limiting — five classes, three scopes | fair share per source IP / session / tenant | token buckets, consumed node → listener → realm | `429` / `ABORT` / `ERROR` / silent drop, per class — [next section](#rate-limiting-inbound-traffic) | `security.rate_limit.*` · `listeners.$name.rate_limit.*` · the realm `rate_limit` property | `bondy_rate_limited_total{class, scope}` |
 | Callee admission (`bondy_connect_sdk`) | the callee's handler pool | in-flight invocation count, plus an optional token bucket | backpressure `ERROR` instead of running the handler | `handler.max_concurrency` · `handler.rate` (client-side, not `bondy.conf`) | — |
 
@@ -208,10 +208,10 @@ Do not size budgets down out of concern for the cost of the checks themselves. W
 
 ### Buckets and keyspace
 
-Source IP is an unbounded, transient dimension: a flood from a churning set of addresses would mint a bucket per address and never release one. Bondy's keyed limiter creates a bucket on first use and a background sweep deletes buckets idle beyond a TTL, so the keyspace cannot grow without bound. The hot path stays a lock-free table lookup plus an atomic check. Per-session message buckets have a definite owner and are freed at session teardown instead — except the realm `total`, which is shared by every session on the realm and therefore lives in the keyed table with the per-IP buckets, swept by idleness like them.
+Source IP is an unbounded, transient dimension: a flood from a churning set of addresses would mint a bucket per address and never release one. Bondy Connect's keyed limiter creates a bucket on first use and a background sweep deletes buckets idle beyond a TTL, so the keyspace cannot grow without bound. The hot path stays a lock-free table lookup plus an atomic check. Per-session message buckets have a definite owner and are freed at session teardown instead — except the realm `total`, which is shared by every session on the realm and therefore lives in the keyed table with the per-IP buckets, swept by idleness like them.
 
 ::: warning Source IP behind a proxy
-Every per-IP limit throttles a source IP collectively. Clients behind a shared NAT or a reverse proxy that does not forward the original address all present one IP to Bondy and share one bucket, so limits that look generous per client can be strict in aggregate. Configure [trusted proxies](/connect/reference/configuration/listeners#trusted-proxies) so Bondy resolves the real client address, and keep the limits generous until you have confirmed clients present distinct addresses.
+Every per-IP limit throttles a source IP collectively. Clients behind a shared NAT or a reverse proxy that does not forward the original address all present one IP to Bondy Connect and share one bucket, so limits that look generous per client can be strict in aggregate. Configure [trusted proxies](/connect/reference/configuration/listeners#trusted-proxies) so Bondy Connect resolves the real client address, and keep the limits generous until you have confirmed clients present distinct addresses.
 :::
 
 ## Regulating callee invocations
@@ -226,7 +226,7 @@ When admission is denied the connection replies to the router with a backpressur
 
 Every regulator described here fails open. If the load monitor is not running, the node reads as normal and admits. If the rate limiter's table is unavailable, requests are allowed. If a per-session bucket cannot be created, that session runs unthrottled and the node logs a warning.
 
-This is a deliberate ordering of risks. A regulator that fails closed converts its own bug or startup race into a total outage — the node refuses everything because the thing that decides what to refuse is broken. Failing open degrades to the behaviour Bondy had before the regulator existed, which is a known and survivable state. Availability of the router outranks the accuracy of its regulation.
+This is a deliberate ordering of risks. A regulator that fails closed converts its own bug or startup race into a total outage — the node refuses everything because the thing that decides what to refuse is broken. Failing open degrades to the behaviour Bondy Connect had before the regulator existed, which is a known and survivable state. Availability of the router outranks the accuracy of its regulation.
 
 ::: warning Absence of throttling is not proof of throttling
 Because every regulator fails open, seeing no denials does not confirm your limits are active. Confirm with the counters below.

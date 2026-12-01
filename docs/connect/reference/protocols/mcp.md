@@ -6,7 +6,7 @@ The MCP endpoint is a listener service. For the model behind it (the manifest, o
 
 ## Transport
 
-Bondy implements the Streamable HTTP transport. It does not implement the stdio transport.
+Bondy Connect implements the Streamable HTTP transport. It does not implement the stdio transport.
 
 ### Paths
 
@@ -19,7 +19,7 @@ A listener that declares the `mcp` service mounts two paths, on every virtual ho
 
 ### Protocol revisions
 
-Bondy implements three revisions, in two eras. The **modern era** is revision `2026-07-28`, in which every request is self-contained. The **handshake era** is the two earlier revisions, in which an `initialize` request opens a session that later requests address with the `Mcp-Session-Id` header.
+Bondy Connect implements three revisions, in two eras. The **modern era** is revision `2026-07-28`, in which every request is self-contained. The **handshake era** is the two earlier revisions, in which an `initialize` request opens a session that later requests address with the `Mcp-Session-Id` header.
 
 |Revision|Era|Accepted by default|
 |---|---|---|
@@ -29,9 +29,9 @@ Bondy implements three revisions, in two eras. The **modern era** is revision `2
 
 An endpoint accepts the intersection of this table with its [`listeners.$name.mcp.protocol_versions`](/connect/reference/configuration/mcp#listeners.$name.mcp.protocol_versions). An endpoint configured with no handshake-era revision is modern-only.
 
-Bondy chooses the era per request, not per endpoint:
+Bondy Connect chooses the era per request, not per endpoint:
 
-- An `initialize` request selects the handshake era. Bondy echoes the requested `protocolVersion` when the endpoint accepts it, and otherwise answers the latest handshake-era revision the endpoint accepts. An endpoint with no handshake-era revision answers `initialize` with JSON-RPC code `-32602`, whose `data` carries `supported` and `requested`.
+- An `initialize` request selects the handshake era. Bondy Connect echoes the requested `protocolVersion` when the endpoint accepts it, and otherwise answers the latest handshake-era revision the endpoint accepts. An endpoint with no handshake-era revision answers `initialize` with JSON-RPC code `-32602`, whose `data` carries `supported` and `requested`.
 - A `POST` that carries `Mcp-Session-Id` is a request inside an established handshake-era session.
 - A `POST` without `Mcp-Session-Id` whose `MCP-Protocol-Version` header names a handshake-era revision is refused with `400`, code `-32600`, message `Mcp-Session-Id header required`.
 - Every other `POST` is a modern-era request.
@@ -54,7 +54,7 @@ An endpoint that accepts no handshake-era revision answers `GET` and `DELETE` wi
 |Batches (a JSON array)|No|Refused with `400`, code `-32600`, message `Invalid request`, and no `id`.|
 |By-position (array) `params`|No|Refused with `400`, code `-32600`. Every MCP method takes an object.|
 |Request `id` as string or integer|Yes|A fractional, boolean or `null` `id` is refused with `400`, code `-32600`.|
-|Client notifications|Yes|Answered `202` with no body. Inside a handshake-era session, `notifications/cancelled` cancels the named in-flight call; Bondy acts on no other client notification.|
+|Client notifications|Yes|Answered `202` with no body. Inside a handshake-era session, `notifications/cancelled` cancels the named in-flight call; Bondy Connect acts on no other client notification.|
 |Response framing|JSON|Every `POST` response is a single `application/json` body, except `subscriptions/listen`, which answers with an event stream.|
 
 ### Request headers
@@ -87,7 +87,7 @@ An endpoint that accepts no handshake-era revision answers `GET` and `DELETE` wi
 |`prompts/list`, `prompts/get`|No|No|See [Prompts](#prompts).|
 |`completion/complete`, `logging/setLevel`|No|No||
 
-A method Bondy does not implement for the request's era answers code `-32601`, message `Method not found: <method>`: with HTTP `404` in the modern era, and with HTTP `200` inside a handshake-era session.
+A method Bondy Connect does not implement for the request's era answers code `-32601`, message `Method not found: <method>`: with HTTP `404` in the modern era, and with HTTP `200` inside a handshake-era session.
 
 ## Capabilities
 
@@ -130,13 +130,13 @@ The handshake-era `tools/list` result carries `tools` and `nextCursor` only.
 
 #### Arguments
 
-MCP `arguments` is one object; a WAMP call carries positional and keyword arguments. Bondy maps between them through the reserved key `@args`:
+MCP `arguments` is one object; a WAMP call carries positional and keyword arguments. Bondy Connect maps between them through the reserved key `@args`:
 
 - `arguments."@args"`, which must be an array, becomes the positional arguments. Every other key becomes a keyword argument.
 - A WAMP result maps back the same way: keyword results become the keys of `structuredContent`, and positional results, when present, ride under `@args`.
-- Argument names beginning with `_mcp` are reserved for Bondy's channel to the callee. A request that uses one answers `400`, code `-32602`.
+- Argument names beginning with `_mcp` are reserved for Bondy Connect's channel to the callee. A request that uses one answers `400`, code `-32602`.
 
-Of the entry's `wamp_options`, Bondy applies `timeout` and `disclose_me` to the WAMP call, and `cancel_mode` to handshake-era cancellation.
+Of the entry's `wamp_options`, Bondy Connect applies `timeout` and `disclose_me` to the WAMP call, and `cancel_mode` to handshake-era cancellation.
 
 #### Tool results
 
@@ -150,7 +150,7 @@ Of the entry's `wamp_options`, Bondy applies `timeout` and `disclose_me` to the 
 
 ### Resources
 
-Bondy serves two kinds of resource entry.
+Bondy Connect serves two kinds of resource entry.
 
 |Entry kind|Backed by|URI|Read|Subscribe|
 |---|---|---|---|---|
@@ -179,13 +179,13 @@ Visibility follows the backing WAMP action: a template is listed and read under 
 |`notifications/prompts/list_changed`|No|No||
 |`notifications/subscriptions/acknowledged`|Yes|—|The first message of a `subscriptions/listen` stream.|
 
-In the modern era, `subscriptions/listen` takes a `notifications` filter with `toolsListChanged`, `resourcesListChanged`, `promptsListChanged` (booleans) and `resourceSubscriptions` (a list of resource URIs). The acknowledgment names only what Bondy honours. A URI that does not resolve to an update topic, or whose topic the caller may not subscribe to, is left out of the acknowledgment without an error. `promptsListChanged` is accepted and never honoured. A server-initiated close sends `notifications/cancelled` naming the `subscriptions/listen` request, then a final result with `resultType: "complete"`.
+In the modern era, `subscriptions/listen` takes a `notifications` filter with `toolsListChanged`, `resourcesListChanged`, `promptsListChanged` (booleans) and `resourceSubscriptions` (a list of resource URIs). The acknowledgment names only what Bondy Connect honours. A URI that does not resolve to an update topic, or whose topic the caller may not subscribe to, is left out of the acknowledgment without an error. `promptsListChanged` is accepted and never honoured. A server-initiated close sends `notifications/cancelled` naming the `subscriptions/listen` request, then a final result with `resultType: "complete"`.
 
 In the handshake era, notifications queue on the session and are delivered on its `GET` stream; a backlog that builds while no stream is open is delivered when one opens.
 
 ### Prompts
 
-Bondy implements no prompts. It announces no `prompts` capability, answers `prompts/list` and `prompts/get` with code `-32601`, and never honours `promptsListChanged`.
+Bondy Connect implements no prompts. It announces no `prompts` capability, answers `prompts/list` and `prompts/get` with code `-32601`, and never honours `promptsListChanged`.
 
 ## Input requests from a callee
 
@@ -200,9 +200,9 @@ The modern era implements the multi-round-trip mechanism: a tool call can answer
 
 At least one of the two must be present, and `input_requests`, when present alone, must be non-empty. A signal that breaks this contract, or whose sealed `state` exceeds [`mcp.request_state.max_size`](/connect/reference/configuration/mcp#mcp.request_state.max_size), is a callee defect: the client receives `500`, code `-32603`, and the signal is logged.
 
-**What the client receives.** A result with `resultType: "input_required"`, `inputRequests` (the callee's `input_requests`, unchanged) and `requestState` (the callee's `state`, sealed as a JWE under the realm's encryption keys). Bondy omits whichever of the two the callee did not supply.
+**What the client receives.** A result with `resultType: "input_required"`, `inputRequests` (the callee's `input_requests`, unchanged) and `requestState` (the callee's `state`, sealed as a JWE under the realm's encryption keys). Bondy Connect omits whichever of the two the callee did not supply.
 
-**The retry.** The client repeats `tools/call` with the same `name` and `arguments`, adding `inputResponses` (an object) and `requestState`. Bondy opens `requestState` only for the same principal, tool and arguments, and only before [`mcp.request_state.ttl`](/connect/reference/configuration/mcp#mcp.request_state.ttl) expires; any failure answers `400`, code `-32602`, message `invalid, expired or mismatched requestState`. The callee then receives two extra keyword arguments:
+**The retry.** The client repeats `tools/call` with the same `name` and `arguments`, adding `inputResponses` (an object) and `requestState`. Bondy Connect opens `requestState` only for the same principal, tool and arguments, and only before [`mcp.request_state.ttl`](/connect/reference/configuration/mcp#mcp.request_state.ttl) expires; any failure answers `400`, code `-32602`, message `invalid, expired or mismatched requestState`. The callee then receives two extra keyword arguments:
 
 |Keyword argument|Value|
 |---|---|
@@ -215,7 +215,7 @@ The callee may answer the retry with a result, an error, or another `bondy.error
 
 ## Overlay field names
 
-[Overlay documents](/connect/reference/wamp_api/mcp) are written in snake case. Bondy maps them to the MCP wire names.
+[Overlay documents](/connect/reference/wamp_api/mcp) are written in snake case. Bondy Connect maps them to the MCP wire names.
 
 |Overlay field|MCP field|Notes|
 |---|---|---|
@@ -230,14 +230,14 @@ Any other annotation key passes through unchanged. Each overlay field left out f
 
 ## Authentication and admission
 
-Authentication is Bondy's own and runs on every request, in both eras. On a realm with security disabled every request is anonymous.
+Authentication is Bondy Connect's own and runs on every request, in both eras. On a realm with security disabled every request is anonymous.
 
 The realm's sources match the request's source IP. Behind a proxy that the listener trusts, that is the client address the proxy forwards. Otherwise it is the socket peer. See [Proxy protocol and forwarded headers](/connect/reference/configuration/listeners#trusted-proxies).
 
 |`Authorization` header|Method|
 |---|---|
 |`Bearer` with a JWT that carries `sub`|OAuth2, validated against the realm's OAuth2 configuration.|
-|`Bearer` with any other token|A [Bondy ticket](/connect/reference/wamp_api/ticket).|
+|`Bearer` with any other token|A [Bondy Connect ticket](/connect/reference/wamp_api/ticket).|
 |`Basic`|The realm's password authentication.|
 |Absent|Anonymous, where the realm admits anonymous authentication.|
 |Any other scheme|Refused with `401`.|
@@ -250,22 +250,22 @@ The realm's sources match the request's source IP. Behind a proxy that the liste
 |`413`|The body exceeds [`listeners.$name.mcp.max_body_size`](/connect/reference/configuration/mcp#listeners.$name.mcp.max_body_size).|Code `-32600`.|
 |`429`|The source IP has exhausted the `http` rate-limit bucket (`security.rate_limit.*`).|Code `-32000`, `Too many requests`. The response carries `Retry-After: 1`.|
 
-Bondy answers no `403` for authorization. A caller without permission on a tool or resource gets the answer for an absent one.
+Bondy Connect answers no `403` for authorization. A caller without permission on a tool or resource gets the answer for an absent one.
 
 ## Status codes inside a handshake-era session
 
-The transport reserves `404` for an unknown or terminated session, and a client re-initializes on it. Inside an established session, Bondy therefore answers JSON-RPC errors that the modern era sends with `400` or `404` with HTTP `200` instead. `401`, `403`, `413`, `429` and `500` keep their status in both eras.
+The transport reserves `404` for an unknown or terminated session, and a client re-initializes on it. Inside an established session, Bondy Connect therefore answers JSON-RPC errors that the modern era sends with `400` or `404` with HTTP `200` instead. `401`, `403`, `413`, `429` and `500` keep their status in both eras.
 
 ## Upstream MCP servers
 
-Bondy is also an MCP client. Each enabled [`mcp.upstreams.$upstream`](/connect/reference/configuration/mcp#upstream-mcp-servers) declaration connects to one upstream MCP server and registers each of its tools as a WAMP procedure in the declared realm.
+Bondy Connect is also an MCP client. Each enabled [`mcp.upstreams.$upstream`](/connect/reference/configuration/mcp#upstream-mcp-servers) declaration connects to one upstream MCP server and registers each of its tools as a WAMP procedure in the declared realm.
 
 |Feature|Implemented|Notes|
 |---|---|---|
 |Protocol revisions as a client|`2025-11-25`, `2025-06-18`|Handshake era only: `initialize`, `Mcp-Session-Id`, `MCP-Protocol-Version`.|
 |JSON and event-stream responses|Yes||
 |Upstream `ping` inside a response stream|Yes|Answered with an empty result; any other server request is answered `-32601`.|
-|Expired upstream session|Yes|On `404`, Bondy re-initializes once and retries the call once.|
+|Expired upstream session|Yes|On `404`, Bondy Connect re-initializes once and retries the call once.|
 |Upstream resources and prompts|No|Only tools are projected.|
 
 **Procedure URIs.** A tool registers as `<prefix>.<name>`, where `<name>` is the tool name lowercased with every character outside `a`–`z`, `0`–`9` and `_` replaced by `_`. When two tools map to one URI, the first by original name wins and the other is skipped with an error log. Callers pass keyword arguments only, using `@args` for positional ones, matching the tool's `inputSchema`.
@@ -278,7 +278,7 @@ Bondy is also an MCP client. Each enabled [`mcp.upstreams.$upstream`](/connect/r
 |`bondy.error.mcp.upstream_error`|The upstream answered with a JSON-RPC error. The `error` keyword argument carries the upstream error object.|
 |`bondy.error.bad_gateway`|No upstream session is available.|
 
-**Pinning and drift.** The first time Bondy sees an upstream tool, it stores a SHA-256 hash of the tool's `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`. When a later listing returns a different definition, Bondy unregisters the tool's procedure and blocks it until an operator approves the new definition.
+**Pinning and drift.** The first time Bondy Connect sees an upstream tool, it stores a SHA-256 hash of the tool's `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`. When a later listing returns a different definition, Bondy Connect unregisters the tool's procedure and blocks it until an operator approves the new definition.
 
 **Operator controls.** Approving drift, forcing a refresh, and inspecting an upstream are available only as Erlang functions, called from an Erlang shell attached to the node that runs the upstream. No WAMP procedure or HTTP API exposes them.
 
@@ -302,4 +302,4 @@ Bondy is also an MCP client. Each enabled [`mcp.upstreams.$upstream`](/connect/r
 
 **Requirement — unknown tool.** A `tools/call` naming an unknown tool is a protocol error with code `-32602` (Invalid params).
 
-**Behaviour.** Bondy answers code `-32601` with message `Method not found: <tool name>`, and in the modern era HTTP `404`. A tool hidden from the caller by RBAC gets the same answer.
+**Behaviour.** Bondy Connect answers code `-32601` with message `Method not found: <tool name>`, and in the modern era HTTP `404`. A tool hidden from the caller by RBAC gets the same answer.

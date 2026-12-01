@@ -3,7 +3,7 @@ related:
     - text: Clustering
       type: Concept
       link: /connect/concepts/clustering
-      description: How Bondy nodes form a cluster and stay available during partitions and failures.
+      description: How Bondy Connect nodes form a cluster and stay available during partitions and failures.
     - text: Cluster Configuration Reference
       type: Configuration Reference
       link: /connect/reference/configuration/cluster
@@ -12,12 +12,12 @@ related:
 
 # Registry Routing (RIB)
 
-Bondy's registry holds every WAMP **registration** (a callee offering a
+Bondy Connect's registry holds every WAMP **registration** (a callee offering a
 procedure) and **subscription** (a subscriber interested in a topic). To route
 a call or an event across a cluster, a node must know which other nodes can
 serve a given procedure or topic.
 
-Bondy answers that question from a **Routing Information Base (RIB)**: a set
+Bondy Connect answers that question from a **Routing Information Base (RIB)**: a set
 of compact, replicated *summary cells* — one per `(realm, match policy, URI,
 node)` — rather than by replicating every full registry entry to every node.
 Each node keeps its own full entries in node-local memory and publishes only
@@ -67,7 +67,7 @@ the truth. The window is normally short. It is long on a node that has just
 restarted, or that has just rejoined after a network partition, because that
 node has a whole view to pull while it also serves traffic.
 
-A view can be wrong in two directions, and Bondy treats them differently.
+A view can be wrong in two directions, and Bondy Connect treats them differently.
 
 **The view lists a node that no longer serves the URI.** The node forwards the
 call there, the receiving node finds no live registration, and it answers with
@@ -81,7 +81,7 @@ candidate to forward to, so the call fails with
 `wamp.error.no_such_procedure`. The node does not ask its peers whether they
 know of a callee, and `_routing_max_candidates` has no effect, because there
 is no candidate to count. A caller that prefers to wait sets
-`CALL.Options._retries`. Bondy then holds the call and routes it again after
+`CALL.Options._retries`. Bondy Connect then holds the call and routes it again after
 a pause, so the call succeeds if the cell arrives within the call's deadline.
 
 Events follow the same view, with one difference that matters. A `PUBLISH` on
@@ -127,7 +127,7 @@ graceful shutdown under
 [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave).
 A node that has crashed or is partitioned, and has not left, stays in the
 membership and keeps its cells and stubs. It can come back, and it needs its
-routing when it does. Bondy therefore never deletes a stub on membership loss
+routing when it does. Bondy Connect therefore never deletes a stub on membership loss
 alone; it deletes a stub only once the cell behind it is gone.
 
 Reclamation on each surviving node runs in three stages, each on its own
@@ -165,6 +165,6 @@ Prometheus metrics the summary machinery exposes.
 
 - [Clustering](/connect/concepts/clustering) — how nodes form a cluster and converge
   replicated state generally.
-- [Deletion & Reclamation](/connect/concepts/deletion_and_reclamation) — how Bondy
+- [Deletion & Reclamation](/connect/concepts/deletion_and_reclamation) — how Bondy Connect
   reclaims space for deleted replicated data, the sibling concern to routing
   scale.

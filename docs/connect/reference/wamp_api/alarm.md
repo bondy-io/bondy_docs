@@ -86,7 +86,7 @@ uncertain, and an error would state the opposite.
 Alarm **transitions** across the cluster, newest first, as a page.
 
 Answers the standard page shape — `values`, `has_more`, and `cursor` only when
-there is more — like every paginated Bondy procedure, plus one key of its own:
+there is more — like every paginated Bondy Connect procedure, plus one key of its own:
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -106,10 +106,10 @@ ring recorded it.
 | `_deadline` | integer | Milliseconds from now after which to give up. Caps the walk's own time budget — see below. |
 
 `limit` and `cursor` are keyword arguments, not `CALL.Options`: they are
-arguments to the procedure, and Bondy is the callee for `bondy.*`.
+arguments to the procedure, and Bondy Connect is the callee for `bondy.*`.
 `receive_progress` and `_deadline` stay options because they are instructions
 to the router about how the reply is delivered and how long it may take.
-Bondy does not read the `_limit` and `_cursor` options.
+Bondy Connect does not read the `_limit` and `_cursor` options.
 
 Raises [`wamp.error.invalid_argument`](/connect/reference/wamp_api/errors/wamp_invalid_argument)
 if this procedure did not mint `cursor`, or if an incompatible release minted it.
