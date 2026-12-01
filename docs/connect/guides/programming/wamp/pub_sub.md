@@ -11,11 +11,11 @@ related:
 ---
 # Publish and Subscribe
 
-This guide shows how to program Pub/Sub against Bondy in Python and in Erlang. It assumes you already know what a subscription, a publication, and a topic are. Each example has one tab per language, and the site keeps the language you pick. [Remote Procedure Calls](/connect/guides/programming/wamp/rpc#requirements) lists the requirements and shows how to connect. For the protocol-level mechanics of each advanced feature, see [Advanced Publish/Subscribe](/connect/concepts/wamp/advanced/pubsub); this guide only shows how to reach for it in code.
+This guide shows how to program Pub/Sub against Bondy Connect in Python and in Erlang. It assumes you already know what a subscription, a publication, and a topic are. Each example has one tab per language, and the site keeps the language you pick. [Remote Procedure Calls](/connect/guides/programming/wamp/rpc#requirements) lists the requirements and shows how to connect. For the protocol-level mechanics of each advanced feature, see [Advanced Publish/Subscribe](/connect/concepts/wamp/advanced/pubsub); this guide only shows how to reach for it in code.
 
 ## How Subscriptions Work
 
-A subscription binds a topic URI to your session on the router; Bondy delivers any matching publication to it, rather than a publisher addressing subscribers directly — publishers and subscribers never need to know about each other. See [Publish/Subscribe](/connect/concepts/wamp/pubsub) for why WAMP works this way.
+A subscription binds a topic URI to your session on the router; Bondy Connect delivers any matching publication to it, rather than a publisher addressing subscribers directly — publishers and subscribers never need to know about each other. See [Publish/Subscribe](/connect/concepts/wamp/pubsub) for why WAMP works this way.
 
 ## Basic Subscription
 
@@ -118,7 +118,7 @@ See [Subscriber Black- and White-listing](/connect/concepts/wamp/advanced/pubsub
 
 ## Publisher Exclusion
 
-By default Bondy does not deliver a publication to its own publisher, even when the publisher is subscribed to the topic. `exclude_me` defaults to `true`. To receive your own publication, set `exclude_me` to false:
+By default Bondy Connect does not deliver a publication to its own publisher, even when the publisher is subscribed to the topic. `exclude_me` defaults to `true`. To receive your own publication, set `exclude_me` to false:
 
 ::: code-group sdk
 
@@ -144,7 +144,7 @@ Keep the default for chat and collaborative-editing topics, where a publisher do
 
 ## Publisher Identification
 
-Bondy discloses the publisher to subscribers by default. To read the publisher's identity, read `publisher`, `publisher_authid` and `publisher_authrole` from the event details. In Python, subscribe with `SubscribeOptions(details_arg=...)` to receive the details. In Erlang, the details are the handler's third argument:
+Bondy Connect discloses the publisher to subscribers by default. To read the publisher's identity, read `publisher`, `publisher_authid` and `publisher_authrole` from the event details. In Python, subscribe with `SubscribeOptions(details_arg=...)` to receive the details. In Erlang, the details are the handler's third argument:
 
 ::: code-group sdk
 
@@ -182,7 +182,7 @@ ok = bondy_connect_client:publish(Conn, <<"com.example.events">>, [Data]).
 
 :::
 
-Bondy omits the publisher only when the `PUBLISH` sets `disclose_me` to `false`. See [Publisher Identification](/connect/concepts/wamp/advanced/pubsub#publisher-identification).
+Bondy Connect omits the publisher only when the `PUBLISH` sets `disclose_me` to `false`. See [Publisher Identification](/connect/concepts/wamp/advanced/pubsub#publisher-identification).
 
 ## Pattern-Based Subscriptions
 
@@ -222,7 +222,7 @@ The `topic` detail carries the exact topic a publication was sent to, so one sub
 
 ## Event Retention
 
-Bondy can retain the last event on a topic and deliver it to a subscriber that was not connected when it was published — configured node-wide via [`wamp.message_retention.*`](/connect/reference/configuration/wamp#message-retention). A publisher opts a specific event into retention, and a subscriber opts into receiving it on subscribe:
+Bondy Connect can retain the last event on a topic and deliver it to a subscriber that was not connected when it was published — configured node-wide via [`wamp.message_retention.*`](/connect/reference/configuration/wamp#message-retention). A publisher opts a specific event into retention, and a subscriber opts into receiving it on subscribe:
 
 ::: code-group sdk
 
@@ -264,7 +264,7 @@ This is retention of the *last* event per topic, not a queryable history of many
 
 ## Subscription Meta Events and Procedures
 
-Bondy publishes a subscription's lifecycle as WAMP meta-events, and lets a session introspect the registry directly, both under the reserved `wamp.subscription.*` namespace:
+Bondy Connect publishes a subscription's lifecycle as WAMP meta-events, and lets a session introspect the registry directly, both under the reserved `wamp.subscription.*` namespace:
 
 ::: code-group sdk
 
@@ -299,7 +299,7 @@ sub_ids = await self._session.call("wamp.subscription.match", "com.example.users
 
 :::
 
-Use this for operational visibility — knowing when a topic gains or loses subscribers — rather than as part of your application's own event path. Bondy does not publish [`wamp.subscription.on_create` or `wamp.subscription.on_delete`](/connect/reference/wamp_api/subscription#topics). To learn whether a topic still has subscribers, call `wamp.subscription.lookup` or `wamp.subscription.match`.
+Use this for operational visibility — knowing when a topic gains or loses subscribers — rather than as part of your application's own event path. Bondy Connect does not publish [`wamp.subscription.on_create` or `wamp.subscription.on_delete`](/connect/reference/wamp_api/subscription#topics). To learn whether a topic still has subscribers, call `wamp.subscription.lookup` or `wamp.subscription.match`.
 
 ## See also
 

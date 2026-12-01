@@ -11,8 +11,8 @@ features:
     description: Run a cluster as a StatefulSet that forms itself through peer discovery.
 ---
 
-# Get Bondy
-The tutorials need a running Bondy node. Pick the installation that fits how you work, follow it, and come back with a node listening on the default ports below.
+# Get Bondy Connect
+The tutorials need a running Bondy Connect node. Pick the installation that fits how you work, follow it, and come back with a node listening on the default ports below.
 
 <Features class="VPHomeFeatures" :features="$frontmatter.features"/>
 

@@ -21,10 +21,10 @@ related:
 
 # Getting Started with Wampy
 
-[Wampy](https://github.com/KSDaemon/wampy.js) is a community-maintained WAMP client for JavaScript that runs in both the browser and Node.js. By the end of this tutorial you will have a small Node.js program that connects to a Bondy router, serves a procedure and calls it, and publishes and receives an event, using nothing but the public Wampy API.
+[Wampy](https://github.com/KSDaemon/wampy.js) is a community-maintained WAMP client for JavaScript that runs in both the browser and Node.js. By the end of this tutorial you will have a small Node.js program that connects to the router, serves a procedure and calls it, and publishes and receives an event, using nothing but the public Wampy API.
 
 ::: tip Community client
-Wampy isn't maintained by the Bondy team. It's one of several JavaScript WAMP clients — see [WAMP Client Libraries](/connect/reference/clients/index) for the full list. Everything below is standard WAMP, so the same steps apply, in shape, to any of them.
+Wampy isn't maintained by the Bondy Connect team. It's one of several JavaScript WAMP clients — see [WAMP Client Libraries](/connect/reference/clients/index) for the full list. Everything below is standard WAMP, so the same steps apply, in shape, to any of them.
 :::
 
 ## Before you start
@@ -32,7 +32,7 @@ Wampy isn't maintained by the Bondy team. It's one of several JavaScript WAMP cl
 You need:
 
 - **Node.js (a recent LTS release)** and **npm**.
-- **A running Bondy node** reachable over WebSocket on `127.0.0.1:18080` (Bondy's default `wamp_ws` listener). If you don't have one yet, follow [Get Bondy](/connect/tutorials/getting_started/get_bondy) first.
+- **A running Bondy Connect node** reachable over WebSocket on `127.0.0.1:18080` (Bondy Connect's default `wamp_ws` listener). If you don't have one yet, follow [Get Bondy Connect](/connect/tutorials/getting_started/get_bondy) first.
 - **A realm your client can attach to.** This tutorial uses anonymous authentication against a realm named `com.example.realm`. The realm must permit the `anonymous` user and grant `wamp.call`, `wamp.register`, `wamp.subscribe` and `wamp.publish`. See [Realms](/connect/concepts/realms) and the [Realm reference](/connect/reference/wamp_api/realm) if you need to create one.
 
 Everything below is plain JavaScript, typed into a `node` shell one block at a time — copy each block in order and it will work as shown. Node's REPL supports top-level `await`, so there's no wrapping `async` function to write.
@@ -47,7 +47,7 @@ npm install wampy ws
 
 Wampy needs a WebSocket implementation handed to it explicitly when it runs outside a browser — that's what `ws` is for.
 
-## Step 2 — Connect to Bondy
+## Step 2 — Connect to Bondy Connect
 
 Start a Node shell in the same directory:
 
@@ -124,7 +124,7 @@ await wampy.subscribe('com.example.ticks', (event) => {
 });
 ```
 
-Now publish an event to that topic. By default Bondy does not deliver an event to the session that published it, so this publication sets `exclude_me: false`:
+Now publish an event to that topic. By default Bondy Connect does not deliver an event to the session that published it, so this publication sets `exclude_me: false`:
 
 ```javascript
 await wampy.publish('com.example.ticks', { argsList: ['tock'] }, { exclude_me: false });

@@ -2,7 +2,7 @@
 When the data values are invalid.
 
 ## Description
-Bondy raises this error when a request fails validation on more than one property. `errors` holds one entry for each failure. Bondy also raises this error when it cannot decode request data in its declared format. In that case, `details.format` names the format.
+Bondy Connect raises this error when a request fails validation on more than one property. `errors` holds one entry for each failure. Bondy Connect also raises this error when it cannot decode request data in its declared format. In that case, `details.format` names the format.
 
 ##### Positional Results
 <DataTreeView

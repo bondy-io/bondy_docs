@@ -4,7 +4,7 @@ related:
     - text: OIDC Authentication
       type: Concepts
       link: /connect/concepts/oidc_authentication
-      description: Learn how OIDC authentication works in Bondy, including provider configuration and the end-to-end flow.
+      description: Learn how OIDC authentication works in Bondy Connect, including provider configuration and the end-to-end flow.
     - text: HTTP Transports (Longpoll & SSE)
       type: Concepts
       link: /connect/concepts/http_transports
@@ -37,7 +37,7 @@ The following endpoints are registered under the API version's `base_path`:
 | [Logout](#logout) | GET, POST | `<base_path>/oidc/logout` |
 | Verify | GET, HEAD | `<base_path>/oidc/verify`, or the scheme's `verify_path` |
 
-`<provider>` is the value of the security scheme's `provider` key. The verify endpoint checks a Bondy credential for a reverse proxy, for example an NGINX `auth_request`. It answers `200` with the identity when the credential is valid, and `401` otherwise. See the [HTTP API Gateway Specification](/connect/reference/api_gateway/specification).
+`<provider>` is the value of the security scheme's `provider` key. The verify endpoint checks a Bondy Connect credential for a reverse proxy, for example an NGINX `auth_request`. It answers `200` with the identity when the credential is valid, and `401` otherwise. See the [HTTP API Gateway Specification](/connect/reference/api_gateway/specification).
 
 The login, callback and logout endpoints support `OPTIONS` for CORS preflight. The `Access-Control-Allow-Origin` header is set to the request's `Origin` header value.
 
@@ -63,8 +63,8 @@ The route always uses the provider that the security scheme names in its `provid
 | Parameter | Type | Default | Description |
 |:---|:---|:---|:---|
 | `redirect_uri` | string | `"/"` | Where the callback sends the browser after authentication. See [Redirect targets](#redirect-targets). |
-| `client_id` | string | `"all"` | Scopes the Bondy ticket to a specific client application |
-| `device_id` | string | `"all"` | Scopes the Bondy ticket to a specific device |
+| `client_id` | string | `"all"` | Scopes the Bondy Connect ticket to a specific client application |
+| `device_id` | string | `"all"` | Scopes the Bondy Connect ticket to a specific device |
 
 ### Responses
 
@@ -121,7 +121,7 @@ curl -v "https://api.example.com/v1.0/oidc/login?redirect_uri=/app/dashboard"
 
 ## Callback
 
-Receives the authorization callback from the IdP, exchanges the authorization code for tokens, issues a Bondy ticket, and redirects to the SPA.
+Receives the authorization callback from the IdP, exchanges the authorization code for tokens, issues a Bondy Connect ticket, and redirects to the SPA.
 
 ::: warning
 This endpoint is called by the IdP, not directly by the SPA. The `redirect_uri` configured in the OIDC provider has to point to this endpoint.
@@ -221,7 +221,7 @@ Set-Cookie: bondy_csrf_com.example.myrealm=a1b2c3d4-...; Path=/; Max-Age=2592000
 
 ## Logout
 
-Revokes the Bondy ticket, clears cookies, and optionally performs RP-Initiated Logout at the IdP.
+Revokes the Bondy Connect ticket, clears cookies, and optionally performs RP-Initiated Logout at the IdP.
 
 ### Request
 
@@ -255,12 +255,12 @@ Set-Cookie: bondy_csrf_com.example.myrealm=; Path=/; Max-Age=0; SameSite=Lax; Se
 Otherwise, redirects directly to `redirect_uri`.
 
 ::: info Resilient Logout
-The logout handler is designed to never crash. If the realm or OIDC provider no longer exists on this Bondy node, it still clears the cookies and redirects. The same holds when the realm has no OIDC providers configured. Ticket revocation is best-effort.
+The logout handler is designed to never crash. If the realm or OIDC provider no longer exists on this Bondy Connect node, it still clears the cookies and redirects. The same holds when the realm has no OIDC providers configured. Ticket revocation is best-effort.
 :::
 
 #### Error — 400 invalid_redirect_uri
 
-When `redirect_uri` is not an allowed [redirect target](#redirect-targets), Bondy answers `400` with the error `invalid_redirect_uri`. It does not revoke the ticket and does not clear the cookies.
+When `redirect_uri` is not an allowed [redirect target](#redirect-targets), Bondy Connect answers `400` with the error `invalid_redirect_uri`. It does not revoke the ticket and does not clear the cookies.
 
 ### Redirect targets
 
@@ -269,7 +269,7 @@ The login and logout endpoints redirect the browser only to one of these:
 - A path that starts with a single `/`, for example `/app/dashboard`. It stays on the origin that served the request.
 - An absolute `http` or `https` URL whose origin is in the provider's [`allowed_redirect_origins`](/connect/concepts/oidc_authentication). The origin is the scheme, the host and the port; case and a default port do not matter.
 
-Any other value gets `400` with the error `invalid_redirect_uri`. Bondy also refuses a value that holds a character other than visible ASCII, or a `\`. Browsers read `//host`, `/\host` and a path with a tab or a newline as a link to another host.
+Any other value gets `400` with the error `invalid_redirect_uri`. Bondy Connect also refuses a value that holds a character other than visible ASCII, or a `\`. Browsers read `//host`, `/\host` and a path with a tab or a newline as a link to another host.
 
 Both endpoints use the `allowed_redirect_origins` of the provider that the route's security scheme names. The logout `realm` parameter does not change them, and they apply whether or not the ticket cookie is still valid.
 
@@ -286,7 +286,7 @@ curl -v "https://api.example.com/v1.0/oidc/logout?realm=com.example.myrealm&redi
 
 ## Ticket Claims
 
-The Bondy ticket issued during the callback is a signed JWT with the following claims:
+The Bondy Connect ticket issued during the callback is a signed JWT with the following claims:
 
 | Claim | Type | Description |
 |:---|:---|:---|
@@ -296,7 +296,7 @@ The Bondy ticket issued during the callback is a signed JWT with the following c
 | `authmethod` | string | Always `"oidcrp"` |
 | `authroles` | list | Roles extracted from the IdP claims |
 | `issued_by` | string | Same as `authid` |
-| `issued_on` | string | Bondy node name |
+| `issued_on` | string | Bondy Connect node name |
 | `issued_at` | integer | Unix timestamp (seconds) |
 | `expires_at` | integer | Unix timestamp (seconds) |
 | `scope` | object | `{"realm": "...", "client_id": "...", "device_id": "..."}` |

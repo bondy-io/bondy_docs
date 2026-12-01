@@ -4,7 +4,7 @@ related:
     - text: Distributed Tracing
       type: How-to Guide
       link: /connect/guides/administration/distributed_tracing
-      description: Enable OTLP export, point it at Tempo, and make Bondy the trace boundary.
+      description: Enable OTLP export, point it at Tempo, and make Bondy Connect the trace boundary.
     - text: Telemetry Configuration Reference
       type: Configuration Reference
       link: /connect/reference/configuration/telemetry
@@ -13,7 +13,7 @@ related:
       type: Reference
       link: /connect/reference/metrics
       description: Every metric family the /metrics endpoint exposes.
-    - text: Monitoring a Bondy Cluster
+    - text: Monitoring a Bondy Connect Cluster
       type: How-to Guide
       link: /connect/guides/administration/monitoring
       description: The bundled Prometheus + Grafana + Tempo stack.
@@ -25,7 +25,7 @@ related:
 
 # Telemetry
 
-Bondy's observability is built on one internal mechanism — **telemetry
+Bondy Connect's observability is built on one internal mechanism — **telemetry
 events** — with two consumers an operator sees: **Prometheus metrics**,
 scraped from every node's `/metrics` endpoint, and **distributed tracing**,
 exported as OpenTelemetry spans over OTLP. Instrumented code emits an event
@@ -46,8 +46,8 @@ per-message counters and histograms are affordable on the routing path.
 ## Distributed tracing
 
 Tracing answers a different question than metrics: not *how much, how
-fast*, but *what happened to this one request as it crossed clients, Bondy
-nodes and services*. Bondy's tracing follows the
+fast*, but *what happened to this one request as it crossed clients, Bondy Connect
+nodes and services*. Bondy Connect's tracing follows the
 [W3C Trace Context](https://www.w3.org/TR/trace-context/) standard end to
 end, in three layers.
 
@@ -55,9 +55,9 @@ end, in three layers.
 
 A caller attaches `traceparent` — and optionally `tracestate` and
 `baggage` — to a CALL or PUBLISH as WAMP extension options
-(`_traceparent`, `_tracestate`, `_baggage`). Bondy copies them
+(`_traceparent`, `_tracestate`, `_baggage`). Bondy Connect copies them
 **verbatim** onto the INVOCATION a callee receives and the EVENT a
-subscriber receives, on the same node and across the cluster. Bondy never
+subscriber receives, on the same node and across the cluster. Bondy Connect never
 parses or rewrites the values it carries, with one deliberate exception:
 at a cluster forward the router adds its own entry to `tracestate` (the
 W3C-sanctioned vendor mechanism) so the two sides of the hop can be paired
@@ -72,12 +72,12 @@ inside a handler — with no ambient per-process context: what is traced is
 what you attached. On the [MCP edge](/connect/concepts/mcp_gateway) the same
 context maps to and from the protocol's `_meta` keys (`traceparent`,
 `tracestate`, `baggage`, per the MCP specification), in both directions —
-an agent's trace context reaches WAMP callees, and calls Bondy makes to
+an agent's trace context reaches WAMP callees, and calls Bondy Connect makes to
 upstream MCP servers carry it onward.
 
-### Spans: what Bondy itself reports
+### Spans: what Bondy Connect itself reports
 
-With `tracing.otlp.enabled = on`, Bondy exports **retroactive spans** — a
+With `tracing.otlp.enabled = on`, Bondy Connect exports **retroactive spans** — a
 span is emitted when a unit of work completes, timed by its measured
 duration, so a crash can never orphan a half-open span. The span seats:
 
@@ -93,7 +93,7 @@ duration, so a crash can never orphan a half-open span. The span seats:
 - **MCP edge** — one span per tool call, resource read and upstream call,
   named `tools/call <name>`, `resources/read <name>`, `upstream <id>`.
 
-All spans parent to the propagated context, so Bondy's spans appear inside
+All spans parent to the propagated context, so Bondy Connect's spans appear inside
 the trace the calling system started. An untraced request produces no
 spans and pays no export cost.
 
@@ -101,11 +101,11 @@ The publish/subscribe plane deliberately has no span seat: fan-out would
 multiply spans by subscriber count. Events still *carry* the publisher's
 context verbatim, so subscriber-side instrumentation can join the trace.
 
-### Minting: Bondy as the trace boundary
+### Minting: Bondy Connect as the trace boundary
 
-By default Bondy only ever **joins** a trace: a call arriving without
+By default Bondy Connect only ever **joins** a trace: a call arriving without
 `traceparent` stays untraced end to end. Deployments whose clients attach
-no context can make Bondy the trace boundary — the behaviour API gateways
+no context can make Bondy Connect the trace boundary — the behaviour API gateways
 implement — with `tracing.mint.enabled = on`: an untraced CALL gets a
 fresh, sampled context minted at the caller's node (head-sampled by
 `tracing.mint.ratio`), and the trace's root span is the call leg itself,
@@ -122,7 +122,7 @@ an operator holding an alarm can jump to the exact request that tripped it.
 The field is absent on most alarms, and that follows from the propagation model
 above rather than from an omission: a trace rides in a message's options, so a
 producer with no request to inherit from has none. Twelve of the fourteen
-conditions Bondy can raise are background probes, appliers and sweepers. Bondy leaves the
+conditions Bondy Connect can raise are background probes, appliers and sweepers. Bondy Connect leaves the
 field absent there rather than minting an id that would correlate with nothing.
 
 `onset_trace_id` names the **first** occurrence and survives restatement, the

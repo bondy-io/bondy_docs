@@ -1,39 +1,39 @@
 ---
 draft: false
 related:
-    - text: What is Bondy
+    - text: What is Bondy Connect
       type: concepts
       link: /connect/concepts/what_is_bondy
-      description: Overview of Bondy's capabilities and use cases.
+      description: Overview of Bondy Connect's capabilities and use cases.
     - text: Architecture
       type: concepts
       link: /connect/concepts/architecture
-      description: Deep dive into Bondy's distributed architecture.
+      description: Deep dive into Bondy Connect's distributed architecture.
     - text: What is WAMP
       type: concepts
       link: /connect/concepts/wamp/what_is_wamp
       description: Understanding the Web Application Messaging Protocol.
 ---
-# How Bondy Works
+# How Bondy Connect Works
 
-Bondy creates a distributed application network that connects all your components—web apps, mobile apps, backend services, and IoT devices—through a unified messaging layer. Understanding how Bondy works helps you architect better distributed systems.
+Bondy Connect creates a distributed application network that connects all your components—web apps, mobile apps, backend services, and IoT devices—through a unified messaging layer. Understanding how Bondy Connect works helps you architect better distributed systems.
 
 ## The Foundation: WAMP Router
 
-At its core, Bondy is an implementation of the [Web Application Messaging Protocol (WAMP)](/connect/concepts/wamp/what_is_wamp): middleware that sits between application components, routing messages and managing connections between them.
+At its core, Bondy Connect is an implementation of the [Web Application Messaging Protocol (WAMP)](/connect/concepts/wamp/what_is_wamp): middleware that sits between application components, routing messages and managing connections between them.
 
-When a client connects to Bondy:
+When a client connects to Bondy Connect:
 
 1. **Session Establishment** - Client negotiates transport (WebSocket, HTTP long-poll, SSE, or RawSocket over TCP, TLS or a Unix socket) and serialization (JSON, MessagePack, CBOR)
-2. **Authentication** - Bondy verifies identity using configured methods (anonymous, password, cryptosign, OAuth2, etc.)
-3. **Authorization** - Bondy grants permissions based on realm RBAC configuration
+2. **Authentication** - Bondy Connect verifies identity using configured methods (anonymous, password, cryptosign, OAuth2, etc.)
+3. **Authorization** - Bondy Connect grants permissions based on realm RBAC configuration
 4. **Communication** - Client can now perform RPC calls, register procedures, publish events, and subscribe to topics
 
-The key insight: clients never communicate directly with each other. All messages flow through Bondy, which handles routing, security, and delivery.
+The key insight: clients never communicate directly with each other. All messages flow through Bondy Connect, which handles routing, security, and delivery.
 
 ## Message Routing
 
-Bondy implements two routing patterns that cover all distributed application communication needs:
+Bondy Connect implements two routing patterns that cover all distributed application communication needs:
 
 ### RPC Routing (Dealer Role)
 
@@ -63,11 +63,11 @@ Pub/Sub benefits:
 
 ## Distributed Architecture
 
-A single Bondy node provides all basic functionality. Deploying multiple nodes in a cluster adds capacity and availability on top of it.
+A single Bondy Connect node provides all basic functionality. Deploying multiple nodes in a cluster adds capacity and availability on top of it.
 
 ### Masterless Clustering
 
-Bondy uses a masterless architecture—every node is equal:
+Bondy Connect uses a masterless architecture—every node is equal:
 
 - **No leader election** - No special coordinator node
 - **No single point of failure** - Any node can fail without disrupting others
@@ -78,7 +78,7 @@ Nodes discover each other through the Partisan discovery strategy set in `cluste
 
 ### State Replication
 
-Realm configurations, security settings, and RBAC rules (users, groups, grants, sources) must be consistent across nodes for routing decisions to be correct. Bondy replicates these as per-table CRDTs, backed by its storage layer, `bondy_db`.
+Realm configurations, security settings, and RBAC rules (users, groups, grants, sources) must be consistent across nodes for routing decisions to be correct. Bondy Connect replicates these as per-table CRDTs, backed by its storage layer, `bondy_db`.
 
 Rather than a synchronous write to every node, or a gossip broadcast, replication converges through **active anti-entropy**: nodes compare a Merkle Search Tree (MST) of each table's contents against a peer's and pull only the pages that differ. A write only needs to land durably on the node that accepted it; anti-entropy then carries it to the rest of the cluster.
 
@@ -106,11 +106,11 @@ This happens automatically and transparently — from the client's perspective, 
 
 ## Security Model
 
-Bondy enforces security at the routing layer, before messages reach application code.
+Bondy Connect enforces security at the routing layer, before messages reach application code.
 
 ### Authentication
 
-When a client connects, Bondy authenticates identity:
+When a client connects, Bondy Connect authenticates identity:
 
 - **Anonymous** - No credentials required (for public access)
 - **Ticket** - Pre-issued token authentication
@@ -124,7 +124,7 @@ Multiple authentication methods can be enabled simultaneously. Clients choose wh
 
 ### Authorization
 
-After authentication, Bondy determines what the client can do using Role-Based Access Control:
+After authentication, Bondy Connect determines what the client can do using Role-Based Access Control:
 
 **Permissions are URI-based:**
 - `wamp.register` - Register procedures
@@ -151,7 +151,7 @@ After authentication, Bondy determines what the client can do using Role-Based A
 
 This grants backend services permission to register and call any procedure starting with `com.myapp.internal.`
 
-Bondy evaluates permissions **before routing**. Unauthorized requests are rejected immediately, never reaching target procedures or subscribers.
+Bondy Connect evaluates permissions **before routing**. Unauthorized requests are rejected immediately, never reaching target procedures or subscribers.
 
 ### Multi-Tenancy
 
@@ -163,24 +163,24 @@ Realms provide isolation boundaries:
 - Realms are virtual—no infrastructure overhead
 
 This enables:
-- **SaaS multi-tenancy** - One Bondy cluster serving many customers
+- **SaaS multi-tenancy** - One Bondy Connect cluster serving many customers
 - **Environment isolation** - Separate dev, staging, production
 - **Security boundaries** - Partition sensitive systems
 
 ## Performance Characteristics
 
-Bondy is built for high performance distributed systems:
+Bondy Connect is built for high performance distributed systems:
 
 ### Concurrency
 
-Built on Erlang/OTP, Bondy handles massive concurrency:
+Built on Erlang/OTP, Bondy Connect handles massive concurrency:
 
 - **Millions of lightweight processes** - One per connection
 - **Lock-free message passing** - No shared state bottlenecks
 - **Multi-core utilization** - Scales with CPU cores
 - **Soft real-time** - Predictable latency under load
 
-A single Bondy node can handle millions of concurrent client connections.
+A single Bondy Connect node can handle millions of concurrent client connections.
 
 ### Latency
 
@@ -193,7 +193,7 @@ Message routing is fast:
 
 ### Throughput
 
-Bondy scales horizontally:
+Bondy Connect scales horizontally:
 
 - **Add nodes** - Increase cluster capacity linearly
 - **Distribute load** - Clients connect to different nodes
@@ -204,11 +204,11 @@ Typical deployments handle tens of thousands of messages per second per node.
 
 ## Operational Model
 
-Bondy is designed for operational simplicity:
+Bondy Connect is designed for operational simplicity:
 
 ### Zero Dependencies
 
-Unlike service meshes or message brokers, Bondy has no external dependencies:
+Unlike service meshes or message brokers, Bondy Connect has no external dependencies:
 - No Kubernetes required
 - No etcd or ZooKeeper
 - No PostgreSQL or MongoDB
@@ -222,7 +222,7 @@ Everything needed is embedded. This means:
 
 ### Self-Healing
 
-Bondy clusters automatically heal from failures:
+Bondy Connect clusters automatically heal from failures:
 
 - **Node failure** - Clients reconnect to surviving nodes
 - **Network partition** - Clusters split and merge automatically
@@ -233,7 +233,7 @@ Operators don't need to manually intervene for common failure scenarios.
 
 ### Observability
 
-Bondy provides visibility into operation:
+Bondy Connect provides visibility into operation:
 
 - **Metrics API** - Prometheus-compatible metrics export
 - **Session tracking** - See all active connections and their state
@@ -242,7 +242,7 @@ Bondy provides visibility into operation:
 
 ## Integration Points
 
-Bondy integrates with existing infrastructure:
+Bondy Connect integrates with existing infrastructure:
 
 ### HTTP API Gateway
 
@@ -266,7 +266,7 @@ Bridges enable gradual migration and hybrid architectures.
 
 ### Bondy Edge (Bridge Relay)
 
-Connect one Bondy node, as a client, to a remote Bondy router — see [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay):
+Connect one Bondy Connect node, as a client, to a remote Bondy Connect router — see [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay):
 - Share a subset of a realm's procedures and topics, without joining the remote's cluster
 - The edge always dials out, so it needs no inbound port open
 - Reconnects automatically on a network drop, with configurable backoff
@@ -275,12 +275,12 @@ Connect one Bondy node, as a client, to a remote Bondy router — see [Bondy Edg
 
 Here's how all these pieces work in a real deployment:
 
-1. **Deploy** - Stand up Bondy cluster (3-5 nodes for HA)
+1. **Deploy** - Stand up Bondy Connect cluster (3-5 nodes for HA)
 2. **Configure** - Define realms, users, and permissions
 3. **Connect** - Clients establish sessions to any node
 4. **Communicate** - Clients call procedures and publish events
-5. **Route** - Bondy delivers messages across cluster
-6. **Secure** - Bondy enforces authentication and authorization
+5. **Route** - Bondy Connect delivers messages across cluster
+6. **Secure** - Bondy Connect enforces authentication and authorization
 7. **Scale** - Add nodes as traffic grows
 8. **Heal** - Cluster automatically recovers from failures
 9. **Monitor** - Track metrics and health via APIs

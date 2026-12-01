@@ -3,7 +3,7 @@ related:
     - type: concepts
       text: Realms
       link: /connect/concepts/realms
-      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy belong to a Realm.
+      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy Connect belong to a Realm.
     - type: tutorial
       text: How to use Same-sign on
       link: /connect/tutorials/security/same_sign_on
@@ -56,7 +56,7 @@ There is no need to change the client code to use Same Sign-on. The user can log
 
 ## Changing credentials
 
-Changing credentials (`password` or `authorized_keys`) can be done by calling the Bondy APIs while logged-in on any of the realms the user is associated with, Bondy will forward the operation to the linked SSO realm.
+Changing credentials (`password` or `authorized_keys`) can be done by calling the Bondy Connect APIs while logged-in on any of the realms the user is associated with, Bondy Connect will forward the operation to the linked SSO realm.
 
 ## Creating local users
 
@@ -64,7 +64,7 @@ Users can still be created normally on any realm (aka a "Local" user). To do thi
 
 ## Removing linked users and realms
 
-A linked user has no credentials of its own. It depends on the user of the same name in the SSO realm. The SSO realm also signs the realm's tokens and tickets and holds their revocations. For that reason Bondy refuses these operations with an error:
+A linked user has no credentials of its own. It depends on the user of the same name in the SSO realm. The SSO realm also signs the realm's tokens and tickets and holds their revocations. For that reason Bondy Connect refuses these operations with an error:
 
 * Deleting a user from the SSO realm while other realms hold a linked user of the same name. The linked users have to be deleted first.
 * Deleting the SSO realm while other realms name it in `sso_realm_uri`.
@@ -76,9 +76,9 @@ The two deletions fail with [`bondy.error.conflict`](/connect/reference/wamp_api
 
 The security file format is just the same payload used by the WAMP APIs explained above.
 
-Every time Bondy boots it loads the provided security configuration file and creates each realm in it, as `bondy.realm.create` does, but in a **special mode of operation**. Called interactively, `bondy.realm.create` **returns an error when the object already exists**. Applied from the file, the same data overrides the stored object.
+Every time Bondy Connect boots it loads the provided security configuration file and creates each realm in it, as `bondy.realm.create` does, but in a **special mode of operation**. Called interactively, `bondy.realm.create` **returns an error when the object already exists**. Applied from the file, the same data overrides the stored object.
 
-That is, when using a configuration file Bondy treats it as a declarative configuration statement.
+That is, when using a configuration file Bondy Connect treats it as a declarative configuration statement.
 
 ## FAQs
 

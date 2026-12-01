@@ -15,7 +15,7 @@ related:
 ---
 # Install using Kubernetes
 
-Bondy doesn't ship an official Helm chart or Operator. Running it on Kubernetes means deploying the same [Docker image](/connect/guides/install/docker) used anywhere else, as a `StatefulSet` behind a headless `Service` — the standard pattern for clustering an Erlang/BEAM application on Kubernetes, since a headless Service's DNS name resolves directly to every ready pod's IP, which is exactly what Bondy's [DNS-based peer discovery](/connect/guides/deployment/running_a_cluster) needs.
+Bondy Connect doesn't ship an official Helm chart or Operator. Running it on Kubernetes means deploying the same [Docker image](/connect/guides/install/docker) used anywhere else, as a `StatefulSet` behind a headless `Service` — the standard pattern for clustering an Erlang/BEAM application on Kubernetes, since a headless Service's DNS name resolves directly to every ready pod's IP, which is exactly what Bondy Connect's [DNS-based peer discovery](/connect/guides/deployment/running_a_cluster) needs.
 
 **Prerequisites:** a container registry reachable from your cluster with the `leapsight/bondy-connect` image (or your own build — see [Install using Docker](/connect/guides/install/docker)); your `bondy.conf` and `security.config.json` prepared as a `ConfigMap`/`Secret`.
 
@@ -39,7 +39,7 @@ spec:
       port: 18086
 ```
 
-### 2. Deploy Bondy as a StatefulSet
+### 2. Deploy Bondy Connect as a StatefulSet
 
 A `StatefulSet` (rather than a `Deployment`) gives each pod a stable identity across restarts, matching the stable Erlang nodename Partisan expects from a cluster member.
 
@@ -116,9 +116,9 @@ cluster.peer_discovery.config.query = bondy-peers.default.svc.cluster.local
 cluster.peer_discovery.config.node_basename = bondy
 ```
 
-With `record_type = fqdns`, Bondy resolves each pod IP back to its host name and names the peer `bondy@<host name>`. That name has to equal the peer's `BONDY_ERL_NODENAME`. The reverse lookup needs a PTR record for each pod IP that returns the pod's DNS name. To check it, run `dig -x <pod IP>` from a pod. With `record_type = a`, Bondy names each peer `bondy@<pod IP>` instead, so set `BONDY_ERL_NODENAME` to `bondy@$(POD_IP)` from `status.podIP`.
+With `record_type = fqdns`, Bondy Connect resolves each pod IP back to its host name and names the peer `bondy@<host name>`. That name has to equal the peer's `BONDY_ERL_NODENAME`. The reverse lookup needs a PTR record for each pod IP that returns the pod's DNS name. To check it, run `dig -x <pod IP>` from a pod. With `record_type = a`, Bondy Connect names each peer `bondy@<pod IP>` instead, so set `BONDY_ERL_NODENAME` to `bondy@$(POD_IP)` from `status.podIP`.
 
-Leave [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) `off`, its default. A pod keeps its PersistentVolumeClaim across a restart, and with `on` every restart would bring back a node that has left the cluster while still holding its data, which Bondy does not support.
+Leave [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) `off`, its default. A pod keeps its PersistentVolumeClaim across a restart, and with `on` every restart would bring back a node that has left the cluster while still holding its data, which Bondy Connect does not support.
 
 A restarted pod refuses new authentication until it has synced with a peer, and it finds its peers only after [`cluster.peer_discovery.initial_delay`](/connect/reference/configuration/cluster#cluster.peer_discovery.initial_delay) (default `10s`). A longer delay keeps a restarted pod refusing for longer.
 
@@ -126,7 +126,7 @@ See [Running a Cluster](/connect/guides/deployment/running_a_cluster) for the fu
 
 ### 4. Secure the peer plane
 
-Bondy refuses to start a node with peer discovery on unless its peer listener admits only authenticated peers. A pod authenticates its peers with mutual TLS, with a shared key, or with both. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+Bondy Connect refuses to start a node with peer discovery on unless its peer listener admits only authenticated peers. A pod authenticates its peers with mutual TLS, with a shared key, or with both. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 
 For a shared key, add these lines to `bondy.conf`. The file then holds a credential, so mount it from a Secret in place of the `bondy-config` ConfigMap:
 
@@ -139,7 +139,7 @@ A shared key does not encrypt the traffic between pods. For mutual TLS, the sour
 
 ## Result
 
-A `StatefulSet` of Bondy pods, each with a stable identity, discovering and joining each other automatically through the headless Service's DNS, forming one cluster the same way any other DNS-discovered deployment does.
+A `StatefulSet` of Bondy Connect pods, each with a stable identity, discovering and joining each other automatically through the headless Service's DNS, forming one cluster the same way any other DNS-discovered deployment does.
 
 ## See also
 

@@ -472,7 +472,7 @@ This "fire-and-forget" model is appropriate for:
 - High-frequency data streams
 - Notifications where occasional loss is acceptable
 
-To give a late subscriber the last event of a topic, see [event retention](/connect/concepts/wamp/advanced/pubsub#event-retention). Bondy does not implement event history.
+To give a late subscriber the last event of a topic, see [event retention](/connect/concepts/wamp/advanced/pubsub#event-retention). Bondy Connect does not implement event history.
 
 ## Best Practices
 

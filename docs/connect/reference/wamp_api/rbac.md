@@ -8,7 +8,7 @@ related:
 ---
 
 # RBAC
-Bondy's access control (who may register, call, subscribe, or publish to what) is enforced continuously as part of routing every WAMP request — a `CALL` you're not authorized to make never reaches its procedure. `bondy.rbac.authorize` lets a session ask that same question directly, ahead of time, without attempting the action itself.
+Bondy Connect's access control (who may register, call, subscribe, or publish to what) is enforced continuously as part of routing every WAMP request — a `CALL` you're not authorized to make never reaches its procedure. `bondy.rbac.authorize` lets a session ask that same question directly, ahead of time, without attempting the action itself.
 
 ## Procedures
 

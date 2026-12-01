@@ -1,5 +1,5 @@
 # bondy.error.bad_gateway
-When an upstream service that Bondy forwards to gives no usable answer.
+When an upstream service that Bondy Connect forwards to gives no usable answer.
 
 ## Description
 Three components raise this error. Each one sends it in a different shape.
@@ -13,7 +13,7 @@ The [HTTP connector](/connect/reference/configuration/http_connector) raises it 
 
 A connect, pool checkout or response that outlasts the procedure's `timeout` gives `bondy.error.gateway_timeout`. A `504` or `408` answer from the upstream gives `wamp.error.timeout`. A connector whose connection pool is down gives `wamp.error.unavailable`.
 
-A procedure that Bondy projects from an [MCP upstream](/connect/reference/configuration/mcp) raises it when the upstream MCP session is not available or the upstream MCP server cannot be reached.
+A procedure that Bondy Connect projects from an [MCP upstream](/connect/reference/configuration/mcp) raises it when the upstream MCP session is not available or the upstream MCP server cannot be reached.
 
 ##### Positional Results
 None. The HTTP connector and the MCP upstream send an `ERROR` with no positional arguments. The `forward` action answers over HTTP, which has no positional arguments.

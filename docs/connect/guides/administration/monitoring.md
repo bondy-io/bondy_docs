@@ -9,18 +9,18 @@ related:
     - text: "Clustering"
       type: "Concept"
       link: "/connect/concepts/clustering"
-      description: "How Bondy nodes form a cluster and converge replicated state."
+      description: "How Bondy Connect nodes form a cluster and converge replicated state."
     - text: "Registry Routing (RIB)"
       type: "Concept"
       link: "/connect/concepts/registry_routing"
       description: "The routing-summary machinery behind the dashboard's Registry RIB row."
 ---
 
-# How to Monitor a Bondy Cluster with Prometheus and Grafana
+# How to Monitor a Bondy Connect Cluster with Prometheus and Grafana
 
-Bondy ships a ready-to-run Prometheus and Grafana stack under `monitoring/` in the source tree, pre-provisioned with scrape targets, datasources and nine Grafana dashboards. They cover cluster topology and sync, the storage stack, the router and WAMP layer, the BEAM VM, the HTTP Connector, MCP and Mail. This guide brings the stack up against a local multi-node dev cluster.
+Bondy Connect ships a ready-to-run Prometheus and Grafana stack under `monitoring/` in the source tree, pre-provisioned with scrape targets, datasources and nine Grafana dashboards. They cover cluster topology and sync, the storage stack, the router and WAMP layer, the BEAM VM, the HTTP Connector, MCP and Mail. This guide brings the stack up against a local multi-node dev cluster.
 
-**Prerequisites:** a Bondy source checkout (the stack lives in `monitoring/`, it is not part of the release package), Docker and Docker Compose, and the ability to build and run a local dev cluster (`just node1` and friends). See [Clustering](/connect/concepts/clustering) for the concepts behind what the dashboards show.
+**Prerequisites:** a Bondy Connect source checkout (the stack lives in `monitoring/`, it is not part of the release package), Docker and Docker Compose, and the ability to build and run a local dev cluster (`just node1` and friends). See [Clustering](/connect/concepts/clustering) for the concepts behind what the dashboards show.
 
 ## Steps
 
@@ -48,7 +48,7 @@ This starts three containers, wired together by `monitoring/docker-compose.yml`:
 - a **Prometheus** datasource pointing at the `prometheus` container;
 - a **Tempo** datasource pointing at the `tempo` container, for the traces of [Distributed Tracing](/connect/guides/administration/distributed_tracing);
 - an **Infinity** datasource (`yesoreyeram-infinity-datasource`, installed automatically) used to shape the cluster topology graph;
-- nine dashboards, auto-loaded from `monitoring/grafana/dashboards/` into a **Bondy** folder: cluster overview, cluster graph, cluster sync, storage (oplog and MST), router and WAMP, BEAM runtime, HTTP Connector, MCP, and Mail. They are refreshed every 30 seconds if you edit the JSON files on disk.
+- nine dashboards, auto-loaded from `monitoring/grafana/dashboards/` into a **Bondy Connect** folder: cluster overview, cluster graph, cluster sync, storage (oplog and MST), router and WAMP, BEAM runtime, HTTP Connector, MCP, and Mail. They are refreshed every 30 seconds if you edit the JSON files on disk.
 
 Prometheus scrapes every `10s` and retains `7d` of data by default (`monitoring/prometheus/prometheus.yml` and the `--storage.tsdb.retention.time` flag in `docker-compose.yml`, respectively) &mdash; enough for local debugging, not a production retention policy.
 
@@ -84,7 +84,7 @@ On Linux, `host.docker.internal` needs the `extra_hosts: host-gateway` entry alr
 
 ## Reading the dashboards
 
-Each dashboard opens on the **Bondy** folder and answers a different operational question. This section describes five of the nine dashboards.
+Each dashboard opens on the **Bondy Connect** folder and answers a different operational question. This section describes five of the nine dashboards.
 
 ### Bondy — Cluster Overview
 
@@ -119,7 +119,7 @@ Per-node BEAM VM runtime: scheduler microstate-accounting breakdown, run queues,
 
 ## Result
 
-You now have a live Prometheus and Grafana stack scraping your dev cluster's Admin API `/metrics` endpoint every 10 seconds, with the nine dashboards of the **Bondy** folder. Stop it with:
+You now have a live Prometheus and Grafana stack scraping your dev cluster's Admin API `/metrics` endpoint every 10 seconds, with the nine dashboards of the **Bondy Connect** folder. Stop it with:
 
 ```bash
 docker compose down          # add -v to also drop the Prometheus/Grafana data volumes

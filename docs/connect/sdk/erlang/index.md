@@ -29,7 +29,7 @@ related:
 
 # Bondy Connect SDK for Erlang
 
-The Bondy Connect SDK for Erlang is Bondy's own WAMP client for the BEAM. Use it from Erlang or Elixir. It is the OTP application `bondy_connect_sdk`, and it does not depend on the Bondy router, so it embeds in any BEAM service.
+The Bondy Connect SDK for Erlang is Bondy Connect's own WAMP client for the BEAM. Use it from Erlang or Elixir. It is the OTP application `bondy_connect_sdk`, and it does not depend on the Bondy Connect router, so it embeds in any BEAM service.
 
 <Features class="VPHomeFeatures" :features="$frontmatter.features"/>
 

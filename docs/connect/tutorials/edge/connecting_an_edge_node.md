@@ -21,12 +21,12 @@ related:
 
 # Connecting an Edge Node
 
-In this tutorial you run two Bondy nodes on your own machine: a **core** node,
+In this tutorial you run two Bondy Connect nodes on your own machine: a **core** node,
 and an **edge** node that connects to it through a bridge relay. When you are
 done, an event published on the edge reaches a subscriber on the core, and a
 call made on the core runs a procedure that lives only on the edge.
 
-Both nodes come from development targets in the Bondy source repository, so
+Both nodes come from development targets in the Bondy Connect source repository, so
 everything runs locally. It takes about twenty minutes, most of it spent
 building the two releases.
 
@@ -34,7 +34,7 @@ building the two releases.
 
 You need:
 
-- **The Bondy source repository**, cloned from
+- **The Bondy Connect source repository**, cloned from
   [github.com/bondy-io/bondy-connect](https://github.com/bondy-io/bondy-connect), with the
   build requirements listed in its README under *Building from source*:
   Erlang/OTP, Rebar3, `just`, and the native libraries.
@@ -145,7 +145,7 @@ security.admin_user.password = edge-admin-secret
 ```
 
 This sets the password of the edge node's `admin` user, which you will use to
-manage the bridge. Bondy applies it when the node first creates its data, so
+manage the bridge. Bondy Connect applies it when the node first creates its data, so
 if you have run the `edge1` target before, delete `_build/edge1/rel/bondy-connect/data`
 now.
 

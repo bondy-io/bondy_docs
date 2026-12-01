@@ -12,7 +12,7 @@ related:
 # API Gateway
 The WAMP procedures that load, inspect and remove [API Gateway specifications](/connect/reference/api_gateway/specification) at runtime.
 
-An API specification describes an HTTP API: its paths, and the WAMP action each path performs. Bondy stores each specification under its `id` in the cluster's replicated storage, and builds HTTP routes from every stored specification. These procedures change the stored set. The same operations are available over HTTP; see [API Gateway HTTP API](/connect/reference/http_api/api_gateway).
+An API specification describes an HTTP API: its paths, and the WAMP action each path performs. Bondy Connect stores each specification under its `id` in the cluster's replicated storage, and builds HTTP routes from every stored specification. These procedures change the stored set. The same operations are available over HTTP; see [API Gateway HTTP API](/connect/reference/http_api/api_gateway).
 
 ::: warning AUTHORIZATION
 Only a session attached to the master realm (`com.leapsight.bondy`) can call these procedures. A session in any other realm gets `wamp.error.not_authorized`.
@@ -28,7 +28,7 @@ Only a session attached to the master realm (`com.leapsight.bondy`) can call the
 |[Get the status of the API specs](#get-the-status-of-the-api-specs)|`bondy.http_gateway.api.status`|
 |[Delete an API spec](#delete-an-api-spec)|`bondy.http_gateway.api.delete`|
 
-Bondy also reserves `bondy.http_gateway.api.add`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. Use `bondy.http_gateway.api.load`.
+Bondy Connect also reserves `bondy.http_gateway.api.add`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. Use `bondy.http_gateway.api.load`.
 
 ## Adding and replacing specifications
 
@@ -38,9 +38,9 @@ bondy.http_gateway.api.load(api_spec){.wamp-procedure}
 
 Validates an API specification, stores it, and rebuilds the HTTP routes so that its paths are served.
 
-Bondy validates the specification by parsing it and compiling its routes. If either step fails, Bondy stores nothing and the routes do not change.
+Bondy Connect validates the specification by parsing it and compiling its routes. If either step fails, Bondy Connect stores nothing and the routes do not change.
 
-A specification is identified by its `id`. Loading a specification whose `id` is already stored replaces the stored one. Bondy stores the specification as submitted.
+A specification is identified by its `id`. Loading a specification whose `id` is already stored replaces the stored one. Bondy Connect stores the specification as submitted.
 
 Loading a specification also creates two groups in the specification's realm, `resource_owners` and `api_clients`, if they do not exist. [OAuth2 clients and resource owners](/connect/reference/wamp_api/oauth2) are users in these groups. The token endpoint checks that a client is in `api_clients` and a resource owner is in `resource_owners`.
 

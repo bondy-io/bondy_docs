@@ -1,5 +1,5 @@
 # bondy.error.running
-Bondy 1.0.0 does not return this error URI.
+Bondy Connect 1.0.0 does not return this error URI.
 
 ## Description
 The condition is a call to [`bondy.router.bridge.remove`](/connect/reference/wamp_api/bridge_relay) for a bridge relay that runs or restarts. Stop the bridge relay first, then remove it.

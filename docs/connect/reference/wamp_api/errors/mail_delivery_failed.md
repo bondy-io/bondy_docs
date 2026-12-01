@@ -2,7 +2,7 @@
 When delivery failed and the relay's retry budget ran out.
 
 ## Description
-Bondy raises this error when the last delivery attempt failed with a transient failure and the relay's retry budget ran out. `mail.relay.$name.retry.max_attempts` sets that budget. The last failure is one of these:
+Bondy Connect raises this error when the last delivery attempt failed with a transient failure and the relay's retry budget ran out. `mail.relay.$name.retry.max_attempts` sets that budget. The last failure is one of these:
 
 - A `4xx` reply from the relay.
 - A response that the SMTP client did not expect.
@@ -10,7 +10,7 @@ Bondy raises this error when the last delivery attempt failed with a transient f
 
 Other transient failures give other errors. A timeout on the last attempt, or a request deadline that runs out first, gives `bondy.error.request_timeout`. A network failure on the last attempt gives [`bondy.error.relay_unavailable`](/connect/reference/wamp_api/errors/relay_unavailable).
 
-Transient is the nature of the failure. Bondy has stopped trying. The same message can succeed when it is sent again later. That is the difference from [`bondy.error.mail_rejected`](/connect/reference/wamp_api/errors/mail_rejected).
+Transient is the nature of the failure. Bondy Connect has stopped trying. The same message can succeed when it is sent again later. That is the difference from [`bondy.error.mail_rejected`](/connect/reference/wamp_api/errors/mail_rejected).
 
 For a message sent with [`bondy.mail.send_async`](/connect/reference/wamp_api/mail) there is no caller to receive this error; the failure is recorded in the message's status, counted as a dead letter, and logged.
 

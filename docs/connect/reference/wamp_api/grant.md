@@ -80,7 +80,7 @@ None.
 #### Errors
 
 * [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
-* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
 
 #### Examples
@@ -169,7 +169,7 @@ None.
 #### Errors
 
 * [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
-* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
 
 #### Examples

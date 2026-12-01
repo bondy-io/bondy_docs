@@ -11,7 +11,7 @@ related:
 ---
 # Remote Procedure Calls
 
-This guide shows how to program RPC against Bondy in Python and in Erlang. It assumes you already know what a registration, a call, and a routed RPC are. Each example has one tab per language, and the site keeps the language you pick. For the protocol-level mechanics of each advanced feature (why it works the way it does, its wire behaviour, its cluster-wide semantics), see [Advanced RPC](/connect/concepts/wamp/advanced/rpc); this guide only shows how to reach for it in code.
+This guide shows how to program RPC against Bondy Connect in Python and in Erlang. It assumes you already know what a registration, a call, and a routed RPC are. Each example has one tab per language, and the site keeps the language you pick. For the protocol-level mechanics of each advanced feature (why it works the way it does, its wire behaviour, its cluster-wide semantics), see [Advanced RPC](/connect/concepts/wamp/advanced/rpc); this guide only shows how to reach for it in code.
 
 ## Requirements
 
@@ -102,7 +102,7 @@ if __name__ == "__main__":
 
 ## How Registrations Work
 
-A registration binds a procedure URI to your session on the router; Bondy routes any matching call to it, rather than a caller connecting to your process directly. See [Routed RPC](/connect/concepts/wamp/rpc) for why WAMP works this way.
+A registration binds a procedure URI to your session on the router; Bondy Connect routes any matching call to it, rather than a caller connecting to your process directly. See [Routed RPC](/connect/concepts/wamp/rpc) for why WAMP works this way.
 
 ## Basic Registrations
 
@@ -179,7 +179,7 @@ end.
 
 ## Call Timeouts
 
-Pass `timeout` in the call options to bound how long the call can run. Bondy reads `timeout` in milliseconds, as WAMP defines it, and accepts only a non-negative integer. Autobahn|Python and the Bondy Connect SDK send the value unchanged, so pass milliseconds:
+Pass `timeout` in the call options to bound how long the call can run. Bondy Connect reads `timeout` in milliseconds, as WAMP defines it, and accepts only a non-negative integer. Autobahn|Python and the Bondy Connect SDK send the value unchanged, so pass milliseconds:
 
 ::: code-group sdk
 
@@ -208,11 +208,11 @@ end.
 
 :::
 
-A timed-out call fails with `wamp.error.timeout`. Without `timeout`, Bondy applies the node default; with a `timeout` of `0`, it applies the node maximum. The Bondy Connect SDK also runs its own timer for the same duration, or for 30 seconds without `timeout`. When that timer fires first, the error is `#{kind := client, reason := timeout}`. See [Call Timeout](/connect/reference/configuration/wamp#call-timeout).
+A timed-out call fails with `wamp.error.timeout`. Without `timeout`, Bondy Connect applies the node default; with a `timeout` of `0`, it applies the node maximum. The Bondy Connect SDK also runs its own timer for the same duration, or for 30 seconds without `timeout`. When that timer fires first, the error is `#{kind := client, reason := timeout}`. See [Call Timeout](/connect/reference/configuration/wamp#call-timeout).
 
 ## Caller Identification
 
-Bondy discloses the caller to the callee by default. To read the caller's identity, read `caller`, `caller_authid` and `caller_authrole` from the invocation details. In Python, register with `RegisterOptions(details_arg=...)` to receive the details. In Erlang, the details are the handler's third argument:
+Bondy Connect discloses the caller to the callee by default. To read the caller's identity, read `caller`, `caller_authid` and `caller_authrole` from the invocation details. In Python, register with `RegisterOptions(details_arg=...)` to receive the details. In Erlang, the details are the handler's third argument:
 
 ::: code-group sdk
 
@@ -252,11 +252,11 @@ end,
 
 :::
 
-Bondy omits the caller only when the registration sets `disclose_caller` to `false` and the call sets `disclose_me` to `false`. See [Caller Identification](/connect/concepts/wamp/advanced/rpc#caller-identification).
+Bondy Connect omits the caller only when the registration sets `disclose_caller` to `false` and the call sets `disclose_me` to `false`. See [Caller Identification](/connect/concepts/wamp/advanced/rpc#caller-identification).
 
 ## Progressive Call Results
 
-A callee streams partial results by calling the progress callback Bondy hands it before returning its final result; a caller opts in and receives each one before the terminal result:
+A callee streams partial results by calling the progress callback Bondy Connect hands it before returning its final result; a caller opts in and receives each one before the terminal result:
 
 ::: code-group sdk
 
@@ -330,7 +330,7 @@ Result = Receive().
 
 :::
 
-Bondy always offers this feature and negotiates it silently. The feature is active only when the caller announced `progressive_call_results` and the callee announced both `progressive_call_results` and `call_canceling`. Otherwise the callee sees a plain call and returns once. See [Progressive Call Results](/connect/concepts/wamp/advanced/rpc#progressive-call-results) for the cluster-wide ordering and timeout semantics, and the [Bondy Connect SDK reference](/connect/sdk/erlang/reference#progressive-calls-and-results) for the Erlang messages in full. In Erlang, only `call_async/5` accepts `receive_progress`; `call/5` rejects it.
+Bondy Connect always offers this feature and negotiates it silently. The feature is active only when the caller announced `progressive_call_results` and the callee announced both `progressive_call_results` and `call_canceling`. Otherwise the callee sees a plain call and returns once. See [Progressive Call Results](/connect/concepts/wamp/advanced/rpc#progressive-call-results) for the cluster-wide ordering and timeout semantics, and the [Bondy Connect SDK reference](/connect/sdk/erlang/reference#progressive-calls-and-results) for the Erlang messages in full. In Erlang, only `call_async/5` accepts `receive_progress`; `call/5` rejects it.
 
 ## Pattern-based Registrations
 
@@ -383,7 +383,7 @@ The `procedure` detail carries the exact URI a caller invoked, so one registrati
 
 ## Shared Registrations
 
-More than one callee can register the same procedure URI; the `invoke` registration option controls how Bondy distributes calls across them:
+More than one callee can register the same procedure URI; the `invoke` registration option controls how Bondy Connect distributes calls across them:
 
 ::: code-group sdk
 
@@ -407,11 +407,11 @@ self._session.register(
 
 :::
 
-`roundrobin` and `random` spread load across every registered callee; `first`/`last` give an active/standby or canary-deployment pattern; `single` rejects a second registration outright. When a callee disconnects, Bondy removes its registration and redistributes across whatever remains — no manual failover step. See [Shared Registrations](/connect/concepts/wamp/advanced/rpc#shared-registrations) for each policy's behaviour in depth.
+`roundrobin` and `random` spread load across every registered callee; `first`/`last` give an active/standby or canary-deployment pattern; `single` rejects a second registration outright. When a callee disconnects, Bondy Connect removes its registration and redistributes across whatever remains — no manual failover step. See [Shared Registrations](/connect/concepts/wamp/advanced/rpc#shared-registrations) for each policy's behaviour in depth.
 
 ## Registration Meta Events and Procedures
 
-Bondy publishes a registration's lifecycle as WAMP meta-events, and lets a session introspect the registry directly, both under the reserved `wamp.registration.*` namespace:
+Bondy Connect publishes a registration's lifecycle as WAMP meta-events, and lets a session introspect the registry directly, both under the reserved `wamp.registration.*` namespace:
 
 ::: code-group sdk
 
@@ -446,5 +446,5 @@ reg_id = await self._session.call("wamp.registration.match", "com.example.users.
 
 :::
 
-Use this for operational visibility — knowing when a shared registration gains or loses a callee — rather than as part of your application's own call path. Bondy does not publish [`wamp.registration.on_create` or `wamp.registration.on_delete`](/connect/reference/wamp_api/registration#topics). To learn whether a procedure still has a callee, call `wamp.registration.lookup` or `wamp.registration.match`.
+Use this for operational visibility — knowing when a shared registration gains or loses a callee — rather than as part of your application's own call path. Bondy Connect does not publish [`wamp.registration.on_create` or `wamp.registration.on_delete`](/connect/reference/wamp_api/registration#topics). To learn whether a procedure still has a callee, call `wamp.registration.lookup` or `wamp.registration.match`.
 

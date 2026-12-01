@@ -8,7 +8,7 @@ related:
 ---
 
 # Export & Backup
-Bondy can write a logical export of its durable data — realms and their keys, security (users, groups, grants, sources), API Gateway specs, tokens, tickets, bridge relay definitions, and retained messages — to a file, and later import that file back in. This is a **logical** export: each record is dumped as a decoded domain term and re-applied as a fresh write on import, not a byte-level copy of the storage engine. Storage-level metadata (Hybrid Logical Clocks, CRDT lineage) is intentionally not preserved; an import always produces fresh writes, which is the correct behaviour for moving data between nodes or deployments. The ephemeral registry (routing) state — live registrations and subscriptions — is never exported.
+Bondy Connect can write a logical export of its durable data — realms and their keys, security (users, groups, grants, sources), API Gateway specs, tokens, tickets, bridge relay definitions, and retained messages — to a file, and later import that file back in. This is a **logical** export: each record is dumped as a decoded domain term and re-applied as a fresh write on import, not a byte-level copy of the storage engine. Storage-level metadata (Hybrid Logical Clocks, CRDT lineage) is intentionally not preserved; an import always produces fresh writes, which is the correct behaviour for moving data between nodes or deployments. The ephemeral registry (routing) state — live registrations and subscriptions — is never exported.
 
 ::: warning An export contains secrets
 An export includes realm records and their key material, along with users, credentials, tickets and tokens. Store and transfer the file as you would the secrets themselves. Only the legacy pre-1.0.0 format skips realm records on import.
@@ -41,7 +41,7 @@ Starts writing an export file to the directory given in `info`, asynchronously, 
     :data="JSON.stringify({
         '0':{
             'type': 'dict',
-            'description' : 'An object with a required `path` key — the directory the export file is written to. The filename itself (`bondy_export.<unix_timestamp>.bondy`) is chosen by Bondy.'
+            'description' : 'An object with a required `path` key — the directory the export file is written to. The filename itself (`bondy_export.<unix_timestamp>.bondy`) is chosen by Bondy Connect.'
         }
     })"
 />
@@ -56,7 +56,7 @@ None.
     :data="JSON.stringify({
         '0':{
             'type': 'dict',
-            'description' : 'An object with `filename` (the full path Bondy is writing to) and `timestamp` (the Unix time, in seconds, the export started).'
+            'description' : 'An object with `filename` (the full path Bondy Connect is writing to) and `timestamp` (the Unix time, in seconds, the export started).'
         }
     })"
 />
@@ -65,7 +65,7 @@ None.
 None.
 
 #### Errors
-Raises `bondy.error.conflict` if another export or import is already running: only one runs at a time, node-wide. The message says which one runs. Before 1.3.0, Bondy returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `path` is absent.
+Raises `bondy.error.conflict` if another export or import is already running: only one runs at a time, node-wide. The message says which one runs. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `path` is absent.
 
 ### Check status
 ##### bondy.export.status(info) -> status {.wamp-procedure}
@@ -131,7 +131,7 @@ An import of the current format skips a record for one of these reasons:
 
 The reasons for a legacy file are listed in [Upgrading to 1.0.0](/connect/guides/deployment/upgrading_to_1_0_0#_7-import-the-backup-file).
 
-Bondy updates the report after every write, so the report of a failed import shows what it wrote before failing. Bondy returns the report only for the `filename` string that started the import: another path to the same file returns the header alone. The node keeps the report of its last import only, and loses it on restart; a new export or import replaces it.
+Bondy Connect updates the report after every write, so the report of a failed import shows what it wrote before failing. Bondy Connect returns the report only for the `filename` string that started the import: another path to the same file returns the header alone. The node keeps the report of its last import only, and loses it on restart; a new export or import replaces it.
 
 #### Errors
 Raises `bondy.error.not_found` if `filename` names a file that doesn't exist.
@@ -147,7 +147,7 @@ Starts reading `info`'s `filename` and re-applying its records, asynchronously, 
     :data="JSON.stringify({
         '0':{
             'type': 'dict',
-            'description' : 'An object with a required `filename` key — the export file to import — and an optional `dry_run` boolean (default `false`). With `dry_run` set to `true`, Bondy reads the whole file and writes nothing; the [import report](#import-report) counts what the import would write and skip.'
+            'description' : 'An object with a required `filename` key — the export file to import — and an optional `dry_run` boolean (default `false`). With `dry_run` set to `true`, Bondy Connect reads the whole file and writes nothing; the [import report](#import-report) counts what the import would write and skip.'
         }
     })"
 />
@@ -173,10 +173,10 @@ A dry run is an import in every other respect. It runs alone on the node, publis
 None.
 
 #### Errors
-Raises `bondy.error.internal_error` if another export or import is already running. Raises `bondy.error.missing_required_value` if `filename` is absent. Bondy replies before it opens the file, so a file that does not exist or cannot be read is not reported by this call: the import fails afterwards, and [`bondy.export.import_failed`](#topics) is published.
+Raises `bondy.error.internal_error` if another export or import is already running. Raises `bondy.error.missing_required_value` if `filename` is absent. Bondy Connect replies before it opens the file, so a file that does not exist or cannot be read is not reported by this call: the import fails afterwards, and [`bondy.export.import_failed`](#topics) is published.
 
 ## Topics
-Bondy publishes these on the Master Realm as an export or import runs. Each carries only the filename — no elapsed time, record counts, or failure reason — so treat them as a notification to go check [`bondy.export.status`](#check-status) or the node's logs, not as the source of that detail.
+Bondy Connect publishes these on the Master Realm as an export or import runs. Each carries only the filename — no elapsed time, record counts, or failure reason — so treat them as a notification to go check [`bondy.export.status`](#check-status) or the node's logs, not as the source of that detail.
 
 ##### bondy.export.started{.wamp-topic}
 Published when an export begins writing.

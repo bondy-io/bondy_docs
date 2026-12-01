@@ -2,7 +2,7 @@
 outline: [2,3]
 ---
 # User
-A user is an identity that is able to authenticate into a Bondy Realm.
+A user is an identity that is able to authenticate into a Bondy Connect Realm.
 
 ## Description
 A User is a person or software agent who wants to access a Realm. It can be authenticated and authorized; permissions (authorization) may be granted directly or via [Group](/connect/reference/wamp_api/group) membership.
@@ -12,7 +12,7 @@ Users have attributes associated with themselves like `username` or `aliases`, c
 When you create a user, you then have to grant it permissions by making it a member of a user [Group](/connect/reference/wamp_api/group) that has appropriate permission attached (recommended), or by directly attaching permissions to the user. You also have to define one or more [Sources](/connect/reference/wamp_api/source) which define the required authentication methods contextual to the user network location.
 
 ::: warning Reserved Names
-The following names are reserved and Bondy will not allow them to be used as a value for the user's username property: `all`, `anonymous`, `any`, `from`, `on`, `to`.
+The following names are reserved and Bondy Connect will not allow them to be used as a value for the user's username property: `all`, `anonymous`, `any`, `from`, `on`, `to`.
 :::
 
 <RbacDiagram />
@@ -85,7 +85,7 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
-* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): for example when the provided `sso_realm_uri` property value doesn't exist.
 
@@ -170,7 +170,7 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid, or when the username is reserved
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
-* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when the provided username does not exist, or when the user links to an SSO realm that no longer holds it.
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when the data carries `password`, or when the provided `sso_realm_uri` property value doesn't exist.
 
@@ -622,7 +622,7 @@ Publishes an event under topic [bondy.user.credentials_changed](#bondy-user-cred
 #### Call
 
 ##### Positional Args
-The operation supports 3 or 4 positional arguments. The realm URI is required. Bondy does not default it to the caller's realm, because the procedure also takes an optional trailing argument.
+The operation supports 3 or 4 positional arguments. The realm URI is required. Bondy Connect does not default it to the caller's realm, because the procedure also takes an optional trailing argument.
 
 <DataTreeView
 	:maxDepth="10"
@@ -663,7 +663,7 @@ None.
 
 #### Errors
 
-* `bondy.error.invalid_credentials`: when the old password does not match. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `bondy.error.invalid_credentials`: when the old password does not match. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided username does not exist.
 
@@ -969,7 +969,7 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when the provided username does not exist.
 
 #### Examples
@@ -1049,7 +1049,7 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* `wamp.error.no_such_role`: when a group to add does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when the provided username does not exist.
 
 #### Examples

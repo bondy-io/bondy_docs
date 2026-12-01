@@ -89,7 +89,7 @@ bondy_connect_client:call(
 
 ### Invocation Policies
 
-Bondy supports multiple invocation policies:
+Bondy Connect supports multiple invocation policies:
 
 | Policy | Behavior | Use Case |
 |--------|----------|----------|
@@ -241,7 +241,7 @@ wampy.register('com.myapp.api.process', {
 
 ### Geographic Distribution
 
-Combine registration with Bondy clustering for geographic load balancing:
+Combine registration with Bondy Connect clustering for geographic load balancing:
 
 <GeoDistributionDiagram />
 
@@ -266,7 +266,7 @@ When a callee disconnects, its registrations are automatically removed:
 8. Distribution resumes between Instances 2 & 3
 ```
 
-No manual intervention required. The router adapts automatically. A call the departing instance was still handling fails with `wamp.error.canceled`, unless Bondy routes it again because it set `CALL.Options._retries` and the registration is idempotent.
+No manual intervention required. The router adapts automatically. A call the departing instance was still handling fails with `wamp.error.canceled`, unless Bondy Connect routes it again because it set `CALL.Options._retries` and the registration is idempotent.
 
 ### Retry Logic
 
@@ -853,7 +853,7 @@ end,
 
 :::
 
-Bondy discloses the caller by default. It omits the caller only when the registration sets `disclose_caller: false` and the call sets `disclose_me: false`. See [Caller Identification](/connect/concepts/wamp/advanced/rpc#caller-identification).
+Bondy Connect discloses the caller by default. It omits the caller only when the registration sets `disclose_caller: false` and the call sets `disclose_me: false`. See [Caller Identification](/connect/concepts/wamp/advanced/rpc#caller-identification).
 
 Useful for:
 - Audit logging
@@ -891,7 +891,7 @@ end,
 
 :::
 
-The subscriber does not ask for this information. Bondy discloses the publisher unless the publisher sets `disclose_me: false`. See [Publisher Identification](/connect/concepts/wamp/advanced/pubsub#publisher-identification).
+The subscriber does not ask for this information. Bondy Connect discloses the publisher unless the publisher sets `disclose_me: false`. See [Publisher Identification](/connect/concepts/wamp/advanced/pubsub#publisher-identification).
 
 ## Best Practices
 
@@ -952,7 +952,7 @@ Track key metrics:
 - Load distribution across instances
 - Error rates and types
 
-Use WAMP meta events to build monitoring. Bondy publishes `wamp.registration.on_register` and `wamp.registration.on_unregister`, but not `on_create` or `on_delete`:
+Use WAMP meta events to build monitoring. Bondy Connect publishes `wamp.registration.on_register` and `wamp.registration.on_unregister`, but not `on_create` or `on_delete`:
 
 ::: code-group sdk
 
@@ -1042,7 +1042,7 @@ WAMP's beyond-the-basics features enable production-ready distributed systems:
 - **Timeouts** to prevent indefinite waiting
 - **Caller/publisher identification** for audit and authorization
 
-These capabilities are built into the protocol — Bondy provides all of them without a separate load balancer, service registry, or other external infrastructure.
+These capabilities are built into the protocol — Bondy Connect provides all of them without a separate load balancer, service registry, or other external infrastructure.
 
 Explore the deep dives for more details:
 - [Advanced RPC](/connect/concepts/wamp/advanced/rpc) - Progressive calls, cancellation, call retries

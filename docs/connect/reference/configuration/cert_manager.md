@@ -1,6 +1,6 @@
 # Certificate Manager Configuration Reference
 
-Configure the central TLS certificate manager that handles CA trust, server certificates, and mTLS for all Bondy network connections.
+Configure the central TLS certificate manager that handles CA trust, server certificates, and mTLS for all Bondy Connect network connections.
 
 ## CA Trust Store
 
@@ -8,10 +8,10 @@ Configure the central TLS certificate manager that handles CA trust, server cert
 
 Path to a PEM file containing additional trusted CA certificates for outbound TLS connections (OIDC providers, HTTP Connector backends, etc.).
 
-These certificates are merged with the [certifi](https://hex.pm/packages/certifi) Mozilla CA bundle and (when available) the OS trust store. The merged, deduplicated set is used by all outbound HTTPS connections that Bondy initiates. If not set, only those two sources are used — a listener's own `listeners.$name.tls.cacertfile` is **not** consulted, because that anchors verification of inbound clients on one socket, not Bondy's own outbound trust.
+These certificates are merged with the [certifi](https://hex.pm/packages/certifi) Mozilla CA bundle and (when available) the OS trust store. The merged, deduplicated set is used by all outbound HTTPS connections that Bondy Connect initiates. If not set, only those two sources are used — a listener's own `listeners.$name.tls.cacertfile` is **not** consulted, because that anchors verification of inbound clients on one socket, not Bondy Connect's own outbound trust.
 
 ::: tip
-Use this option when Bondy needs to trust certificates signed by an internal CA or a development CA like [mkcert](https://github.com/FiloSottile/mkcert). The configured PEM file is read at startup and can be reloaded at runtime via the `bondy.cert_manager.reload_cacerts` [WAMP procedure](/connect/reference/wamp_api/cert_manager#reload-ca-certificates).
+Use this option when Bondy Connect needs to trust certificates signed by an internal CA or a development CA like [mkcert](https://github.com/FiloSottile/mkcert). The configured PEM file is read at startup and can be reloaded at runtime via the `bondy.cert_manager.reload_cacerts` [WAMP procedure](/connect/reference/wamp_api/cert_manager#reload-ca-certificates).
 :::
 
 

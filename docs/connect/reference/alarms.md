@@ -4,7 +4,7 @@ related:
     - text: Alarms
       type: Concept
       link: /connect/concepts/alarms
-      description: What an alarm is, why the catalogue exists, and what Bondy deliberately does not do about alarms.
+      description: What an alarm is, why the catalogue exists, and what Bondy Connect deliberately does not do about alarms.
     - text: Alarms API
       type: API Reference
       link: /connect/reference/wamp_api/alarm
@@ -17,7 +17,7 @@ related:
 
 # Alarm Catalogue
 
-Every condition this build of Bondy can raise. The same table is readable at
+Every condition this build of Bondy Connect can raise. The same table is readable at
 runtime through
 [`bondy.alarm.catalogue`](/connect/reference/wamp_api/alarm#bondy-alarm-catalogue-catalogue),
 which is authoritative for the node you are talking to.
@@ -36,7 +36,7 @@ written `_` below and rendered on the wire as a list of strings.
 | **Details** | The keys the alarm carries under `details`. An entry declaring none may still carry some; it promises nothing. |
 | **Configuration** | The keys that govern the condition. |
 | **Observe with** | Read-only procedures and metrics that show more, each as `{kind, ref}` with `kind` either `procedure` or `metric`. Never a mutating procedure. The [task catalogue](/connect/reference/wamp_api/task) uses the same field name and shape. |
-| **Tasks** | Procedures sanctioned as a remediation, from the [task catalogue](/connect/reference/wamp_api/task). An empty list means Bondy has no remediation for this condition. |
+| **Tasks** | Procedures sanctioned as a remediation, from the [task catalogue](/connect/reference/wamp_api/task). An empty list means Bondy Connect has no remediation for this condition. |
 
 Every condition clears when its producer next observes it to be false. Each
 producer observes on its own schedule, so an alarm clears one cycle after the

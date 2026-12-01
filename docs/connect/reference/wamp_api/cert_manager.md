@@ -3,11 +3,11 @@ outline: [2,3]
 ---
 # Certificate Manager
 
-The Certificate Manager provides WAMP procedures for managing TLS certificates at runtime without restarting Bondy.
+The Certificate Manager provides WAMP procedures for managing TLS certificates at runtime without restarting Bondy Connect.
 
 ## Description
 
-Bondy's certificate manager (`bondy_cert_manager`) centralises all TLS certificate operations:
+Bondy Connect's certificate manager (`bondy_cert_manager`) centralises all TLS certificate operations:
 
 - **CA trust store** -- merges CA certificates from the `certifi` Mozilla bundle, a user-configured PEM file (`cert_manager.cacertfile`), and the OS trust store. Used for all outbound TLS connections (OIDC providers, HTTP Connector backends, etc.).
 - **Server certificates** -- manages per-listener TLS certificates (cert + key). Enables live certificate rotation via an `sni_fun` callback so new connections use updated certificates without listener restarts.
@@ -116,7 +116,7 @@ None.
 
 Re-reads certificate files from disk for every listener whose [`listeners.$name.transport`](/connect/reference/configuration/listeners) is `tls`, and updates the in-memory certificate store.
 
-When Bondy cannot rotate the certificate of a listener, it logs a warning and continues with the next listener. The call does not return an error.
+When Bondy Connect cannot rotate the certificate of a listener, it logs a warning and continues with the next listener. The call does not return an error.
 
 #### Call
 

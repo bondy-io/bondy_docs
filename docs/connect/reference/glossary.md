@@ -10,13 +10,13 @@ const { theme , page} = useData()
 
 ## Active Anti-entropy (AAE)
 
-AAE is a periodic automatic synchronisation protocol used by Bondy to remove inconsistencies between data replicas (aka [Entropy](#entropy)). Bondy uses it to proactively identify and repair inconsistent or missing data across all nodes in the cluster.
+AAE is a periodic automatic synchronisation protocol used by Bondy Connect to remove inconsistencies between data replicas (aka [Entropy](#entropy)). Bondy Connect uses it to proactively identify and repair inconsistent or missing data across all nodes in the cluster.
 
-Bondy uses a pull-based anti-entropy strategy. In a sync session, a node compares its [Merkle Search Tree](#merkle-search-tree-mst) with a peer's tree and pulls the pages it is missing. Each node of a pair pulls from the other, so both replicas converge to the same root. Concurrent values of a key merge through the table's [CRDT](#conflict-free-replicated-data-type-crdt).
+Bondy Connect uses a pull-based anti-entropy strategy. In a sync session, a node compares its [Merkle Search Tree](#merkle-search-tree-mst) with a peer's tree and pulls the pages it is missing. Each node of a pair pulls from the other, so both replicas converge to the same root. Concurrent values of a key merge through the table's [CRDT](#conflict-free-replicated-data-type-crdt).
 
 ## Anti-entropy
 
-Anti-entropy is the background process by which Bondy [nodes](#node) converge replicated state: [peers](#peer) compare what they hold and reconcile whatever differs, rather than requiring synchronous agreement on every write before it is considered durable. Bondy's storage layer, `bondy_db`, runs anti-entropy through its `bondy_oplog` component by comparing [Merkle Search Tree](#merkle-search-tree-mst) root hashes and exchanging only the divergent pages. See [Active Anti-entropy (AAE)](#active-anti-entropy-aae) for Bondy's proactively scheduled implementation of this process, and [Clustering](/connect/concepts/clustering) for how it fits into cluster-wide replication.
+Anti-entropy is the background process by which Bondy Connect [nodes](#node) converge replicated state: [peers](#peer) compare what they hold and reconcile whatever differs, rather than requiring synchronous agreement on every write before it is considered durable. Bondy Connect's storage layer, `bondy_db`, runs anti-entropy through its `bondy_oplog` component by comparing [Merkle Search Tree](#merkle-search-tree-mst) root hashes and exchanging only the divergent pages. See [Active Anti-entropy (AAE)](#active-anti-entropy-aae) for Bondy Connect's proactively scheduled implementation of this process, and [Clustering](/connect/concepts/clustering) for how it fits into cluster-wide replication.
 
 ## Applier
 
@@ -24,23 +24,23 @@ The applier is the per-node, per-shard process that writes accepted operations i
 
 ## Authentication Method (authmethod)
 
-The authentication method a session used, or is permitted to use, to establish itself on a realm, carried in the WAMP `authmethod` field. Bondy supports:
+The authentication method a session used, or is permitted to use, to establish itself on a realm, carried in the WAMP `authmethod` field. Bondy Connect supports:
 
 - **`anonymous`**: Allows access to clients which connect without credentials, assigning them as members of the 'anonymous' group. You can configure the allowed sources for the anonymous user and the permissions assigned to the anonymous group - but you cannot make the anonymous group a member of another group.
 - **`password`**: Allows access to clients which connect with an existing username (WAMP `authid` field) and password, where the password is sent in clear-text and is therefore vulnerable to password "sniffing" attacks, unless the connection is protected by TLS encryption. It should be avoided and replaced by the use of **wampcra** or **wamp-scram** challenge-response methods if possible.
-- **`wampcra`**: WAMP Challenge-Response Authentication. Bondy issues a challenge and the client returns an HMAC of it keyed by a secret derived from the user's password, so the password itself never crosses the wire.
+- **`wampcra`**: WAMP Challenge-Response Authentication. Bondy Connect issues a challenge and the client returns an HMAC of it keyed by a secret derived from the user's password, so the password itself never crosses the wire.
 - **`wamp-scram`**: An adaptation of SCRAM (RFC 5802) to WAMP. Like `wampcra`, the password never crosses the wire, but it adds mutual authentication and per-session salting and iteration counts that resist precomputed-hash attacks.
-- **`cryptosign`**: Public-key challenge-response authentication using Ed25519. The client signs a server-issued challenge with its private key, and Bondy verifies it against the user's registered public key — no secret of any kind crosses the wire.
-- **`ticket`**: Allows access to clients which connect with an existing username (WAMP `authid` field) and a ticket previously generated by Bondy. If the transport is not encrypted, this method is vulnerable to ticket "sniffing" attacks, a man-in-the-middle can sniff and possibly hijack the ticket. If the ticket value is reused, that might enable replay attacks. It should be used only when the connection is protected by TLS encryption.
-- **`cookie`**: The WAMP transport-level method: a credential Bondy issued arrives in an HTTP cookie, letting a browser-based session ride on existing web login state. The credential in the cookie is also checked under its own method, `oidcrp` for a ticket from [OIDC authentication](/connect/concepts/oidc_authentication) and `ticket` for any other ticket.
-- **`tls`**: Reserved for authentication by TLS client certificate. Bondy lists the method but does not implement it, and refuses a session that requests it.
-- **`oidcrp`**: The method of a user who authenticated through an OpenID Connect login in which Bondy is the relying party. A realm must admit it, in its `authmethods` and a source, for the ticket that login issues to authenticate. The login happens outside a WAMP `HELLO`, so Bondy never offers this method to a session that requests it. See [OIDC authentication](/connect/concepts/oidc_authentication).
+- **`cryptosign`**: Public-key challenge-response authentication using Ed25519. The client signs a server-issued challenge with its private key, and Bondy Connect verifies it against the user's registered public key — no secret of any kind crosses the wire.
+- **`ticket`**: Allows access to clients which connect with an existing username (WAMP `authid` field) and a ticket previously generated by Bondy Connect. If the transport is not encrypted, this method is vulnerable to ticket "sniffing" attacks, a man-in-the-middle can sniff and possibly hijack the ticket. If the ticket value is reused, that might enable replay attacks. It should be used only when the connection is protected by TLS encryption.
+- **`cookie`**: The WAMP transport-level method: a credential Bondy Connect issued arrives in an HTTP cookie, letting a browser-based session ride on existing web login state. The credential in the cookie is also checked under its own method, `oidcrp` for a ticket from [OIDC authentication](/connect/concepts/oidc_authentication) and `ticket` for any other ticket.
+- **`tls`**: Reserved for authentication by TLS client certificate. Bondy Connect lists the method but does not implement it, and refuses a session that requests it.
+- **`oidcrp`**: The method of a user who authenticated through an OpenID Connect login in which Bondy Connect is the relying party. A realm must admit it, in its `authmethods` and a source, for the ticket that login issues to authenticate. The login happens outside a WAMP `HELLO`, so Bondy Connect never offers this method to a session that requests it. See [OIDC authentication](/connect/concepts/oidc_authentication).
 - **`trust`**: Allows access to clients which connect with an existing username (WAMP `authid` field) but does not request them to authenticate. This is to be used in conjunction with source definition e.g. trust only clients within a defined network (CIDR).
 - **`oauth2`**: Authenticates using an OAuth2 access token. See the [OAuth2 Token WAMP API Reference](/connect/reference/wamp_api/oauth2_token).
 
 ## Causal stability
 
-Causal stability is the property that licenses Bondy to physically reclaim deleted data: a timestamp becomes causally stable once every operation that could still be delivered is provably newer than it, so the concurrent write its tombstone exists to reject can no longer arrive. Bondy computes stability from the durable frontier every cluster member last reported rather than from a timeout, so a single unreachable node holds reclamation back until it leaves the cluster. See [Deletion and Reclamation](/connect/concepts/deletion_and_reclamation) for the full mechanism.
+Causal stability is the property that licenses Bondy Connect to physically reclaim deleted data: a timestamp becomes causally stable once every operation that could still be delivered is provably newer than it, so the concurrent write its tombstone exists to reject can no longer arrive. Bondy Connect computes stability from the durable frontier every cluster member last reported rather than from a timeout, so a single unreachable node holds reclamation back until it leaves the cluster. See [Deletion and Reclamation](/connect/concepts/deletion_and_reclamation) for the full mechanism.
 
 ## Cell
 
@@ -48,18 +48,18 @@ A cell is the smallest unit of replicated state that anti-entropy and reclamatio
 
 ## Conflict-free Replicated Data Type (CRDT)
 
-A Conflict-free Replicated Data Type (CRDT) is a data structure whose replicas converge to the same value automatically, regardless of the order in which updates are delivered and without coordination between replicas. Every table in Bondy's storage layer, `bondy_db`, is backed by a CRDT, so concurrent writes accepted on different nodes merge deterministically once anti-entropy delivers them.
+A Conflict-free Replicated Data Type (CRDT) is a data structure whose replicas converge to the same value automatically, regardless of the order in which updates are delivered and without coordination between replicas. Every table in Bondy Connect's storage layer, `bondy_db`, is backed by a CRDT, so concurrent writes accepted on different nodes merge deterministically once anti-entropy delivers them.
 
 ## Convergence
 
-Convergence is the state anti-entropy exists to reach: every node's replica of a given piece of state holds the same value, once every operation in flight when they last differed has been delivered and applied. Bondy's replication is eventually consistent rather than synchronously consistent (see [Anti-entropy](#anti-entropy) and [Conflict-free Replicated Data Type (CRDT)](#conflict-free-replicated-data-type-crdt)), so convergence is a property nodes reach over time after a write or a network partition heals, not a guarantee available at write time.
+Convergence is the state anti-entropy exists to reach: every node's replica of a given piece of state holds the same value, once every operation in flight when they last differed has been delivered and applied. Bondy Connect's replication is eventually consistent rather than synchronously consistent (see [Anti-entropy](#anti-entropy) and [Conflict-free Replicated Data Type (CRDT)](#conflict-free-replicated-data-type-crdt)), so convergence is a property nodes reach over time after a write or a network partition heals, not a guarantee available at write time.
 
 ## Distributed application
 Distributed applications are applications or software that run on network-connect devices and communicate with each other using one or more communication patterns.
 
 ## Entropy
 
-In a distributed system like Bondy, conflicts between object replicas stored on different cluster nodes are an expected by-product of node failure, concurrent client updates, physical data loss and corruption, and other events that distributed systems are built to handle.
+In a distributed system like Bondy Connect, conflicts between object replicas stored on different cluster nodes are an expected by-product of node failure, concurrent client updates, physical data loss and corruption, and other events that distributed systems are built to handle.
 
 These conflicts occur when objects are either:
 
@@ -68,15 +68,15 @@ These conflicts occur when objects are either:
 
 ## Frontier
 
-The frontier (applied frontier) is the version vector summarising which operations an oplog instance has applied. Each entry is a prefix bound: the largest sequence number of that origin below which nothing is missing. The durable frontier is the applied frontier as the instance last checkpointed it; compaction and reclamation read every member's durable frontier. Anti-entropy and monitoring compare two instances' frontier hashes to judge whether they have converged, without walking the full [Merkle Search Tree](#merkle-search-tree-mst). See the "Sync / AAE — frontier convergence" panel described in [How to Monitor a Bondy Cluster](/connect/guides/administration/monitoring).
+The frontier (applied frontier) is the version vector summarising which operations an oplog instance has applied. Each entry is a prefix bound: the largest sequence number of that origin below which nothing is missing. The durable frontier is the applied frontier as the instance last checkpointed it; compaction and reclamation read every member's durable frontier. Anti-entropy and monitoring compare two instances' frontier hashes to judge whether they have converged, without walking the full [Merkle Search Tree](#merkle-search-tree-mst). See the "Sync / AAE — frontier convergence" panel described in [How to Monitor a Bondy Connect Cluster](/connect/guides/administration/monitoring).
 
 ## Hybrid Logical Clock (HLC)
 
-A Hybrid Logical Clock (HLC) is a timestamp that combines wall-clock time with a logical counter, ordering events consistently with causality without requiring cluster nodes' clocks to be synchronized. Bondy stamps every replicated operation with an HLC, which its CRDTs use to resolve concurrent writes deterministically and which anti-entropy uses to determine [causal stability](#causal-stability).
+A Hybrid Logical Clock (HLC) is a timestamp that combines wall-clock time with a logical counter, ordering events consistently with causality without requiring cluster nodes' clocks to be synchronized. Bondy Connect stamps every replicated operation with an HLC, which its CRDTs use to resolve concurrent writes deterministically and which anti-entropy uses to determine [causal stability](#causal-stability).
 
 ## Merkle Search Tree (MST)
 
-A Merkle Search Tree (MST) is a search tree whose nodes are also content-hashed, so comparing two trees' root hashes reveals whether they hold the same data, and walking down from a mismatched root isolates exactly which pages differ. Bondy's storage layer, `bondy_db`, keeps one MST per table; anti-entropy compares root hashes between peers and exchanges only the divergent pages rather than comparing every key. Not to be confused with a plain [Merkle Tree](#merkle-trees): an MST is also an ordered, incrementally updatable search structure, not just a hash tree over a fixed set of leaves.
+A Merkle Search Tree (MST) is a search tree whose nodes are also content-hashed, so comparing two trees' root hashes reveals whether they hold the same data, and walking down from a mismatched root isolates exactly which pages differ. Bondy Connect's storage layer, `bondy_db`, keeps one MST per table; anti-entropy compares root hashes between peers and exchanges only the divergent pages rather than comparing every key. Not to be confused with a plain [Merkle Tree](#merkle-trees): an MST is also an ordered, incrementally updatable search structure, not just a hash tree over a fixed set of leaves.
 
 ## Merkle Trees
 A Merkle Tree is a hash tree where leaves are hashes of the values of individual keys. Parent nodes are hashes of their respective children.
@@ -103,7 +103,7 @@ The key goal of a microservices architecture is to modularize application develo
 
 ## Node
 
-A node is a single running Bondy instance, identified by a `name@host` nodename, that joins a cluster and hosts sessions, [shards](#shard), and routing state. Not to be confused with [Peer](#peer): "node" names the instance itself; "peer" names another node considered relationally, from a given node's point of view.
+A node is a single running Bondy Connect instance, identified by a `name@host` nodename, that joins a cluster and hosts sessions, [shards](#shard), and routing state. Not to be confused with [Peer](#peer): "node" names the instance itself; "peer" names another node considered relationally, from a given node's point of view.
 
 ## Origin
 
@@ -111,12 +111,12 @@ The origin of a replicated operation is the identity of the replica that authore
 
 ## Peer
 
-A peer is another node as seen from a given node's perspective, within the cluster's masterless, peer-to-peer topology — a relationship, not a synonym for [Node](#node). Bondy's configuration surface reflects this distinction directly: `cluster.peer_port` and `cluster.peer_discovery.*` configure how a node reaches its peers, and the Partisan peer plane is the set of connections nodes use to reach each other.
+A peer is another node as seen from a given node's perspective, within the cluster's masterless, peer-to-peer topology — a relationship, not a synonym for [Node](#node). Bondy Connect's configuration surface reflects this distinction directly: `cluster.peer_port` and `cluster.peer_discovery.*` configure how a node reaches its peers, and the Partisan peer plane is the set of connections nodes use to reach each other.
 
 ## Process
 Unless otherwise specified in the documentation, the word "process" refers to an Erlang process, a lighweight concurrency primitive with small memory footprint that operates independently and is scheduled by the Erlang VM.
 
-A Bondy node can manage millions of concurrently executing processes.
+A Bondy Connect node can manage millions of concurrently executing processes.
 
 ## Publish/Subscribe
 
@@ -136,7 +136,7 @@ A realm is an administrative and routing domain that segregates authentication, 
 
 ## Registry
 
-The registry is Bondy's ephemeral, in-memory `bondy_db` database holding registrations and subscriptions. Not to be confused with [Routing Information Base (RIB)](#routing-information-base-rib): the registry holds the actual registration and subscription entries on the node that owns them; the RIB is the compact, replicated summary that lets other nodes route to those entries without replicating them cluster-wide.
+The registry is Bondy Connect's ephemeral, in-memory `bondy_db` database holding registrations and subscriptions. Not to be confused with [Routing Information Base (RIB)](#routing-information-base-rib): the registry holds the actual registration and subscription entries on the node that owns them; the RIB is the compact, replicated summary that lets other nodes route to those entries without replicating them cluster-wide.
 
 ## Remote Procedure Call
 
@@ -154,11 +154,11 @@ This pattern is one of the two core messaging patterns provided by WAMP (the oth
 
 ## Router
 
-The Router is the WAMP role Bondy implements: it routes calls between Callers and Callees, and events between Publishers and Subscribers, so that neither side needs to know the other's identity or location. See [Remote Procedure Call](#remote-procedure-call) and [Publish/Subscribe](#publish-subscribe) for the two patterns it routes.
+The Router is the WAMP role Bondy Connect implements: it routes calls between Callers and Callees, and events between Publishers and Subscribers, so that neither side needs to know the other's identity or location. See [Remote Procedure Call](#remote-procedure-call) and [Publish/Subscribe](#publish-subscribe) for the two patterns it routes.
 
 ## Routing Information Base (RIB)
 
-The Routing Information Base (RIB) is Bondy's mechanism for routing WAMP calls and events across cluster nodes without replicating every registration and subscription to every node. Each node publishes only a compact summary cell per `(realm, match policy, URI, node)` it serves; other nodes merge these summaries into a stub view used to pick the right node for a remote call or event, then resolve the actual callee or subscribers locally. See [Registry Routing (RIB)](/connect/concepts/registry_routing) for the full mechanism.
+The Routing Information Base (RIB) is Bondy Connect's mechanism for routing WAMP calls and events across cluster nodes without replicating every registration and subscription to every node. Each node publishes only a compact summary cell per `(realm, match policy, URI, node)` it serves; other nodes merge these summaries into a stub view used to pick the right node for a remote call or event, then resolve the actual callee or subscribers locally. See [Registry Routing (RIB)](/connect/concepts/registry_routing) for the full mechanism.
 
 ## Service Mesh
 A service mesh is a dedicated network layer that sits above the service layer and enables service-to-service communication. Its communication channels rely on distributed APIs instead of centralized and discrete appliances.

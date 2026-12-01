@@ -18,17 +18,17 @@ related:
 # Broker Bridge
 The Broker Bridge re-publishes WAMP events to a system that doesn't speak WAMP: a message broker, an SMS gateway, or an email service. A subscription declares which realm and topic to watch and which external system to forward to; when a matching event is published, the bridge translates it into that system's own action — a Kafka message, an SMS, an email — and sends it.
 
-Bondy uses "bridge" for several distinct integrations, each in a different direction; it's worth being precise about which one this is:
+Bondy Connect uses "bridge" for several distinct integrations, each in a different direction; it's worth being precise about which one this is:
 
 |Bridge|Direction|
 |:---|:---|
 |**Broker Bridge** (this page)|WAMP event out → external message broker, SMS, or email|
 |[HTTP Connector](/connect/concepts/http_connector)|WAMP call out → upstream HTTP/REST API|
 |[HTTP API Gateway](/connect/concepts/api_gateway)|Inbound HTTP request → WAMP call|
-|[Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay)|WAMP ↔ WAMP, between two Bondy routers|
+|[Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay)|WAMP ↔ WAMP, between two Bondy Connect routers|
 
 ## Five bridges, one mechanism
-Bondy ships five bridge implementations, each a thin adapter around a specific external system:
+Bondy Connect ships five bridge implementations, each a thin adapter around a specific external system:
 
 |Bridge|Sink|
 |:---|:---|
@@ -64,4 +64,4 @@ A specification file is the normal way to define subscriptions, loaded once from
 - [Sending Email with the SMTP Bridge](/connect/tutorials/smtp_bridge) — a worked example against a local mail server.
 - [Kafka Bridge Tutorial](/connect/tutorials/kafka_bridge) — a worked example, including the specification file end to end.
 - [HTTP Connector](/connect/concepts/http_connector) — the equivalent bridge for outbound RPC calls rather than outbound events.
-- [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay) — bridging WAMP to WAMP, between two Bondy routers.
+- [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay) — bridging WAMP to WAMP, between two Bondy Connect routers.

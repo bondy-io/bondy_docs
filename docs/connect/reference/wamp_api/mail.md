@@ -22,7 +22,7 @@ these procedures; this page is the call shapes.
 
 ## Description
 
-Every procedure takes the **realm as argument 0**. Bondy supplies it from the
+Every procedure takes the **realm as argument 0**. Bondy Connect supplies it from the
 session when it is absent, and refuses a caller who supplies a realm that is
 not the session's own. The master realm is the single exception, which is how
 an operator acts on another realm's behalf.
@@ -41,7 +41,7 @@ URI, so it is grantable per realm and per group, with prototype inheritance,
 using [`bondy.grant`](/connect/reference/wamp_api/grant). No mail-specific permission
 exists.
 
-Two further checks happen inside Bondy and are **not** grantable through the
+Two further checks happen inside Bondy Connect and are **not** grantable through the
 API, because they belong to the operator rather than to the realm: whether the
 realm may use the named relay
 ([`mail.relay.$name.realms`](/connect/reference/configuration/mail#mail.relay.$name.realms)),
@@ -62,7 +62,7 @@ and whether it may claim the sender it asked for
         'relay': {
             'type': 'string',
             'required': false,
-            'description': 'Relay name. Defaults to mail.default_relay. Bondy refuses a relay the calling realm may not use.'
+            'description': 'Relay name. Defaults to mail.default_relay. Bondy Connect refuses a relay the calling realm may not use.'
         },
         'from': {
             'type': 'string',
@@ -177,7 +177,7 @@ things.
 
 ::: info A receipt is not a delivery guarantee
 It means the relay accepted the message. What happens after that is between the
-relay and the recipient; Bondy does not process bounces.
+relay and the recipient; Bondy Connect does not process bounces.
 :::
 
 ##### Keyword Args
@@ -276,7 +276,7 @@ rather than sending anything. A key whose message was `shed` may be used again,
 and doing so sends.
 
 The rule behind both is the same — a key is consumed once a relay has been shown
-the message. Bondy cannot tell a relay that never saw a message from one that
+the message. Bondy Connect cannot tell a relay that never saw a message from one that
 accepted it and dropped the connection, so a failure is not licence to send
 twice. A shed message was never offered to a relay at all.
 :::
@@ -415,7 +415,7 @@ Other errors a mail call can raise, all of them in the
   message was sent.
 
 **No relay hostname, credential or SMTP banner ever appears in an error.** A
-relay's rejection text is written by someone other than Bondy, so only the
+relay's rejection text is written by someone other than Bondy Connect, so only the
 three-digit reply code survives — that is the part a caller can act on.
 
 ## See also

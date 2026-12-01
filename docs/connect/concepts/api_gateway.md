@@ -28,19 +28,19 @@ related:
 ---
 # HTTP API Gateway
 
-Bondy includes an embedded HTTP API Gateway that acts as a reverse proxy, routing incoming HTTP/REST requests to WAMP procedures or to external HTTP/REST APIs.
+Bondy Connect includes an embedded HTTP API Gateway that acts as a reverse proxy, routing incoming HTTP/REST requests to WAMP procedures or to external HTTP/REST APIs.
 
 ## Overview
 
 ::: definition HTTP API Gateway
-The HTTP API Gateway is a Bondy subsystem that accepts incoming HTTP requests and translates them into WAMP operations (RPC calls or Pub/Sub events) or forwards them to upstream HTTP/REST APIs. It enables WAMP-based microservices to be exposed as standard REST APIs without any additional infrastructure.
+The HTTP API Gateway is a Bondy Connect subsystem that accepts incoming HTTP requests and translates them into WAMP operations (RPC calls or Pub/Sub events) or forwards them to upstream HTTP/REST APIs. It enables WAMP-based microservices to be exposed as standard REST APIs without any additional infrastructure.
 :::
 
 The API Gateway allows you to define a complete HTTP/REST API declaratively using a JSON specification document — no coding required. The specification describes how each HTTP endpoint maps to a WAMP procedure call or an external HTTP request, including data transformation using an embedded expression language.
 
 ### Gateway and Connector, Opposite Directions
 
-Bondy provides two subsystems that work in opposite directions — an ingress **gateway** and an egress **connector**:
+Bondy Connect provides two subsystems that work in opposite directions — an ingress **gateway** and an egress **connector**:
 
 <GatewayConnectorDiagram />
 
@@ -119,7 +119,7 @@ Returns a static response without making any backend call. Useful for health che
 
 ### HTTP Forward Action
 
-Forwards the HTTP request to an external upstream API. Bondy acts as a traditional reverse proxy. When the response body is the upstream body, Bondy returns the upstream bytes and content type as it received them. When the upstream sends no response, Bondy sends the request again only if its method is idempotent, because a request that got no response may still have reached the upstream. See [Forward Action](/connect/reference/api_gateway/specification#forward-action).
+Forwards the HTTP request to an external upstream API. Bondy Connect acts as a traditional reverse proxy. When the response body is the upstream body, Bondy Connect returns the upstream bytes and content type as it received them. When the upstream sends no response, Bondy Connect sends the request again only if its method is idempotent, because a request that got no response may still have reached the upstream. See [Forward Action](/connect/reference/api_gateway/specification#forward-action).
 
 ```json
 {

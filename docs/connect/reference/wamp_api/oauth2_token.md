@@ -17,16 +17,16 @@ related:
 
 # OAuth2 Token
 
-OAuth2 tokens in Bondy are JWT (JSON Web Tokens) that can be used to authenticate HTTP API requests via the HTTP API Gateway.
+OAuth2 tokens in Bondy Connect are JWT (JSON Web Tokens) that can be used to authenticate HTTP API requests via the HTTP API Gateway.
 
 ## Description
 
-OAuth2-based authentication allows clients to present an authentication token when making HTTP requests to Bondy's HTTP API Gateway. A token itself is issued, refreshed, and revoked through the HTTP endpoints below, not a WAMP procedure. The *identities* behind these tokens — API clients and resource owners — and administrative revocation of their refresh tokens are managed through WAMP procedures instead; see [OAuth2 Administration](/connect/reference/wamp_api/oauth2).
+OAuth2-based authentication allows clients to present an authentication token when making HTTP requests to Bondy Connect's HTTP API Gateway. A token itself is issued, refreshed, and revoked through the HTTP endpoints below, not a WAMP procedure. The *identities* behind these tokens — API clients and resource owners — and administrative revocation of their refresh tokens are managed through WAMP procedures instead; see [OAuth2 Administration](/connect/reference/wamp_api/oauth2).
 
 ## Important Considerations
 
 ### Requires HTTP API Gateway
-OAuth2 tokens are obtained and used exclusively through Bondy's HTTP API Gateway. If you are primarily using WAMP for communication, consider using [Ticket](/connect/reference/wamp_api/ticket) authentication instead, which works natively with WAMP.
+OAuth2 tokens are obtained and used exclusively through Bondy Connect's HTTP API Gateway. If you are primarily using WAMP for communication, consider using [Ticket](/connect/reference/wamp_api/ticket) authentication instead, which works natively with WAMP.
 
 ### Requires Base Authentication Method
 A token request authenticates the resource owner, and the API client, with the `password` method. When defining [Sources](/connect/reference/wamp_api/source) for a user who obtains tokens, add two rules:
@@ -116,7 +116,7 @@ curl --location --request POST 'http://localhost:18080/oauth/revoke' \
 
 ## Token Structure
 
-OAuth2 tokens in Bondy are JWTs (JSON Web Tokens) that contain:
+OAuth2 tokens in Bondy Connect are JWTs (JSON Web Tokens) that contain:
 - **Standard JWT claims**: `iss`, `sub`, `aud`, `exp`, `iat`
 - **Bondy-specific claims**: User identity, realm information, and authorization scopes
 

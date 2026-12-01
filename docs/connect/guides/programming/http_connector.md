@@ -36,7 +36,7 @@ http_connector.services.billing.procedures.create_invoice.method = post
 http_connector.services.billing.procedures.create_invoice.path = /invoices
 ```
 
-After restarting Bondy, any WAMP client connected to `com.example.myrealm` can call `com.billing.get_invoice` and `com.billing.create_invoice`.
+After restarting Bondy Connect, any WAMP client connected to `com.example.myrealm` can call `com.billing.get_invoice` and `com.billing.create_invoice`.
 
 
 ## Calling Procedures

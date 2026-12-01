@@ -34,7 +34,7 @@ participant: an **AI agent** speaking the
 [Model Context Protocol](https://modelcontextprotocol.io).
 
 The point to watch is what does *not* change: `market.py` is not modified,
-not restarted, and never learns MCP exists. Bondy's
+not restarted, and never learns MCP exists. Bondy Connect's
 [MCP Gateway](/connect/concepts/mcp_gateway) exposes the already-registered
 procedures as MCP *tools*; an agent's tool call is authenticated and
 authorized like any other WAMP call and routed to the same Autobahn
@@ -54,14 +54,14 @@ changes.
 ## Prerequisites
 
 The marketplace demo running locally, per its
-[tutorial](/connect/tutorials/getting_started/marketplace) — Bondy with the
+[tutorial](/connect/tutorials/getting_started/marketplace) — Bondy Connect with the
 demo's realm configuration, and the market service connected. You also
 need Python 3 with `autobahn` installed for the loader script in step 2
 (the demo's own virtualenv works).
 
 ## 1. Declare the MCP listener
 
-Inside its container, the demo's Bondy serves WAMP-over-WebSocket on port
+Inside its container, the demo's Bondy Connect serves WAMP-over-WebSocket on port
 `18080`, which Docker publishes on the host as `28080`. Add an MCP
 endpoint by declaring listeners in the demo's `bondy.conf`:
 
@@ -82,10 +82,10 @@ security.allow_anonymous_user = on
 The agent in step 4 connects without credentials. Docker forwards its
 connection from an address that is not loopback, and under the default
 [`security.allow_anonymous_user = local`](/connect/reference/configuration/security)
-Bondy refuses an anonymous session from such an address. The last line
+Bondy Connect refuses an anonymous session from such an address. The last line
 admits it.
 
-The demo's `docker-compose.yml` publishes only Bondy's default ports. Add
+The demo's `docker-compose.yml` publishes only Bondy Connect's default ports. Add
 the MCP port to the `ports` list of the `bondy` service:
 
 ```yaml
@@ -101,7 +101,7 @@ declaration. See
 [Network Listeners](/connect/reference/configuration/listeners).
 :::
 
-Recreate the Bondy container with `docker compose up -d bondy`, so that
+Recreate the Bondy Connect container with `docker compose up -d bondy`, so that
 Docker publishes the new port. The MCP endpoint for the demo realm is now
 `http://localhost:28093/mcp/realm/com.market.demo`. The default
 [origin policy](/connect/reference/configuration/mcp#listeners.$name.mcp.allowed_origins)
@@ -113,7 +113,7 @@ and are served regardless.
 Descriptions and schemas come from **interface metadata** — documents
 describing the procedures, loaded through
 [`bondy.interface.load`](/connect/reference/wamp_api/interface). Describing
-is not exposing: under Bondy's default
+is not exposing: under Bondy Connect's default
 [`mcp.manifest.mode = curated`](/connect/reference/configuration/mcp#mcp.manifest.mode)
 nothing becomes a tool until step 3's overlay names it. Save this as
 `market_interface.json`. The signatures mirror `market.py`'s handlers;
@@ -331,7 +331,7 @@ exchange:
    `com.market.item.new_price` event exactly as before.
 
 ::: warning A `2026-07-28` request has its own session
-Bondy serves each `2026-07-28` request in a WAMP session that it does not
+Bondy Connect serves each `2026-07-28` request in a WAMP session that it does not
 keep past the response. The market releases a bidder name when its session
 ends, so a name that `join_market` claims in one such request is gone
 before `place_bid` runs, and `place_bid` returns `false`.
@@ -345,7 +345,7 @@ surface, the registry decides liveness.
 
 One listener declaration and two JSON documents — one describing, one
 exposing — turned an existing Autobahn|Python microservice into an MCP
-server — with Bondy's RBAC in front of every tool call (the demo grants
+server — with Bondy Connect's RBAC in front of every tool call (the demo grants
 anonymous callers `wamp.call` and `wamp.subscribe` on the `com.market.`
 prefix; a real deployment would grant an agent
 principal `wamp.call` on exactly the procedures it should see, and the

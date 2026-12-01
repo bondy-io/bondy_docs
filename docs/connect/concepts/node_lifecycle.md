@@ -21,7 +21,7 @@ related:
 
 # Node Lifecycle and Durability
 
-A Bondy node opens its storage before it accepts a client, and it keeps every write in a write-ahead log until the state derived from that write is on disk. These two rules explain the boot order, the meaning of "ready", the shutdown sequence, and why an acknowledged write survives a crash.
+A Bondy Connect node opens its storage before it accepts a client, and it keeps every write in a write-ahead log until the state derived from that write is on disk. These two rules explain the boot order, the meaning of "ready", the shutdown sequence, and why an acknowledged write survives a crash.
 
 ## The problem
 
@@ -29,7 +29,7 @@ A node has two audiences with different needs. An orchestrator such as Kubernete
 
 Opening a large store can take minutes. A node that answered nothing for that long would be killed during its own recovery, restart, open the same store, and be killed again. A node that accepted clients before its stores opened would serve requests it cannot honour.
 
-Storage has the same tension in a different form. A write must be safe the moment it is acknowledged, but making every derived structure durable before each acknowledgement would bound throughput to the slowest of them. Bondy makes one structure durable at acknowledgement, the write-ahead log, and derives everything else from it.
+Storage has the same tension in a different form. A write must be safe the moment it is acknowledged, but making every derived structure durable before each acknowledgement would bound throughput to the slowest of them. Bondy Connect makes one structure durable at acknowledgement, the write-ahead log, and derives everything else from it.
 
 ## Boot
 
@@ -121,7 +121,7 @@ Recovery checks the head segment, which the writer is still appending to. Sealed
 
 In `head_only` mode leveled writes every projection write twice: the cell into its ledger, and the same data into a journal that exists only to recover the ledger after an unclean stop. Leveled never reclaims that journal in this mode, so without help it would hold every version of every cell ever written.
 
-Bondy trims each journal on a timer, [`db.leveled.journal.trim_interval`](/connect/reference/configuration/data_storage#db.leveled.journal.trim_interval). A trim drops only the journal files older than the one holding the ledger's highest persisted sequence number, which is history a clean restart would not replay. After each trim Bondy fsyncs the ledger's directories, because leveled does not fsync a directory after renaming a ledger file into it. That fsync is intended to finish before leveled deletes the dropped journal files, which it does after a poll of about ten seconds; nothing else orders the two.
+Bondy Connect trims each journal on a timer, [`db.leveled.journal.trim_interval`](/connect/reference/configuration/data_storage#db.leveled.journal.trim_interval). A trim drops only the journal files older than the one holding the ledger's highest persisted sequence number, which is history a clean restart would not replay. After each trim Bondy Connect fsyncs the ledger's directories, because leveled does not fsync a directory after renaming a ledger file into it. That fsync is intended to finish before leveled deletes the dropped journal files, which it does after a poll of about ten seconds; nothing else orders the two.
 
 Two windows remain inside leveled itself: a ledger merge can delete replaced files before the new names reach disk, and closing a store deletes its pending journal files at once.
 

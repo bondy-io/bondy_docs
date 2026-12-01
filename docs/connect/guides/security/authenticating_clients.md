@@ -21,7 +21,7 @@ related:
 
 # Authenticating Clients
 
-Set up a realm so WAMP clients authenticate with an Ed25519 key (`cryptosign`), a password (`wampcra` or `wamp-scram`), or a ticket Bondy issued them earlier (`ticket`).
+Set up a realm so WAMP clients authenticate with an Ed25519 key (`cryptosign`), a password (`wampcra` or `wamp-scram`), or a ticket Bondy Connect issued them earlier (`ticket`).
 
 A client can authenticate with a method only when three things agree: the realm lists the method in its `authmethods`, a [source](/connect/concepts/wamp/security#rbac-model) permits that method for the user from the client's address, and the user holds the credential the method needs. The steps below configure each in turn.
 
@@ -55,12 +55,12 @@ Choose one password method:
 - **`wampcra`.** List `wampcra`, as above.
 - **`wamp-scram`.** List `wamp-scram` in place of `wampcra`.
 
-Bondy hashes a password for one protocol, and each method accepts only its own: `wampcra` needs a CRA password, and `wamp-scram` needs a SCRAM password. The realm picks the protocol for new passwords from its `authmethods`. When the list includes `wamp-scram`, new passwords are hashed for SCRAM. Otherwise Bondy uses the `security.password.protocol` setting, which defaults to `cra`. Passwords set before you change `authmethods` keep their protocol. To switch a password over, set it again with `bondy.user.change_password`, passing the realm URI, the username and the new password. `bondy.user.update` refuses a password with `wamp.error.invalid_argument`. See [User](/connect/reference/wamp_api/user).
+Bondy Connect hashes a password for one protocol, and each method accepts only its own: `wampcra` needs a CRA password, and `wamp-scram` needs a SCRAM password. The realm picks the protocol for new passwords from its `authmethods`. When the list includes `wamp-scram`, new passwords are hashed for SCRAM. Otherwise Bondy Connect uses the `security.password.protocol` setting, which defaults to `cra`. Passwords set before you change `authmethods` keep their protocol. To switch a password over, set it again with `bondy.user.change_password`, passing the realm URI, the username and the new password. `bondy.user.update` refuses a password with `wamp.error.invalid_argument`. See [User](/connect/reference/wamp_api/user).
 
 Leave out the other methods unless your clients need them:
 
 - **`password`** sends the password in clear text. Use it only over TLS.
-- **`anonymous`** needs no credentials. Even when a realm lists it, Bondy accepts it only from the loopback interface unless you change `security.allow_anonymous_user` (default `local`).
+- **`anonymous`** needs no credentials. Even when a realm lists it, Bondy Connect accepts it only from the loopback interface unless you change `security.allow_anonymous_user` (default `local`).
 - **`tls`** and **`oidcrp`** are accepted in the list but cannot authenticate a WAMP session.
 
 ## 2. Confirm security is enabled
@@ -77,7 +77,7 @@ call bondy.realm.security.status "com.example.app"
 "enabled"
 ```
 
-If the result is `"disabled"`, call [`bondy.realm.security.enable`](/connect/reference/wamp_api/realm#enable-realm-security) with the realm URI. While security is disabled, Bondy rejects any `HELLO` that carries an `authid`.
+If the result is `"disabled"`, call [`bondy.realm.security.enable`](/connect/reference/wamp_api/realm#enable-realm-security) with the realm URI. While security is disabled, Bondy Connect rejects any `HELLO` that carries an `authid`.
 
 ## 3. Create a group and grant it permissions
 
@@ -89,7 +89,7 @@ Grant permissions to a group, then make each user a member. A session's `authrol
 call bondy.group.add "com.example.app" '{"name": "app_clients"}' | jq
 ```
 
-Every call a client makes is checked for `wamp.call` on the procedure URI, including Bondy's own `bondy.` procedures. Grant the group the application's namespace and the two Bondy procedures this guide uses:
+Every call a client makes is checked for `wamp.call` on the procedure URI, including Bondy Connect's own `bondy.` procedures. Grant the group the application's namespace and the two Bondy Connect procedures this guide uses:
 
 ```bash
 ./wick --url ws://localhost:18080/ws --realm com.leapsight.bondy \
@@ -138,7 +138,7 @@ Skip this last grant if your clients do not use tickets.
 
 ### A key-based user
 
-Generate an Ed25519 key pair and print both halves as hex. The client keeps the private key; Bondy stores only the public key.
+Generate an Ed25519 key pair and print both halves as hex. The client keeps the private key; Bondy Connect stores only the public key.
 
 ```bash
 openssl genpkey -algorithm ed25519 -out alice.pem
@@ -189,7 +189,7 @@ call bondy.source.add "com.example.app" \
 
 Repeat with `"authmethod": "wampcra"` (or `"wamp-scram"`) and `"authmethod": "ticket"`.
 
-Replace `127.0.0.0/8` with the network your clients connect from. To restrict a method to named users, pass a list in `usernames`, for example `["alice"]`. Bondy considers every source whose username and CIDR match the client, so a user may authenticate with any method that one of them permits.
+Replace `127.0.0.0/8` with the network your clients connect from. To restrict a method to named users, pass a list in `usernames`, for example `["alice"]`. Bondy Connect considers every source whose username and CIDR match the client, so a user may authenticate with any method that one of them permits.
 
 A ticket session needs its own `ticket` source. A source for the method the ticket was issued with does not cover it.
 
@@ -214,7 +214,7 @@ A client library other than `wick` sends the public key as `authextra.pubkey` in
 call bondy.session.self | jq
 ```
 
-For `wamp-scram`, use a client library that implements it. The client sends `HELLO` with `authmethods: ["wamp-scram"]` and a base64 client nonce in `authextra.nonce`; Bondy refuses the `HELLO` without the nonce.
+For `wamp-scram`, use a client library that implements it. The client sends `HELLO` with `authmethods: ["wamp-scram"]` and a base64 client nonce in `authextra.nonce`; Bondy Connect refuses the `HELLO` without the nonce.
 
 ### Read the result
 
@@ -233,7 +233,7 @@ For `wamp-scram`, use a client library that implements it. The client sends `HEL
 
 Check three fields. `authid` is the user. `authmethod` is the method the router chose. `authrole` is the user's group, which carries the grants from step 3.
 
-Offer one method per connection. When a client lists several methods in `HELLO.authmethods` and more than one is available, Bondy picks one of them; it does not follow the client's order.
+Offer one method per connection. When a client lists several methods in `HELLO.authmethods` and more than one is available, Bondy Connect picks one of them; it does not follow the client's order.
 
 ## 7. Issue a ticket and connect with it
 
@@ -267,7 +267,7 @@ To authenticate with the ticket, the client sends `HELLO` with:
 {"authmethods": ["ticket"], "authid": "alice"}
 ```
 
-Bondy replies with `CHALLENGE`, and the client answers with `AUTHENTICATE`, putting the `ticket` string in the signature field. The `authid` has to be the user the ticket was issued to. Present tickets only over TLS: anyone who reads one can use it until it expires.
+Bondy Connect replies with `CHALLENGE`, and the client answers with `AUTHENTICATE`, putting the `ticket` string in the signature field. The `authid` has to be the user the ticket was issued to. Present tickets only over TLS: anyone who reads one can use it until it expires.
 
 Verify as in step 6. `bondy.session.self` now reports `"authmethod": "ticket"`.
 

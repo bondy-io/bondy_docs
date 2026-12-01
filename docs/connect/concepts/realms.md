@@ -11,14 +11,14 @@ related:
       description: Creating, retrieving and managing realms and also enabling, disabling and checking per realm security status.
 ---
 # Realms
-The realm is a central and fundamental concept in Bondy, serving as an application network domain that segregates authentication, authorization, and message routing. Bondy ensures that no messages routed in one realm will leak into another realm.
+The realm is a central and fundamental concept in Bondy Connect, serving as an application network domain that segregates authentication, authorization, and message routing. Bondy Connect ensures that no messages routed in one realm will leak into another realm.
 
 ## Overview
 ::: definition Realm
 A realm is a logical grouping of application network resources that are managed under a common administrative authority. It represents an administrative boundary within an application network and allows for centralized control and management of resources, connections, user accounts, security policies, and other application network-related configurations.
 :::
 
-All resources in Bondy belong to a realm. Messages are routed separately for each individual realm, so sessions attached to a realm won’t see messages routed on another realm.
+All resources in Bondy Connect belong to a realm. Messages are routed separately for each individual realm, so sessions attached to a realm won’t see messages routed on another realm.
 
 It is the equivalent of a domain in computer networks.
 
@@ -26,18 +26,18 @@ It is the equivalent of a domain in computer networks.
 
 ## The Realm object
 
-In Bondy, a realm is represented by a control plane object and is identified by a WAMP URI e.g. `com.mycompany.myrealm`.
+In Bondy Connect, a realm is represented by a control plane object and is identified by a WAMP URI e.g. `com.mycompany.myrealm`.
 
-Realms (and the associated configuration) are persisted to disk and replicated across the cluster by Bondy's control plane data replication service.
+Realms (and the associated configuration) are persisted to disk and replicated across the cluster by Bondy Connect's control plane data replication service.
 
-As a Bondy administrator[^admin] you can dynamically create (and manage) any number of realms using the [WAMP](/connect/reference/wamp_api/realm) and [HTTP](/connect/reference/http_api/realm) APIs when connected to the [Master Realm](#master-realm).
+As a Bondy Connect administrator[^admin] you can dynamically create (and manage) any number of realms using the [WAMP](/connect/reference/wamp_api/realm) and [HTTP](/connect/reference/http_api/realm) APIs when connected to the [Master Realm](#master-realm).
 
 [^admin]: The definition of an administrator, including their permissions and which user(s) have administrative privileges, is determined by your realm's security configuration.
 
 ::: info How many realms?
-Since a realm is a control plane object, there is no defined limit to the number of realms you can have. However, the amount of memory and storage available to a Bondy node determines the actual limit, as part of the realm data is stored in both memory and disk.
+Since a realm is a control plane object, there is no defined limit to the number of realms you can have. However, the amount of memory and storage available to a Bondy Connect node determines the actual limit, as part of the realm data is stored in both memory and disk.
 
-It's important to note that since realms are globally replicated, the smallest node in a Bondy cluster (in terms of memory and storage) will determine the actual limit.
+It's important to note that since realms are globally replicated, the smallest node in a Bondy Connect cluster (in terms of memory and storage) will determine the actual limit.
 :::
 
 
@@ -54,7 +54,7 @@ Role-Based Access Control (RBAC) definitions for a realm are separate from other
 
 As a result of this segregation, a session attached to a realm cannot read and/or operate (via admin APIs) on the RBAC definitions of other realms.
 
-This also means that a user must have separate identities for different realms. However, as explained in [Same Sign-on](#same-sign-on-sso), Bondy provides a way to allow a user to access multiple realms using a single set of credentials to reduce administrative burden.
+This also means that a user must have separate identities for different realms. However, as explained in [Same Sign-on](#same-sign-on-sso), Bondy Connect provides a way to allow a user to access multiple realms using a single set of credentials to reduce administrative burden.
 :::
 
 
@@ -83,7 +83,7 @@ This authentication method is primarily designed to enable administrator access 
 Allows access to clients which connect with an existing username (WAMP authid field) and password, where the password is send in clear-text and is therefore vulnerable to password “sniffing” attacks, unless the connection is protected by TLS encryption.
 
 ::: warning Important
-Note that Bondy will store a salted hash of the password, as is the case for the challenge-response method. However, since the password is sent by the client in clear text (unless TLS is used), this method should be avoided. Instead, use a challenge-response method which is more secure.
+Note that Bondy Connect will store a salted hash of the password, as is the case for the challenge-response method. However, since the password is sent by the client in clear text (unless TLS is used), this method should be avoided. Instead, use a challenge-response method which is more secure.
 :::
 
 
@@ -91,7 +91,7 @@ Note that Bondy will store a salted hash of the password, as is the case for the
 WAMP Challenge-Response ("WAMP-CRA") authentication is a simple and secure authentication mechanism that uses a shared secret. Both the client and server share a secret, which never travels over the wire. This means WAMP-CRA can be used via non-TLS connections.
 
 ::: tip Important
-The secret (password) is never stored in Bondy. Instead, a salted hash of the password is stored.
+The secret (password) is never stored in Bondy Connect. Instead, a salted hash of the password is stored.
 :::
 
 <!-- ### SCRAM
@@ -104,7 +104,7 @@ WAMP-Cryptosign is a WAMP authentication method that uses public-private key cry
 
 Ed25519 is an [elliptic curve signature scheme](https://ed25519.cr.yp.to/ed25519-20110926.pdf) that uses elliptic curve parameters equivalent to [Curve25519](https://cr.yp.to/ecdh.html). Curve25519 is a [SafeCurve](https://safecurves.cr.yp.to/) designed to be easy to implement and avoid security issues resulting from common implementation challenges and bugs. Ed25519 is intended to operate at around the 128-bit security level, and open-source native implementations are available, such as [libsodium](https://github.com/jedisct1/libsodium).
 
-Using Cryptosign, the private key is never shared with Bondy. Instead, the user identity definition will contain with one or more public keys.
+Using Cryptosign, the private key is never shared with Bondy Connect. Instead, the user identity definition will contain with one or more public keys.
 
 
 ### Ticket
@@ -123,9 +123,9 @@ Allows users with previously obtained tokens from an [HTTP API Gateway](/connect
 This authentication method is primarily designed for clients to share a token between HTTP and WAMP sessions. If you are only using WAMP, we recommend using the Ticket method instead.
 :::
 
-Bondy accepts a token issued by the realm itself or by the realm's SSO realm. It refuses a token from any other issuer, even when the token's signature is valid.
+Bondy Connect accepts a token issued by the realm itself or by the realm's SSO realm. It refuses a token from any other issuer, even when the token's signature is valid.
 
-The access token is a bearer token ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)). Any client that presents a valid token can use it. Bondy records the client and device that the token was issued to, but it does not compare them with the client that presents the token. A leaked token therefore grants the same access as a leaked password until the token expires. For that reason tokens belong on TLS connections only.
+The access token is a bearer token ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)). Any client that presents a valid token can use it. Bondy Connect records the client and device that the token was issued to, but it does not compare them with the client that presents the token. A leaked token therefore grants the same access as a leaked password until the token expires. For that reason tokens belong on TLS connections only.
 
 ### Authorization
 WAMP enables authenticated users perform various actions, including:
@@ -138,13 +138,13 @@ WAMP enables authenticated users perform various actions, including:
 To perform these actions, users must have been granted the correct permissions. Permissions for a realm are defined using the RBAC.
 
 ::: tip
-The WAMP specification gives a session one role. A Bondy session can hold several groups. A `HELLO` that names no role opens a session with every group of the user. To take one group, name it in `authrole`. To take several, list them in the `_authroles` detail, for example `"_authroles": ["staff", "ops"]`. Bondy reads `authrole` as one group name and does not split it on commas.
+The WAMP specification gives a session one role. A Bondy Connect session can hold several groups. A `HELLO` that names no role opens a session with every group of the user. To take one group, name it in `authrole`. To take several, list them in the `_authroles` detail, for example `"_authroles": ["staff", "ops"]`. Bondy Connect reads `authrole` as one group name and does not split it on commas.
 
 `WELCOME.Details.authrole` reports the groups of the session in one string, joined with commas. The key is absent when the session has no group.
 :::
 
 ## Master Realm
-When you start Bondy for the first time it creates and stores the Bondy Master realm identified with the uri `com.leapsight.bondy`.
+When you start Bondy Connect for the first time it creates and stores the Bondy Connect Master realm identified with the uri `com.leapsight.bondy`.
 
 This realm is the root realm, which allows administrative users to create, list, modify, and delete other realms, among other administrative capabilities.
 

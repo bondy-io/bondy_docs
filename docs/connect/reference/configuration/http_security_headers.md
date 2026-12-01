@@ -17,7 +17,7 @@ related:
 
 # HTTP Security Headers Configuration Reference
 
-Bondy provides **per-listener** configuration for CORS (Cross-Origin
+Bondy Connect provides **per-listener** configuration for CORS (Cross-Origin
 Resource Sharing) and standard HTTP security response headers. Every key
 documented below exists for any listener whose `protocol` is `http`, under
 that listener's own name — `listeners.$name.cors.*` and
@@ -27,7 +27,7 @@ and **no global block to fall back to** — see
 [Network Listeners](/connect/reference/configuration/listeners).
 
 ::: warning The pre-1.0 keys are gone
-Bondy does not read the pre-1.0 per-scheme keys
+Bondy Connect does not read the pre-1.0 per-scheme keys
 (`api_gateway.http.cors.*`, `api_gateway.https.security_headers.*`, …).
 A listener that does not restate its policy under `listeners.<name>.*`
 runs on the defaults below.
@@ -84,7 +84,7 @@ requesting origin is always reflected back in
 configuration convenience.
 
 ::: tip Cross-subdomain OIDC deployments
-When the SPA and Bondy are on different subdomains, use an explicit
+When the SPA and Bondy Connect are on different subdomains, use an explicit
 allowlist (or a wildcard subdomain pattern) so that
 `Access-Control-Allow-Credentials` is `true`. The cookies also need to be
 scoped to the shared parent domain and sent on cross-site requests, which
@@ -197,7 +197,7 @@ value" spelling — `security_headers.hsts =` with nothing after it is a
 
 Controls the `Server` response header. For `bondy`, the default, the
 listener sends `bondy/<version>`. The listener sends any other value
-verbatim, so a neutral value keeps the Bondy version out of responses:
+verbatim, so a neutral value keeps the Bondy Connect version out of responses:
 
 ```
 listeners.public_http.server_header = api

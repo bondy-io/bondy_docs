@@ -12,7 +12,7 @@ related:
 ---
 # Advanced RPC
 
-This page explains the WAMP Advanced Profile RPC features that Bondy implements, and the Bondy-specific options that extend them. For the full list of features Bondy announces and implements, see [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
+This page explains the WAMP Advanced Profile RPC features that Bondy Connect implements, and the Bondy-specific options that extend them. For the full list of features Bondy Connect announces and implements, see [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
 
 ## Call Cancelling
 
@@ -98,13 +98,13 @@ bondy_connect_client:cancel(Conn, Token, killnowait).
 
 :::
 
-Bondy handles each mode as follows:
+Bondy Connect handles each mode as follows:
 
-- **`skip`** (the default when `mode` is absent): Bondy answers the caller at once with `wamp.error.canceled` and does not send `INTERRUPT` to the callee. The callee keeps working; Bondy discards its result when it arrives.
-- **`kill`**: Bondy sends `INTERRUPT` to the callee and does not answer the caller itself. The callee's response settles the call. That response is normally an `ERROR`, but it can be a `RESULT` if the callee finished first.
-- **`killnowait`**: Bondy answers the caller at once with `wamp.error.canceled` and sends `INTERRUPT` to the callee. Bondy discards any later response from the callee.
+- **`skip`** (the default when `mode` is absent): Bondy Connect answers the caller at once with `wamp.error.canceled` and does not send `INTERRUPT` to the callee. The callee keeps working; Bondy Connect discards its result when it arrives.
+- **`kill`**: Bondy Connect sends `INTERRUPT` to the callee and does not answer the caller itself. The callee's response settles the call. That response is normally an `ERROR`, but it can be a `RESULT` if the callee finished first.
+- **`killnowait`**: Bondy Connect answers the caller at once with `wamp.error.canceled` and sends `INTERRUPT` to the callee. Bondy Connect discards any later response from the callee.
 
-The caller must be authorized for the `wamp.cancel` action on the procedure. Bondy sends `INTERRUPT` only to a callee that announced `call_canceling` in `HELLO`. For any other callee, `kill` and `killnowait` act as `skip`, whether the callee runs on the caller's node or on another. A session obtains `call_canceling` only when its `HELLO` announces it.
+The caller must be authorized for the `wamp.cancel` action on the procedure. Bondy Connect sends `INTERRUPT` only to a callee that announced `call_canceling` in `HELLO`. For any other callee, `kill` and `killnowait` act as `skip`, whether the callee runs on the caller's node or on another. A session obtains `call_canceling` only when its `HELLO` announces it.
 
 ### Handling Cancellation in Callee
 
@@ -223,13 +223,13 @@ end.
 
 ## Call Timeouts
 
-A call timeout bounds how long a caller waits for a result. Bondy enforces it in the router: when the time is up, Bondy sends the caller an `ERROR` with `wamp.error.timeout`. Bondy does not send `INTERRUPT` to the callee, and it discards any result the callee sends later.
+A call timeout bounds how long a caller waits for a result. Bondy Connect enforces it in the router: when the time is up, Bondy Connect sends the caller an `ERROR` with `wamp.error.timeout`. Bondy Connect does not send `INTERRUPT` to the callee, and it discards any result the callee sends later.
 
-Bondy never runs a call without a limit. The WAMP specification reads a missing or zero `timeout` as "no timeout"; Bondy reads them this way:
+Bondy Connect never runs a call without a limit. The WAMP specification reads a missing or zero `timeout` as "no timeout"; Bondy Connect reads them this way:
 
-- `timeout` absent: Bondy uses [`wamp.call_timeout`](/connect/reference/configuration/wamp#wamp.call_timeout), 30 seconds by default.
-- `timeout` set to `0`: Bondy uses [`wamp.max_call_timeout`](/connect/reference/configuration/wamp#wamp.max_call_timeout), 10 minutes by default.
-- `timeout` greater than `0`: Bondy uses that value.
+- `timeout` absent: Bondy Connect uses [`wamp.call_timeout`](/connect/reference/configuration/wamp#wamp.call_timeout), 30 seconds by default.
+- `timeout` set to `0`: Bondy Connect uses [`wamp.max_call_timeout`](/connect/reference/configuration/wamp#wamp.max_call_timeout), 10 minutes by default.
+- `timeout` greater than `0`: Bondy Connect uses that value.
 
 ### Basic Timeout
 
@@ -402,20 +402,20 @@ end.
 
 ## Call Trust Levels
 
-Bondy does not implement call trust levels. See [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
+Bondy Connect does not implement call trust levels. See [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
 
 ## Caller Identification
 
 Caller identification lets a callee know who is calling its procedure, for audit logging, rate limiting, or checks beyond RBAC.
 
-### What Bondy Discloses
+### What Bondy Connect Discloses
 
-When Bondy discloses the caller, it adds these attributes to `INVOCATION.Details`:
+When Bondy Connect discloses the caller, it adds these attributes to `INVOCATION.Details`:
 
 - `caller` — the caller's session ID.
 - `caller_authid` — the caller's authentication ID.
 - `caller_authrole` — the caller's authentication role. Absent when the caller's session has no role.
-- `_caller_guid` — the caller's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the caller's `WELCOME`. This is a Bondy extension.
+- `_caller_guid` — the caller's session identifier that is unique in the cluster, the value of `authextra.session_guid` in the caller's `WELCOME`. This is a Bondy Connect extension.
 
 ::: code-group sdk
 
@@ -470,9 +470,9 @@ end,
 
 :::
 
-### When Bondy Discloses the Caller
+### When Bondy Connect Discloses the Caller
 
-Two options govern disclosure: `disclose_caller` on the callee's `REGISTER`, and `disclose_me` on the caller's `CALL`. Both default to `true`. Bondy discloses the caller unless **both** are `false`. Either side alone can request disclosure; neither side alone can prevent it.
+Two options govern disclosure: `disclose_caller` on the callee's `REGISTER`, and `disclose_me` on the caller's `CALL`. Both default to `true`. Bondy Connect discloses the caller unless **both** are `false`. Either side alone can request disclosure; neither side alone can prevent it.
 
 ::: code-group sdk
 
@@ -495,9 +495,9 @@ bondy_connect_client:call(
 
 :::
 
-The WAMP specification makes disclosure opt-in. Bondy makes it opt-out.
+The WAMP specification makes disclosure opt-in. Bondy Connect makes it opt-out.
 
-Bondy never discloses a caller that is internal to Bondy itself.
+Bondy Connect never discloses a caller that is internal to Bondy Connect itself.
 
 ### Per-Caller Rate Limiting
 
@@ -621,7 +621,7 @@ Register procedures using URI patterns instead of exact URIs, enabling flexible,
 
 ### Prefix Matching
 
-Handle all procedures under a namespace. As in the WAMP specification, the pattern matches every procedure that starts with it, and the match does not stop at a URI component: `com.myapp.user` also matches `com.myapp.users_admin.delete`. End the pattern with a dot, as the examples do, to match the procedures below one component only. When a call matches several registrations, Bondy picks one as described in [Calls that match several registrations](/connect/reference/protocols/wamp#calls-that-match-several-registrations).
+Handle all procedures under a namespace. As in the WAMP specification, the pattern matches every procedure that starts with it, and the match does not stop at a URI component: `com.myapp.user` also matches `com.myapp.users_admin.delete`. End the pattern with a dot, as the examples do, to match the procedures below one component only. When a call matches several registrations, Bondy Connect picks one as described in [Calls that match several registrations](/connect/reference/protocols/wamp#calls-that-match-several-registrations).
 
 ::: code-group sdk
 
@@ -894,9 +894,9 @@ Multiple callees can register the same procedure URI, enabling built-in load bal
 
 ### Invocation Policies
 
-The `invoke` option of `REGISTER` sets the invocation policy. Bondy accepts the five policies of the WAMP specification: `single`, `roundrobin`, `random`, `first` and `last`. When `invoke` is absent, the policy is `single`.
+The `invoke` option of `REGISTER` sets the invocation policy. Bondy Connect accepts the five policies of the WAMP specification: `single`, `roundrobin`, `random`, `first` and `last`. When `invoke` is absent, the policy is `single`.
 
-A registration with a policy other than `single` requires the callee to announce `shared_registration` in `HELLO`. The first registration of a URI fixes its policy. Bondy refuses a later registration of the same URI with `wamp.error.procedure_already_exists` when the existing policy is `single`, or when the later registration asks for a different policy. A node checks and records each registration in one step, so when two callees on the same node register a URI with `single` at the same time, exactly one succeeds.
+A registration with a policy other than `single` requires the callee to announce `shared_registration` in `HELLO`. The first registration of a URI fixes its policy. Bondy Connect refuses a later registration of the same URI with `wamp.error.procedure_already_exists` when the existing policy is `single`, or when the later registration asks for a different policy. A node checks and records each registration in one step, so when two callees on the same node register a URI with `single` at the same time, exactly one succeeds.
 
 ::: code-group sdk
 
@@ -1036,7 +1036,7 @@ RoundRobin = #{invoke => <<"roundrobin">>},
 
 :::
 
-Each Bondy node keeps its own round-robin position; Bondy does not replicate load-balancing state across the cluster. When callers are connected to several nodes, the rotation holds per node, not cluster-wide.
+Each Bondy Connect node keeps its own round-robin position; Bondy Connect does not replicate load-balancing state across the cluster. When callers are connected to several nodes, the rotation holds per node, not cluster-wide.
 
 ### Primary/Backup Pattern
 
@@ -1120,7 +1120,7 @@ wampy.register('com.myapp.api.process', {
 
 ### Automatic Failover
 
-When a callee disconnects, Bondy automatically removes its registration:
+When a callee disconnects, Bondy Connect automatically removes its registration:
 
 ```javascript
 // Start with 3 instances handling calls
@@ -1131,7 +1131,7 @@ When a callee disconnects, Bondy automatically removes its registration:
 // Bondy includes Instance 4 in distribution
 ```
 
-No manual intervention required—the router adapts automatically. A call the departing instance was still handling fails with `wamp.error.canceled`, unless Bondy routes it again because it set `CALL.Options._retries` and the registration is idempotent.
+No manual intervention required—the router adapts automatically. A call the departing instance was still handling fails with `wamp.error.canceled`, unless Bondy Connect routes it again because it set `CALL.Options._retries` and the registration is idempotent.
 
 ### Use Cases
 
@@ -1143,11 +1143,11 @@ No manual intervention required—the router adapts automatically. A call the de
 
 ## Sharded Registrations
 
-Bondy does not implement WAMP sharded registration. See [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1). To send all calls with the same key to the same callee of a shared registration, use the Bondy [partitioned call](#partitioned-calls) extension.
+Bondy Connect does not implement WAMP sharded registration. See [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1). To send all calls with the same key to the same callee of a shared registration, use the Bondy Connect [partitioned call](#partitioned-calls) extension.
 
 ## Payload Passthru Mode
 
-In Payload Passthru Mode the payload is opaque to Bondy. The caller packs the whole payload into one binary, already serialized and possibly encrypted, and Bondy routes it to the callee without reading it. The router never needs the keys or the serializer, so end-to-end encryption between caller and callee is possible.
+In Payload Passthru Mode the payload is opaque to Bondy Connect. The caller packs the whole payload into one binary, already serialized and possibly encrypted, and Bondy Connect routes it to the callee without reading it. The router never needs the keys or the serializer, so end-to-end encryption between caller and callee is possible.
 
 A message is in Payload Passthru Mode when its options carry `ppt_scheme`. Four options describe the payload:
 
@@ -1171,13 +1171,13 @@ wampy.call('com.myapp.process_video_frame', [encryptedFrame], {
 
 :::
 
-Bondy copies the `ppt_*` options of a `CALL` into `INVOCATION.Details`, and the options of a `YIELD` into `RESULT.Details`, so the receiving peer knows how to decode the payload.
+Bondy Connect copies the `ppt_*` options of a `CALL` into `INVOCATION.Details`, and the options of a `YIELD` into `RESULT.Details`, so the receiving peer knows how to decode the payload.
 
 The mode constrains the message:
 
 - The payload must be a single binary positional argument, or no payload at all. A message in Payload Passthru Mode with keyword arguments, or with any other arguments, is invalid.
-- Bondy cannot read the payload, so it cannot serve a `CALL` in this mode to a procedure that Bondy implements itself. It refuses such a call with `wamp.error.invalid_argument`.
-- An `ERROR` that Bondy raises itself, such as an authorization refusal, carries no `ppt_*` details, because it has no opaque payload.
+- Bondy Connect cannot read the payload, so it cannot serve a `CALL` in this mode to a procedure that Bondy Connect implements itself. It refuses such a call with `wamp.error.invalid_argument`.
+- An `ERROR` that Bondy Connect raises itself, such as an authorization refusal, carries no `ppt_*` details, because it has no opaque payload.
 
 See [Payload Passthru Mode](/connect/reference/serialization#payload-passthru-mode) in the serialization reference.
 
@@ -1185,7 +1185,7 @@ See [Payload Passthru Mode](/connect/reference/serialization#payload-passthru-mo
 
 Stream results from procedures back to callers incrementally, so a long-running operation can report partial output before its final result — paging a large result set, streaming file chunks, or reporting progress on a long computation.
 
-Bondy always offers the feature; it has no configuration setting. It negotiates end to end: it activates only when the caller announced `progressive_call_results` in `HELLO` and the callee announced both `progressive_call_results` and `call_canceling`. The specification requires a callee that supports progressive results to support call canceling, so that Bondy can interrupt it when its caller leaves. If either side didn't opt in, the option is silently removed — the callee sees a plain invocation, replies once, and the caller gets a single final result. Degradation is silent by design; the call still succeeds.
+Bondy Connect always offers the feature; it has no configuration setting. It negotiates end to end: it activates only when the caller announced `progressive_call_results` in `HELLO` and the callee announced both `progressive_call_results` and `call_canceling`. The specification requires a callee that supports progressive results to support call canceling, so that Bondy Connect can interrupt it when its caller leaves. If either side didn't opt in, the option is silently removed — the callee sees a plain invocation, replies once, and the caller gets a single final result. Degradation is silent by design; the call still succeeds.
 
 Callees send partial results:
 
@@ -1292,7 +1292,7 @@ Receive().
 
 :::
 
-This holds across the cluster too: when caller and callee are on different nodes, progressive results are relayed between nodes and still arrive in yield order. `CALL.Options.timeout` is the inactivity window between results — each one restarts it — so a healthy, slowly-dripping stream is not cut off; the Bondy extension `CALL.Options._deadline` (milliseconds) additionally caps the whole call regardless of activity. Cancellation works mid-stream, including across nodes. See [Progressive Call Results](/connect/sdk/erlang/reference) in the `bondy_connect` reference for the Erlang API.
+This holds across the cluster too: when caller and callee are on different nodes, progressive results are relayed between nodes and still arrive in yield order. `CALL.Options.timeout` is the inactivity window between results — each one restarts it — so a healthy, slowly-dripping stream is not cut off; the Bondy Connect extension `CALL.Options._deadline` (milliseconds) additionally caps the whole call regardless of activity. Cancellation works mid-stream, including across nodes. See [Progressive Call Results](/connect/sdk/erlang/reference) in the `bondy_connect` reference for the Erlang API.
 
 ### Use Cases
 
@@ -1305,7 +1305,7 @@ This holds across the cluster too: when caller and callee are on different nodes
 
 The mirror image of progressive results: stream a call's **arguments** from caller to callee in successive chunks under one request, so a caller can send a large payload — a file upload, a client-side stream — without buffering it whole before the call.
 
-Bondy always offers the feature; it has no configuration setting. Unlike progressive results, this is **not** silently downgraded: because the caller has already begun streaming, the call fails outright rather than being reinterpreted as a plain call. A progressive `CALL` from a caller that didn't announce `progressive_call_invocations` in `HELLO` is a protocol error: Bondy aborts the caller's session with `wamp.error.protocol_violation`. A caller that announced the feature must number its requests in sequence, as WAMP requires: Bondy aborts its session on a `CALL` whose request id skips ahead or reuses the id of a live call to the same procedure that is not a progressive call, and discards a chunk that arrives after its call has completed or that names another procedure. The first chunk's options apply to the whole stream, and the first chunk is the only one authorized: a permission revoked during a stream refuses the caller's next call, not the open stream. A callee supports the feature only if it announced both `progressive_call_invocations` and `call_canceling`; a call to any other callee, or to a `wamp.*` or `bondy.*` procedure, gets `wamp.error.feature_not_supported`.
+Bondy Connect always offers the feature; it has no configuration setting. Unlike progressive results, this is **not** silently downgraded: because the caller has already begun streaming, the call fails outright rather than being reinterpreted as a plain call. A progressive `CALL` from a caller that didn't announce `progressive_call_invocations` in `HELLO` is a protocol error: Bondy Connect aborts the caller's session with `wamp.error.protocol_violation`. A caller that announced the feature must number its requests in sequence, as WAMP requires: Bondy Connect aborts its session on a `CALL` whose request id skips ahead or reuses the id of a live call to the same procedure that is not a progressive call, and discards a chunk that arrives after its call has completed or that names another procedure. The first chunk's options apply to the whole stream, and the first chunk is the only one authorized: a permission revoked during a stream refuses the caller's next call, not the open stream. A callee supports the feature only if it announced both `progressive_call_invocations` and `call_canceling`; a call to any other callee, or to a `wamp.*` or `bondy.*` procedure, gets `wamp.error.feature_not_supported`.
 
 Callers send arguments progressively, reusing one request across chunks:
 
@@ -1407,7 +1407,7 @@ end,
 Chunks reach the callee in send order, including across cluster nodes and to a callee behind a bridge relay that ends on the caller's router. Timeout and cancellation semantics match progressive results: `CALL.Options.timeout` is the inactivity window between chunks, `CALL.Options._deadline` caps the whole call, and cancelling mid-stream works across nodes. See [Progressive Call Invocations](/connect/sdk/erlang/reference) in the `bondy_connect` reference for the Erlang API, including the exact `call_stream/5`/`send_input/4`/`finish_input/4` client functions.
 
 ::: warning Mixed-version clusters
-Use either feature only once every node in the cluster runs a Bondy release that implements it — a node running an older release settles a call on its first progressive result (or cannot continue a caller's argument stream), truncating it.
+Use either feature only once every node in the cluster runs a Bondy Connect release that implements it — a node running an older release settles a call on its first progressive result (or cannot continue a caller's argument stream), truncating it.
 :::
 
 ### Use Cases
@@ -1419,16 +1419,16 @@ Use either feature only once every node in the cluster runs a Bondy release that
 
 ## Procedure Reflection
 
-Procedure reflection lets a client discover which procedures exist on a realm and how to call them. Bondy answers four reflection procedures:
+Procedure reflection lets a client discover which procedures exist on a realm and how to call them. Bondy Connect answers four reflection procedures:
 
 - `wamp.reflection.procedure.list` and `wamp.reflection.procedure.describe`
 - `wamp.reflection.error.list` and `wamp.reflection.error.describe`
 
-The answers come from the interface metadata store, not from the live registrations, so a procedure is described whether or not a callee currently serves it. Bondy filters procedure results by what the calling client is authorized to call or register. See [Interface Metadata & Reflection](/connect/reference/wamp_api/interface).
+The answers come from the interface metadata store, not from the live registrations, so a procedure is described whether or not a callee currently serves it. Bondy Connect filters procedure results by what the calling client is authorized to call or register. See [Interface Metadata & Reflection](/connect/reference/wamp_api/interface).
 
-## Bondy Extensions
+## Bondy Connect Extensions
 
-Bondy accepts the following options in addition to those of the WAMP specification. They are specific to Bondy.
+Bondy Connect accepts the following options in addition to those of the WAMP specification. They are specific to Bondy Connect.
 
 ### Call Deadline
 
@@ -1458,14 +1458,14 @@ wampy.call('com.myapp.large_query', [query], {
 
 ### Call Retries
 
-`CALL.Options._retries` asks Bondy to try a call again when it got no answer. Its value is a positive integer: the number of attempts Bondy can add after the first. Any other value is ignored, and Bondy does not retry the call.
+`CALL.Options._retries` asks Bondy Connect to try a call again when it got no answer. Its value is a positive integer: the number of attempts Bondy Connect can add after the first. Any other value is ignored, and Bondy Connect does not retry the call.
 
-Bondy retries a call in two cases:
+Bondy Connect retries a call in two cases:
 
-- The callee did not answer before the call timeout, or its session ended while it held the invocation. Bondy retries only when the registration set `REGISTER.Options._idempotent` to `true`, because the callee might have run the call already.
-- No callee was registered for the procedure. No callee ran the call, so the registration need not be idempotent. Bondy waits for a registration, and backs off between attempts.
+- The callee did not answer before the call timeout, or its session ended while it held the invocation. Bondy Connect retries only when the registration set `REGISTER.Options._idempotent` to `true`, because the callee might have run the call already.
+- No callee was registered for the procedure. No callee ran the call, so the registration need not be idempotent. Bondy Connect waits for a registration, and backs off between attempts.
 
-Each attempt counts against `_retries`. Bondy starts no attempt after the call's `_deadline`. Without a `_deadline`, a call can last `_retries + 1` call timeouts. Bondy does not retry a progressive call, in either direction, because the caller may already hold part of its results.
+Each attempt counts against `_retries`. Bondy Connect starts no attempt after the call's `_deadline`. Without a `_deadline`, a call can last `_retries + 1` call timeouts. Bondy Connect does not retry a progressive call, in either direction, because the caller may already hold part of its results.
 
 ::: code-group sdk
 
@@ -1507,11 +1507,11 @@ A retry selects a callee from what the caller's node knows when the attempt star
 
 ### Cluster Failover
 
-`CALL.Options._routing_max_candidates` sets how many distinct cluster nodes Bondy routes a call to. Its default is `2`: the node Bondy selects first, and one more.
+`CALL.Options._routing_max_candidates` sets how many distinct cluster nodes Bondy Connect routes a call to. Its default is `2`: the node Bondy Connect selects first, and one more.
 
 When the callee is on another node, the caller's node forwards the call there, and that node selects the callee among its own registrations. The caller's node can be wrong about that node: the callee might have left a moment ago. In that case the node answers with a miss, and the caller's node selects again among the nodes it has not tried.
 
-A miss happens before Bondy sends any `INVOCATION`, so moving the call cannot run the procedure twice. That is why failover between nodes needs neither `_retries` nor `_idempotent`, and why Bondy does it by default. The attempts share one call timeout: trying a second node does not give the call more time.
+A miss happens before Bondy Connect sends any `INVOCATION`, so moving the call cannot run the procedure twice. That is why failover between nodes needs neither `_retries` nor `_idempotent`, and why Bondy Connect does it by default. The attempts share one call timeout: trying a second node does not give the call more time.
 
 ::: code-group sdk
 
@@ -1532,7 +1532,7 @@ bondy_connect_client:call(
 
 :::
 
-When every node Bondy tries has no callee, the call fails with `wamp.error.no_eligible_callee`. Raise the value when several nodes can lose their callees at once, for example during a deployment that restarts callees node by node.
+When every node Bondy Connect tries has no callee, the call fails with `wamp.error.no_eligible_callee`. Raise the value when several nodes can lose their callees at once, for example during a deployment that restarts callees node by node.
 
 The [Call Routing and Retry Options](/connect/reference/protocols/wamp_call_options) reference gives the exact contract of each option in this section.
 
@@ -1560,7 +1560,7 @@ bondy_connect_client:call(
 
 :::
 
-Bondy maps the key to a callee with jump consistent hashing. The same key reaches the same callee as long as the set of callees does not change. A partitioned call overrides the registration's invocation policy for that call. Bondy refuses a partitioned call without `rkey` with `wamp.error.invalid_argument`.
+Bondy Connect maps the key to a callee with jump consistent hashing. The same key reaches the same callee as long as the set of callees does not change. A partitioned call overrides the registration's invocation policy for that call. Bondy Connect refuses a partitioned call without `rkey` with `wamp.error.invalid_argument`.
 
 Partitioning is a property of the call, not of the registration. `REGISTER.Options.invoke` accepts only the five WAMP invocation policies.
 
@@ -1715,7 +1715,7 @@ bondy_connect_client:register(Conn, <<"com.myapp.users.get">>, Handler).
 
 ### Opt Out of Caller Disclosure Deliberately
 
-Bondy discloses the caller by default. To keep a caller's identity from a callee, both sides must opt out:
+Bondy Connect discloses the caller by default. To keep a caller's identity from a callee, both sides must opt out:
 
 ::: code-group sdk
 
@@ -1750,7 +1750,7 @@ bondy_connect_client:call(
 
 ## Summary
 
-Bondy implements these advanced RPC features:
+Bondy Connect implements these advanced RPC features:
 
 - **Call cancelling** - Cancel in-flight operations
 - **Call timeouts** - Bound how long a caller waits
@@ -1761,6 +1761,6 @@ Bondy implements these advanced RPC features:
 - **Progressive call results** - Stream results to callers, when both peers announce the feature
 - **Progressive calls** - Stream arguments to callees, when both peers announce the feature
 - **Procedure reflection** - Discover the procedures of a realm
-- **Bondy extensions** - Call deadlines, call retries and partitioned calls
+- **Bondy Connect extensions** - Call deadlines, call retries and partitioned calls
 
 For fundamental concepts, see [Routed RPC](/connect/concepts/wamp/rpc). For practical patterns, see [Beyond the Basics](/connect/concepts/wamp/beyond_the_basics).

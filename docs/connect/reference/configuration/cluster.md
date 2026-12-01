@@ -1,11 +1,11 @@
 # Cluster Configuration Reference
-Bondy configuration options controlling cluster formation including automatic peer discovery and performance options.
+Bondy Connect configuration options controlling cluster formation including automatic peer discovery and performance options.
 
 ## Enabling clustering
 
 @[config](cluster.enabled,on|off,on,v1.0.0)
 
-Whether the node clusters. Every part of Bondy that needs to know whether other members exist (compaction, reclamation, origin retirement and the authentication freshness fence) reads this setting rather than counting the members it can currently see.
+Whether the node clusters. Every part of Bondy Connect that needs to know whether other members exist (compaction, reclamation, origin retirement and the authentication freshness fence) reads this setting rather than counting the members it can currently see.
 
 With `on`, the node starts the cluster peer service and replicates its data to the other members through anti-entropy ([`db.oplog.aae`](/connect/reference/configuration/data_storage)).
 
@@ -17,7 +17,7 @@ With `off`, the node runs on its own:
 * compaction and reclamation run on the node's own history, since no other member can contradict it.
 
 ::: warning A single-node deployment must set `cluster.enabled = off`
-A node left on the default `on` with no other member does **not** behave as a single node. Bondy does not persist the cluster membership, so a member that has just restarted lists only itself until it rejoins; with clustering on, a membership of one is treated exactly like that restarted member, and it licenses nothing:
+A node left on the default `on` with no other member does **not** behave as a single node. Bondy Connect does not persist the cluster membership, so a member that has just restarted lists only itself until it rejoins; with clustering on, a membership of one is treated exactly like that restarted member, and it licenses nothing:
 
 * **authentication is refused.** Under the default [`db.oplog.aae.fence.on_isolation = refuse`](/connect/reference/configuration/data_storage), a node with no reachable peer is never certified fresh, so every authentication attempt, anonymous included, fails with `temporarily_unavailable`;
 * **history is never compacted and deleted data is never reclaimed.** Compaction, reclamation and origin retirement hold, and the node logs a rate-limited "GC stalled" warning with reason `no_members`.
@@ -78,9 +78,9 @@ cluster.listen_addresses = [fd00::1]:18086
 cluster.listen_addresses = [fd00::1]:18086, 192.168.50.174:18086
 ```
 
-A value that Bondy cannot read stops the start with a message that names the option. Examples are an address left empty by a stray comma, and an IPv6 address without brackets or without a port.
+A value that Bondy Connect cannot read stops the start with a message that names the option. Examples are an address left empty by a stray comma, and an IPv6 address without brackets or without a port.
 
-If this option is provided, Bondy will ignore [cluster.peer_ip](#cluster.peer_ip) and [cluster.peer_port](#cluster.peer_port) but notice that  [cluster.peer_port](#cluster.peer_port) might still be required for some discovery strategies used by [Peer Discovery](#peer-discovery) e.g. `dns` discovery which will only discover the peer IP addresses but not the ports in which they are listening.
+If this option is provided, Bondy Connect will ignore [cluster.peer_ip](#cluster.peer_ip) and [cluster.peer_port](#cluster.peer_port) but notice that  [cluster.peer_port](#cluster.peer_port) might still be required for some discovery strategies used by [Peer Discovery](#peer-discovery) e.g. `dns` discovery which will only discover the peer IP addresses but not the ports in which they are listening.
 
 #### Default
 If this option is missing, the IP Address will defaul to the value of [cluster.peer_ip](#cluster.peer_ip) option, unless is also missing, in which case the nodename's (`BONDY_ERL_NODENAME` environment variable) host part will be used to determine the IP address.
@@ -92,7 +92,7 @@ This option takes several values, so that the node can listen on several interfa
 
 However, normally you will use a single network interface. In that case, disable this option (by commenting it out in your `bondy.config` file) and set the `BONDY_ERL_NODENAME` environment variable using a fully-qualified host name e.g. `bondy@bondy1.mycluster.local`.
 
-Notice the [cluster.peer_port](#cluster.peer_port) might still be required for other Bondy features. Check the option documentation.
+Notice the [cluster.peer_port](#cluster.peer_port) might still be required for other Bondy Connect features. Check the option documentation.
 :::
 
 @[config](cluster.peer_ip,ip_address,See&nbsp;below,v1.0.0-rc.4)
@@ -101,7 +101,7 @@ The IP address to use for the peer connection listener when option
 [cluster.listen_addresses](#cluster.listen_addresses) has not been defined.
 
 #### Default
-If a value is not defined (and [cluster.listen_addresses](#cluster.listen_addresses)) was not used, Bondy will attempt to resolve the IP address using the nodename (`BONDY_ERL_NODENAME` environment variable) by parsing the right the part to the `@` character in the nodename, and will default to `127.0.0.1` if it can't.
+If a value is not defined (and [cluster.listen_addresses](#cluster.listen_addresses)) was not used, Bondy Connect will attempt to resolve the IP address using the nodename (`BONDY_ERL_NODENAME` environment variable) by parsing the right the part to the `@` character in the nodename, and will default to `127.0.0.1` if it can't.
 
 
 @[config](cluster.peer_port,integer,18086,v0.8.5)
@@ -191,7 +191,7 @@ This channel is used to route RPC and PubSub requests across the cluster e.g. WA
 
 Cluster nodes talk to each other over the peer plane. The peer listener runs code for every peer it admits, and the peer plane carries replicated security state: users and their credentials, grants, and realm signing keys. Anyone who can connect to a listener that does not authenticate peers can run commands on the node.
 
-Bondy refuses to start a node whose peer listener admits peers that have not authenticated, when either of these holds:
+Bondy Connect refuses to start a node whose peer listener admits peers that have not authenticated, when either of these holds:
 
 * the peer listener binds an address that is not loopback. The address comes from [cluster.listen_addresses](#cluster.listen_addresses), from [cluster.peer_ip](#cluster.peer_ip), or from the host of the node name;
 * [cluster.peer_discovery.enabled](#cluster.peer_discovery.enabled) is `on`.
@@ -270,7 +270,7 @@ The option turned the refusal to start on an unauthenticated peer plane into a w
 
 @[config](cluster.tls.server.verify,verify_peer|verify_none,verify_none,v1.0.0-rc.1)
 
-Whether the server side of the cluster TLS connection verifies the peer's certificate against the configured CA. With `verify_peer` the node also refuses a peer that presents no certificate. Set `verify_peer` on both sides, with a private cluster CA, so that only your own nodes pass verification. Bondy does not check that the CA is private.
+Whether the server side of the cluster TLS connection verifies the peer's certificate against the configured CA. With `verify_peer` the node also refuses a peer that presents no certificate. Set `verify_peer` on both sides, with a private cluster CA, so that only your own nodes pass verification. Bondy Connect does not check that the CA is private.
 
 @[config](cluster.tls.client.verify,verify_peer|verify_none,verify_none,v1.0.0-rc.1)
 
@@ -366,12 +366,12 @@ See [Running a Cluster](/connect/guides/deployment/running_a_cluster) for a work
 
 @[config](cluster.peer_discovery.enabled,on|off,off,v0.8.6)
 
-Whether Bondy searches for peer nodes using the strategy configured below, and joins every peer a lookup reports. There is no separate join setting.
+Whether Bondy Connect searches for peer nodes using the strategy configured below, and joins every peer a lookup reports. There is no separate join setting.
 
 Discovery only adds members. A member that a later lookup stops reporting (a Kubernetes pod that is not Ready, for example) is not removed: a node leaves the cluster only through [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) or through its own shutdown when [cluster.automatic_leave](#cluster.automatic_leave) is on.
 
 ::: warning A discovering node requires authenticated peers
-When this setting is `on`, Bondy refuses to start unless the peer listener admits only authenticated peers: through [cluster.peer_auth.methods](#cluster.peer_auth.methods), or through TLS with `verify_peer` on both sides. See [Peer plane security](#peer-plane-security).
+When this setting is `on`, Bondy Connect refuses to start unless the peer listener admits only authenticated peers: through [cluster.peer_auth.methods](#cluster.peer_auth.methods), or through TLS with `verify_peer` on both sides. See [Peer plane security](#peer-plane-security).
 :::
 
 @[config](cluster.peer_discovery.type,dns&#124;list,N/A,v0.8.6)
@@ -382,7 +382,7 @@ Selects the discovery strategy: `dns` resolves peer addresses from a DNS record 
 
 How long the discovery agent waits after startup before its first lookup.
 
-Bondy keeps no cluster membership across a restart, so a restarted node that finds its peers through discovery reaches none before this delay has passed. Under the default [`db.oplog.aae.fence.on_isolation = refuse`](/connect/reference/configuration/data_storage), the node refuses new authentication until its first sync round with a peer, so this delay adds to the time it refuses.
+Bondy Connect keeps no cluster membership across a restart, so a restarted node that finds its peers through discovery reaches none before this delay has passed. Under the default [`db.oplog.aae.fence.on_isolation = refuse`](/connect/reference/configuration/data_storage), the node refuses new authentication until its first sync round with a peer, so this delay adds to the time it refuses.
 
 @[config](cluster.peer_discovery.polling_interval,duration_time_units,10s,v0.8.6)
 
@@ -411,7 +411,7 @@ cluster.peer_discovery.config.addresses.1 = bondy1@10.0.0.1:18086
 cluster.peer_discovery.config.addresses.2 = bondy2@10.0.0.2:18086
 ```
 
-Give each item a name of its own, such as `1` and `2`. Two lines with the same name are one key, and Bondy then reads only the last of them.
+Give each item a name of its own, such as `1` and `2`. Two lines with the same name are one key, and Bondy Connect then reads only the last of them.
 
 ```text
 # Wrong: Bondy reads only the second address.
@@ -443,11 +443,11 @@ The interval between anti-entropy exchange attempts in a Partisan broadcast grou
 
 @[config](cluster.automatic_leave,on|off,off,v1.0.0-rc.1)
 
-Defines whether a Bondy node performs a cluster leave operation
+Defines whether a Bondy Connect node performs a cluster leave operation
 automatically when it is being shutdown.
 
 ::: warning
 A node started with `automatic_leave = on` leaves the cluster on **every** graceful shutdown, including a routine restart, and it does so without the safety check that [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) performs (that every remaining member is reachable and ready). A node that has left must rejoin, and if it truncated history while it was out it must first be emptied (see [Enabling clustering](#enabling-clustering)). The value is read when the node starts.
 
-Keep it `off` for a Kubernetes StatefulSet, or any node that restarts with its data directory. With `on`, each routine restart returns a node that has left while still holding its data, which is the return the joining rule forbids. Bondy does not check the rule, and a return that breaks it can leave the node and the cluster refusing each other's snapshots. Turn it on only for a node you are decommissioning.
+Keep it `off` for a Kubernetes StatefulSet, or any node that restarts with its data directory. With `on`, each routine restart returns a node that has left while still holding its data, which is the return the joining rule forbids. Bondy Connect does not check the rule, and a return that breaks it can leave the node and the cluster refusing each other's snapshots. Turn it on only for a node you are decommissioning.
 :::

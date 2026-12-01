@@ -18,9 +18,9 @@ This guide walks through common CORS and HTTP security header configurations for
 
 ## Background
 
-When a browser-based application (SPA, mobile web, etc.) makes requests to Bondy from a different origin, the browser enforces the [CORS policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS). Without the right CORS headers, the browser blocks the response.
+When a browser-based application (SPA, mobile web, etc.) makes requests to Bondy Connect from a different origin, the browser enforces the [CORS policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS). Without the right CORS headers, the browser blocks the response.
 
-Bondy configures CORS and security headers at the **listener level** in `bondy.conf`, under `listeners.<name>.cors.*` and `listeners.<name>.security_headers.*`. Every endpoint served by that listener (API Gateway routes, SSE/long-poll WAMP transports, OIDC login/callback, OAuth2 token endpoints) inherits the same CORS policy. The examples below use listeners named `public_http` and `public_https` — substitute the names your [listener inventory](/connect/reference/configuration/listeners) declares.
+Bondy Connect configures CORS and security headers at the **listener level** in `bondy.conf`, under `listeners.<name>.cors.*` and `listeners.<name>.security_headers.*`. Every endpoint served by that listener (API Gateway routes, SSE/long-poll WAMP transports, OIDC login/callback, OAuth2 token endpoints) inherits the same CORS policy. The examples below use listeners named `public_http` and `public_https` — substitute the names your [listener inventory](/connect/reference/configuration/listeners) declares.
 
 ::: info
 See the [HTTP Security Headers Reference](/connect/reference/configuration/http_security_headers) for the complete list of configuration keys.
@@ -54,7 +54,7 @@ With this configuration:
 
 ## Scenario 3: Multiple frontend origins
 
-When several frontends share the same Bondy cluster:
+When several frontends share the same Bondy Connect cluster:
 
 ```
 listeners.public_https.cors.allowed_origins = https://app.example.com, https://admin.example.com, https://partner.example.com
@@ -86,13 +86,13 @@ The exact requesting origin is always reflected back in the `Access-Control-Allo
 
 ## Scenario 5: Same-origin (auto mode)
 
-If your frontend is served from the same domain as Bondy (e.g. via a reverse proxy), you can derive the origin automatically from the request:
+If your frontend is served from the same domain as Bondy Connect (e.g. via a reverse proxy), you can derive the origin automatically from the request:
 
 ```
 listeners.public_https.cors.allowed_origins = auto
 ```
 
-Bondy constructs the origin from `Scheme://Host[:Port]` of the incoming request (default ports 80 and 443 are omitted). This is equivalent to "same-origin only".
+Bondy Connect constructs the origin from `Scheme://Host[:Port]` of the incoming request (default ports 80 and 443 are omitted). This is equivalent to "same-origin only".
 
 ## Scenario 6: Per-endpoint overrides via API Gateway specs
 
@@ -132,7 +132,7 @@ When an API spec defines an `access-control-allow-origin` header, it takes prece
 
 ## Hardening security headers
 
-Beyond CORS, Bondy can set standard security response headers on every response. These are configured per-listener and address common findings from security scanners.
+Beyond CORS, Bondy Connect can set standard security response headers on every response. These are configured per-listener and address common findings from security scanners.
 
 ### Recommended production settings
 
@@ -153,7 +153,7 @@ listeners.public_https.security_headers.content_security_policy = default-src 's
 listeners.public_https.server_header = server
 ```
 
-The default `server_header` value, `bondy`, sends `bondy/<version>`. Bondy sends any other value as written, so a value without a version keeps the Bondy version out of responses. Do not leave the value empty. `bondy.conf` treats a key with no value as a syntax error, and the node does not start.
+The default `server_header` value, `bondy`, sends `bondy/<version>`. Bondy Connect sends any other value as written, so a value without a version keeps the Bondy Connect version out of responses. Do not leave the value empty. `bondy.conf` treats a key with no value as a syntax error, and the node does not start.
 
 ### Disabling individual headers
 

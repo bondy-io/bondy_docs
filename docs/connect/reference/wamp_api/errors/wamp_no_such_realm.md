@@ -2,7 +2,7 @@
 When the given realm uri does not exist.
 
 ## Description
-A procedure raises this error when the realm URI it was given names no realm. `details.realm_uri` holds that URI when Bondy knows it.
+A procedure raises this error when the realm URI it was given names no realm. `details.realm_uri` holds that URI when Bondy Connect knows it.
 
 ##### Positional Results
 <DataTreeView
@@ -33,7 +33,7 @@ A procedure raises this error when the realm URI it was given names no realm. `d
         },
         'details': {
             'type': 'object',
-            'description': 'Holds realm_uri, the URI that names no realm, when Bondy knows it. realm_uri also appears at the top level.'
+            'description': 'Holds realm_uri, the URI that names no realm, when Bondy Connect knows it. realm_uri also appears at the top level.'
         }
 	})"
 />

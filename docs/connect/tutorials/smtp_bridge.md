@@ -24,11 +24,11 @@ related:
 By the end of this tutorial you will publish a WAMP event and read the email it
 produced, in a browser, on your own machine. Nothing is sent to the internet.
 
-You need Docker and a Bondy node you can restart.
+You need Docker and a Bondy Connect node you can restart.
 
 ## 1. Start a mail server
 
-Bondy's repository ships a [Mailpit](https://mailpit.axllent.org/) stack for
+Bondy Connect's repository ships a [Mailpit](https://mailpit.axllent.org/) stack for
 exactly this. Mailpit speaks SMTP, keeps every message instead of delivering
 it, and shows them in a web UI.
 
@@ -62,7 +62,7 @@ mail.default_relay = local
 catcher and wrong for anything else — a real relay names the realms allowed to
 use it. A relay with no `realms` key admits the master realm only.
 
-Restart Bondy.
+Restart Bondy Connect.
 
 ## 3. Send one message by hand
 
@@ -92,7 +92,7 @@ const [result] = await session.call("bondy.mail.send", [{
 // { id: "bondy@127.0.0.1/3f9a…", status: "sent", ... }
 ```
 
-Mailpit shows one message with both a plain-text and an HTML part — Bondy built
+Mailpit shows one message with both a plain-text and an HTML part — Bondy Connect built
 a `multipart/alternative` because you supplied both bodies.
 
 Note what you did **not** write: a realm (taken from your session), a sender
@@ -144,7 +144,7 @@ to it — so whether an email is sent would depend on which node the publisher
 happened to connect to.
 :::
 
-Restart Bondy, then publish:
+Restart Bondy Connect, then publish:
 
 ```javascript
 session.publish("com.example.user.registered", [], {
@@ -176,7 +176,7 @@ half-rendered email is worse than none.
 
 This is the claim the design exists to make, and you can check it.
 
-Stop Mailpit while leaving Bondy running:
+Stop Mailpit while leaving Bondy Connect running:
 
 ```bash
 docker compose stop mailpit
@@ -188,7 +188,7 @@ calls keep returning. Each send fails, and after three consecutive failures
 (the default `mail.relay.$name.health.failure_threshold`) the relay is marked
 down and raises the `mail_relay_down` alarm. A relay that stays down keeps
 taking messages into its queue. When the queue holds
-`mail.relay.$name.queue.max_size` messages (1000 by default), Bondy refuses
+`mail.relay.$name.queue.max_size` messages (1000 by default), Bondy Connect refuses
 further sends with
 [`bondy.error.mail_queue_full`](/connect/reference/wamp_api/errors/mail_queue_full).
 

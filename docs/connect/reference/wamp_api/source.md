@@ -5,16 +5,16 @@ outline: [2,3]
 Source is an access control rule used to restrict access based for a user based on the combination of the incoming IP address (CIDR masks) and the authentication method being used.
 
 ## Description
-While user management enables you to control authorization with regard to users, security sources provide you with an interface for managing means of authentication. If you create users and grant them access to some or all of Bondy's functionality, you will then need to define security sources required for authentication.
+While user management enables you to control authorization with regard to users, security sources provide you with an interface for managing means of authentication. If you create users and grant them access to some or all of Bondy Connect's functionality, you will then need to define security sources required for authentication.
 
-Sources are used to define authentication mechanisms. A user cannot be authenticated to Bondy until one or more sources are assigned to it.
+Sources are used to define authentication mechanisms. A user cannot be authenticated to Bondy Connect until one or more sources are assigned to it.
 
-Bondy security sources may be applied to a specific user, multiple users, or all users (using the keyword `all`).
+Bondy Connect security sources may be applied to a specific user, multiple users, or all users (using the keyword `all`).
 
 <RbacDiagram />
 
 ### Authentication Methods
-Bondy provides various methods of authentication (called `authmethods` in WAMP).
+Bondy Connect provides various methods of authentication (called `authmethods` in WAMP).
 
 #### anonymous
 Anonymous authentication allows establishing a session without prompting the user for a username or credentials.
@@ -47,14 +47,14 @@ With OAuth2-based authentication, the client needs to present the router an auth
 ::: warning Important
 A token request authenticates the resource owner, and the API client, with the `password` method. A user who obtains OAuth2 tokens therefore needs two sources: one for `password` and one for `oauth2`. See [Protecting an HTTP API with OAuth2](/connect/guides/security/protecting_an_http_api).
 
-Obtaining an OAuth2 token requires the use of HTTP (Bondy HTTP Gateway). If you are using WAMP mainly, just use [`ticket`](#ticket)
+Obtaining an OAuth2 token requires the use of HTTP (Bondy Connect HTTP Gateway). If you are using WAMP mainly, just use [`ticket`](#ticket)
 :::
 
 #### cookie
 With cookie-based authentication, the client presents the ticket cookie that the [OIDC](/connect/concepts/oidc_authentication) authorization code flow sets. No challenge is issued.
 
 ::: warning Important
-Sources apply to an OIDC user whether or not Bondy holds a user record for them. A user without a record, because the provider does not set `auto_provision`, is matched only by sources assigned to `all` and by the prototype realm's `all` sources. A source that names users requires those users to exist.
+Sources apply to an OIDC user whether or not Bondy Connect holds a user record for them. A user without a record, because the provider does not set `auto_provision`, is matched only by sources assigned to `all` and by the prototype realm's `all` sources. A source that names users requires those users to exist.
 :::
 
 
@@ -62,7 +62,7 @@ Sources apply to an OIDC user whether or not Bondy holds a user record for them.
 
 As mentioned before, when managing security sources you always have the option of applying a source to either a single user, multiple users, or all users. If specific users and `all` have no sources in common, this presents no difficulty.
 
-When several sources match a user connecting from an address, **every matching source counts**: a user-specific source does not hide a source assigned to `all`. Bondy takes the methods named by all matching sources, keeps those the realm allows, and drops any the user cannot satisfy (for example `cryptosign` for a user with no `authorized_keys`). The client may use any method left. Take this example, in which a `cryptosign` source is assigned to `all` and a `wampcra` source is assigned to `alice`:
+When several sources match a user connecting from an address, **every matching source counts**: a user-specific source does not hide a source assigned to `all`. Bondy Connect takes the methods named by all matching sources, keeps those the realm allows, and drops any the user cannot satisfy (for example `cryptosign` for a user with no `authorized_keys`). The client may use any method left. Take this example, in which a `cryptosign` source is assigned to `all` and a `wampcra` source is assigned to `alice`:
 
 ```json
 {
@@ -105,7 +105,7 @@ The representation of the source returned by the read or write operations e.g. `
 |[List all sources from a realm](#list-all-sources-from-a-realm)|`bondy.source.list`|
 |[Find sources from a realm](#find-sources-from-a-realm)|`bondy.source.match`|
 
-Bondy does not publish an event when a source is added or removed.
+Bondy Connect does not publish an event when a source is added or removed.
 
 ## Creating and removing
 
@@ -135,7 +135,7 @@ None.
 * [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid.
-* [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when a username in `usernames` does not exist. `details.usernames` names it. Before 1.3.0, Bondy returned `bondy.error.internal_error`.
+* [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when a username in `usernames` does not exist. `details.usernames` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 
 #### Examples
@@ -231,7 +231,7 @@ call bondy.source.delete \
 #### bondy.source.get(realm_uri, username, cidr) -> source() {.wamp-procedure}
 
 ::: warning Deprecated
-Bondy does not serve this procedure. A call to it, or to its legacy alias `bondy.security.find_source`, fails with [`bondy.error.deprecated_procedure`](/connect/reference/wamp_api/errors/deprecated_procedure).
+Bondy Connect does not serve this procedure. A call to it, or to its legacy alias `bondy.security.find_source`, fails with [`bondy.error.deprecated_procedure`](/connect/reference/wamp_api/errors/deprecated_procedure).
 
 Use [bondy.source.match](#find-sources-from-a-realm) to get the sources that apply to a user, or [bondy.source.list](#list-all-sources-from-a-realm) to get every source of a realm.
 :::
@@ -303,7 +303,7 @@ Returns the sources that apply to `username` in the realm: the user's own source
 #### Call
 
 ##### Positional Args
-The procedure takes the realm URI, a username and an optional IP address. The realm URI is required. Bondy does not default it to the caller's realm, because the procedure also takes an optional trailing argument. A session outside the master realm can match only in its own realm.
+The procedure takes the realm URI, a username and an optional IP address. The realm URI is required. Bondy Connect does not default it to the caller's realm, because the procedure also takes an optional trailing argument. A session outside the master realm can match only in its own realm.
 
 <DataTreeView
 	:maxDepth="10"
