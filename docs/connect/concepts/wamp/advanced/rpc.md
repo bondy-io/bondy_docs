@@ -12,7 +12,7 @@ related:
 ---
 # Advanced RPC
 
-This page explains the WAMP Advanced Profile RPC features that Bondy Connect implements, and the Bondy-specific options that extend them. For the full list of features Bondy Connect announces and implements, see [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
+This page explains the WAMP Advanced Profile RPC features that Bondy Connect implements, and the Bondy Connect-specific options that extend them. For the full list of features Bondy Connect announces and implements, see [WAMP protocol support](/connect/reference/protocols/wamp#routed-rpc-1).
 
 ## Call Cancelling
 

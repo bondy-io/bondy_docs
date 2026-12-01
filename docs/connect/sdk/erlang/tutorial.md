@@ -55,7 +55,7 @@ It is an ordinary OTP application, so start it (and the applications it depends 
 {ok, _} = application:ensure_all_started(bondy_connect_sdk).
 ```
 
-## Step 2 — Connect to Bondy Connect
+## Step 2 — Connect to the router
 
 `connect/1` takes a **spec** map describing the transport, the realm, and how to authenticate. It blocks until the WAMP session is established (handshake and authentication) and hands back an opaque connection handle.
 

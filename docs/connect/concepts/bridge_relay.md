@@ -16,7 +16,7 @@ related:
 ---
 
 # Bondy Edge (Bridge Relay)
-A bridge relay connects one Bondy Connect node, as a client, to a remote Bondy Connect router — sharing a subset of a realm's procedures and topics over a single dedicated connection, without the two joining the same cluster. Running in this mode is what Bondy Connect calls **Bondy Edge**: a node placed at a network boundary (an office, a factory floor, a home) that extends a subset of a core deployment's routing to wherever it sits, while remaining administratively and operationally its own node.
+A bridge relay connects one Bondy Connect node, as a client, to a remote router — sharing a subset of a realm's procedures and topics over a single dedicated connection, without the two joining the same cluster. Running in this mode is what Bondy Connect calls **Bondy Edge**: a node placed at a network boundary (an office, a factory floor, a home) that extends a subset of a core deployment's routing to wherever it sits, while remaining administratively and operationally its own node.
 
 ## Why not just join the cluster?
 [Clustering](/connect/concepts/clustering) and a bridge relay solve different problems, and Bondy Connect keeps them as two entirely separate mechanisms rather than variations on one:

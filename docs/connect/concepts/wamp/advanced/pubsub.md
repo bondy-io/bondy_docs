@@ -41,7 +41,7 @@ ok = bondy_connect_client:publish(
 
 :::
 
-A retained event lives until it is replaced or expires. The publisher sets its lifetime in seconds with the Bondy-specific `_retained_ttl` option. Without it, Bondy Connect applies `wamp.message_retention.default_ttl`; a value of `0` means the event never expires. An event larger than `wamp.message_retention.max_message_size` is delivered to current subscribers but not retained. See [message retention](/connect/reference/configuration/wamp) for these settings.
+A retained event lives until it is replaced or expires. The publisher sets its lifetime in seconds with the Bondy Connect-specific `_retained_ttl` option. Without it, Bondy Connect applies `wamp.message_retention.default_ttl`; a value of `0` means the event never expires. An event larger than `wamp.message_retention.max_message_size` is delivered to current subscribers but not retained. See [message retention](/connect/reference/configuration/wamp) for these settings.
 
 ::: code-group sdk
 

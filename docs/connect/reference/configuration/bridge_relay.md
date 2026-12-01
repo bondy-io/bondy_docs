@@ -7,7 +7,7 @@ related:
 ---
 # Bridge Relay Configuration Reference
 
-A bridge relay (Bondy Edge) connects one Bondy Connect node, as a client, to a remote Bondy Connect router, sharing a subset of procedures and topics between the two over a dedicated connection — distinct from [cluster](/connect/reference/configuration/cluster) peer connections, which join nodes into the same cluster. Each bridge is named (`$name`) and configured independently; a node can run several bridges to several remote routers at once.
+A bridge relay (Bondy Edge) connects one Bondy Connect node, as a client, to a remote router, sharing a subset of procedures and topics between the two over a dedicated connection — distinct from [cluster](/connect/reference/configuration/cluster) peer connections, which join nodes into the same cluster. Each bridge is named (`$name`) and configured independently; a node can run several bridges to several remote routers at once.
 
 ## Enabling a bridge
 
@@ -17,7 +17,7 @@ Enables or disables the named bridge.
 
 @[config](bridge.$name.endpoint,string,'127.0.0.1:18092',v1.0.0-rc.1)
 
-The `host:port` of the remote Bondy Connect router's bridge relay listener (see [Accepting bridges](#accepting-bridges) below for the listener side).
+The `host:port` of the remote router's bridge relay listener (see [Accepting bridges](#accepting-bridges) below for the listener side).
 
 @[config](bridge.$name.transport,tcp&#124;tls,tcp,v1.0.0-rc.1)
 

@@ -94,7 +94,7 @@ Bondy Connect provides a comprehensive set of features for building scalable, re
 ## Integration & Interoperability
 
 ### Bridge Relay (Bondy Edge)
-- **Connect to a remote Bondy Connect router** - The edge dials out, so it needs no inbound port
+- **Connect to a remote router** - The edge dials out, so it needs no inbound port
 - **Selective sharing** - The edge proxies its registrations, and the events of the topics configured with `direction: out`, to the remote router
 - **Security sync** - The remote router syncs the bridged realm's security model to the edge
 - **Resilient** - Automatic reconnection with backoff

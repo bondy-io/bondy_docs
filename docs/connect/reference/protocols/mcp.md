@@ -112,7 +112,7 @@ A tool is a manifest entry of kind `tool`, backed by one exact-match WAMP proced
 |RBAC projection|Yes|A tool whose procedure the caller may not call is absent from `tools/list`, and calling it answers exactly as for a tool that does not exist.|
 |Tool `name`, `description`, `inputSchema`, `outputSchema`, `annotations`|Yes|A tool with no input schema advertises `{"type": "object"}`.|
 |Tool `title`, `icons`|No||
-|Content hash|Yes|Bondy-specific. Each tool carries `_meta."bondy:hash"`, the SHA-256 of its normative content.|
+|Content hash|Yes|Bondy Connect-specific. Each tool carries `_meta."bondy:hash"`, the SHA-256 of its normative content.|
 |`structuredContent` and `content`|Yes|A result carries both: `structuredContent` holds the WAMP result, and `content` holds one `text` item with the same value as JSON.|
 |Tool errors as results|Yes|A WAMP error becomes a result with `isError: true`. See [Tool results](#tool-results).|
 |Trace context in `_meta`|Yes|`traceparent`, `tracestate` and `baggage` in `params._meta` are forwarded to the WAMP call unchanged.|

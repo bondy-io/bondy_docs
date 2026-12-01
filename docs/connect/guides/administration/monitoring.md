@@ -115,7 +115,7 @@ Per-node router internals, WAMP session and messaging traffic, the HTTP API gate
 
 ### Bondy — Runtime / BEAM
 
-Per-node BEAM VM runtime: scheduler microstate-accounting breakdown, run queues, memory, process/port counts, garbage collection and I/O. Use this dashboard to tell a Bondy-level slowdown apart from a VM-level one (scheduler starvation, a long GC pause, memory pressure).
+Per-node BEAM VM runtime: scheduler microstate-accounting breakdown, run queues, memory, process/port counts, garbage collection and I/O. Use this dashboard to tell a Bondy Connect-level slowdown apart from a VM-level one (scheduler starvation, a long GC pause, memory pressure).
 
 ## Result
 

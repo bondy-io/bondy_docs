@@ -266,7 +266,7 @@ Bridges enable gradual migration and hybrid architectures.
 
 ### Bondy Edge (Bridge Relay)
 
-Connect one Bondy Connect node, as a client, to a remote Bondy Connect router — see [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay):
+Connect one Bondy Connect node, as a client, to a remote router — see [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay):
 - Share a subset of a realm's procedures and topics, without joining the remote's cluster
 - The edge always dials out, so it needs no inbound port open
 - Reconnects automatically on a network drop, with configurable backoff

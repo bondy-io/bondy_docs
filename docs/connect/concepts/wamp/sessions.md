@@ -55,7 +55,7 @@ Bondy Connect supports these authentication methods:
 - `cookie` - An HTTP cookie, for the HTTP transports
 - `trust` - An existing `authid` without credentials, restricted by sources
 
-See the [Glossary](/connect/reference/glossary) for each method, and [WAMP Compliance](/connect/reference/protocols/wamp#authentication) for which are Bondy-specific.
+See the [Glossary](/connect/reference/glossary) for each method, and [WAMP Compliance](/connect/reference/protocols/wamp#authentication) for which are Bondy Connect-specific.
 
 ### 3. Active Session
 

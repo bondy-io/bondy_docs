@@ -13,12 +13,12 @@ Each table has two status columns. **Announced** is what Bondy Connect states in
 |WebSocket transport|Yes||
 |RawSocket transport (TCP and TLS)|Yes|Also over a Unix domain socket listener. See [RawSocket message length](#rawsocket-message-length).|
 |HTTP long-poll transport|Yes|JSON only. See [WAMP HTTP Transports](/connect/concepts/http_transports).|
-|HTTP Server-Sent Events transport|Yes|JSON only. Bondy-specific; not part of the specification.|
+|HTTP Server-Sent Events transport|Yes|JSON only. Bondy Connect-specific; not part of the specification.|
 |Batched WebSocket transport|No|Bondy Connect does not select a batched subprotocol (`wamp.2.json.batched` and others). When the client also offers a subprotocol that is not batched, Bondy Connect selects that one. When the client offers batched subprotocols only, Bondy Connect refuses the upgrade with HTTP 400.|
 |JSON serialization|Yes|WebSocket subprotocol `wamp.2.json`; RawSocket serializer 1.|
 |MessagePack serialization|Yes|WebSocket subprotocol `wamp.2.msgpack`; RawSocket serializer 2.|
 |CBOR serialization|Yes|WebSocket subprotocol `wamp.2.cbor`; RawSocket serializer 3.|
-|Erlang term serialization|Yes|Bondy-specific. WebSocket subprotocol `wamp.2.erl`; RawSocket serializer set by [`wamp.serializers.erl`](/connect/reference/configuration/wamp#wamp.serializers.erl).|
+|Erlang term serialization|Yes|Bondy Connect-specific. WebSocket subprotocol `wamp.2.erl`; RawSocket serializer set by [`wamp.serializers.erl`](/connect/reference/configuration/wamp#wamp.serializers.erl).|
 |BERT serialization|No|Refused on every transport, because its decoder can create atoms before the session authenticates.|
 
 See [Serialization](/connect/reference/serialization) for how each serializer maps WAMP types.
@@ -78,9 +78,9 @@ The specification forbids the router to send such a message, and leaves the hand
 |`wamp-scram`|Yes|The router authenticates itself: `WELCOME.Details.authextra.verifier` carries `v=` followed by the Base64 text of the server signature. No channel binding.|
 |`cryptosign`|Yes|Bondy Connect authenticates the client. Bondy Connect does not authenticate itself to the client: the `CHALLENGE` carries no router signature and no router public key.|
 |`cookie`|Yes|Transport-level, for the HTTP transports.|
-|`trust`|Yes|Bondy-specific. Accepts an existing `authid` without credentials; restrict it with sources.|
-|`password`|Yes|Bondy-specific. Sends the password in clear text; use it only over TLS.|
-|`oauth2`|Yes|Bondy-specific.|
+|`trust`|Yes|Bondy Connect-specific. Accepts an existing `authid` without credentials; restrict it with sources.|
+|`password`|Yes|Bondy Connect-specific. Sends the password in clear text; use it only over TLS.|
+|`oauth2`|Yes|Bondy Connect-specific.|
 |`tls`|No|Listed by Bondy Connect, but has no implementation; a session that requests it is refused.|
 
 ### Publish/Subscribe

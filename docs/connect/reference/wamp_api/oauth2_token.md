@@ -118,7 +118,7 @@ curl --location --request POST 'http://localhost:18080/oauth/revoke' \
 
 OAuth2 tokens in Bondy Connect are JWTs (JSON Web Tokens) that contain:
 - **Standard JWT claims**: `iss`, `sub`, `aud`, `exp`, `iat`
-- **Bondy-specific claims**: User identity, realm information, and authorization scopes
+- **Bondy Connect-specific claims**: User identity, realm information, and authorization scopes
 
 The tokens are cryptographically signed and can be verified by the HTTP API Gateway.
 

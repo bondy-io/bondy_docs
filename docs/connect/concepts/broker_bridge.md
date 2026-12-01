@@ -25,7 +25,7 @@ Bondy Connect uses "bridge" for several distinct integrations, each in a differe
 |**Broker Bridge** (this page)|WAMP event out → external message broker, SMS, or email|
 |[HTTP Connector](/connect/concepts/http_connector)|WAMP call out → upstream HTTP/REST API|
 |[HTTP API Gateway](/connect/concepts/api_gateway)|Inbound HTTP request → WAMP call|
-|[Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay)|WAMP ↔ WAMP, between two Bondy Connect routers|
+|[Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay)|WAMP ↔ WAMP, between two routers|
 
 ## Five bridges, one mechanism
 Bondy Connect ships five bridge implementations, each a thin adapter around a specific external system:
@@ -64,4 +64,4 @@ A specification file is the normal way to define subscriptions, loaded once from
 - [Sending Email with the SMTP Bridge](/connect/tutorials/smtp_bridge) — a worked example against a local mail server.
 - [Kafka Bridge Tutorial](/connect/tutorials/kafka_bridge) — a worked example, including the specification file end to end.
 - [HTTP Connector](/connect/concepts/http_connector) — the equivalent bridge for outbound RPC calls rather than outbound events.
-- [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay) — bridging WAMP to WAMP, between two Bondy Connect routers.
+- [Bondy Edge (Bridge Relay)](/connect/concepts/bridge_relay) — bridging WAMP to WAMP, between two routers.

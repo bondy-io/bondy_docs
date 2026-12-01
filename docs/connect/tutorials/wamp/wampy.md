@@ -47,7 +47,7 @@ npm install wampy ws
 
 Wampy needs a WebSocket implementation handed to it explicitly when it runs outside a browser — that's what `ws` is for.
 
-## Step 2 — Connect to Bondy Connect
+## Step 2 — Connect to the router
 
 Start a Node shell in the same directory:
 

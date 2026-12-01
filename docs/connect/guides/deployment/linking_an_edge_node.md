@@ -21,7 +21,7 @@ related:
 
 # Linking an Edge Node to a Remote Router
 
-Link an edge node to a remote Bondy Connect router with a bridge relay: accept bridges
+Link an edge node to a remote router with a bridge relay: accept bridges
 on the remote router, configure the bridge on the edge, verify the link, and
 take it down again.
 

@@ -43,7 +43,7 @@ stated too.
 
 CORS headers are set on every response from a listener (not just `OPTIONS`
 preflight requests), so browsers can make cross-origin requests to
-Bondy-managed APIs, the WAMP HTTP transports (SSE, long-poll), OIDC
+Bondy Connect-managed APIs, the WAMP HTTP transports (SSE, long-poll), OIDC
 endpoints and OAuth2 token endpoints.
 
 @[config](listeners.$name.cors.enabled,on|off,on,v1.0.0)

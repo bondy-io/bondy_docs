@@ -359,7 +359,7 @@ A relay marked down also raises an alarm, visible as `bondy_alarm_active{alarm_i
 |---|---|---|
 | `erlang_vm_msacc_*_seconds_total` | Counter | Microstate-accounting scheduler time, one family per accounting state (`emulator`, `gc`, `gc_full`, `alloc`, `sleep`, `ets`, `nif`, `bif`, `send`, `check_io`, `port`, `aux`, `busy_wait`, `timers`, and so on), by scheduler. Requires `erlang:system_flag(microstate_accounting, true)`, which Bondy Connect enables at boot. |
 | `bondy_sysmon_events_total` | Counter | BEAM system-monitor events, by `type` (`long_gc`, `long_schedule`, `large_heap`, `busy_port`, `busy_dist_port`). |
-| `erlang_vm_memory_*`, `erlang_vm_statistics_*`, `erlang_vm_system_info_*` | Gauge / Counter | Standard Erlang VM metrics (memory by type, run queue, reductions, process/port/atom counts, scheduler counts) from the underlying `prometheus_erlang` VM collectors &mdash; not Bondy-specific, but exposed on the same endpoint. |
+| `erlang_vm_memory_*`, `erlang_vm_statistics_*`, `erlang_vm_system_info_*` | Gauge / Counter | Standard Erlang VM metrics (memory by type, run queue, reductions, process/port/atom counts, scheduler counts) from the underlying `prometheus_erlang` VM collectors &mdash; not Bondy Connect-specific, but exposed on the same endpoint. |
 
 ::: tip There is no WAMP metrics procedure
 Bondy Connect registers no `bondy.telemetry.metrics` procedure, so a call to it answers `wamp.error.no_such_procedure`. Metrics are exposed only over this Prometheus endpoint.
