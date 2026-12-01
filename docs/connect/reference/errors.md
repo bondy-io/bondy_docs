@@ -25,6 +25,13 @@ API Gateway response carries the same payload as its JSON body, with a status
 code derived from the same URI. Identifying a failure means the same thing on
 both transports.
 
+A WAMP `ABORT` that Bondy Connect sends carries the error's URI as its `Reason`
+and the whole payload below as its `Details`. There is one exception: when a
+field of a client's message fails validation, the `ABORT` has the reason
+`wamp.error.protocol_violation`, and its `Details` holds the result of the
+validation instead: `code` (such as `invalid_datatype`), `key` (the field),
+`value`, `message` and `description`.
+
 ## The error payload
 
 ```json

@@ -27,6 +27,8 @@ See [Serialization](/connect/reference/serialization) for how each serializer ma
 
 In the RawSocket handshake, each peer announces the largest message it accepts. This length is 2<sup>9+N</sup> octets, from 512 octets to 16 MiB. It applies to the TCP, TLS and Unix domain socket listeners. WebSocket and HTTP clients announce no length.
 
+The specification requires the third and fourth octets of the handshake to be zero. Bondy Connect does not check them: a handshake with other values in those octets succeeds. Its own reply sets them to zero.
+
 Bondy Connect replies with the client's length as its own limit, capped at 4 MiB, the limit of the other transports. When a client sends a message longer than that limit, Bondy Connect closes the connection without an `ABORT`.
 
 Bondy Connect never sends a client a message longer than the length the client announced. Bondy Connect measures each message after it serializes it, so the limit applies to the size in the client's serializer. When an outgoing message is too long, Bondy Connect does the following, and the connection stays open:
@@ -48,6 +50,7 @@ The specification forbids the router to send such a message, and leaves the hand
 |Closing the session and connection on a protocol error|Yes|See [Protocol errors](#protocol-errors).|
 |Validation of URIs and custom attribute keys|Yes||
 |Agent identification|Yes||
+|`WELCOME` details|Yes|Among other keys, `WELCOME.Details` carries `realm`, `authid`, `authrole`, `authmethod`, `authprovider` (`com.leapsight.bondy`), `agent`, `roles`, and `authextra` with `session_guid` (the session's identifier that is unique in the cluster) and `node`. The `authid` of an anonymous session is a random UUID (version 4), different for each session.|
 |Request IDs in sequence|Partial|Bondy Connect checks that the request IDs of a session increase by one only for a caller that announced `progressive_call_invocations`. For any other session, Bondy Connect routes a request whatever its ID.|
 
 ### Publish/Subscribe
@@ -73,13 +76,13 @@ The specification forbids the router to send such a message, and leaves the hand
 |Authentication method|Implemented|Notes|
 |---|---|---|
 |`anonymous`|Yes|Controlled by [`security.allow_anonymous_user`](/connect/reference/configuration/security#security.allow_anonymous_user). A `HELLO` with no `authid` requests an anonymous session, whatever its `authmethods` lists. When the realm does not allow `anonymous`, the reply is `ABORT` with `wamp.error.authentication_failed`.|
-|`ticket`|Yes|A ticket issued by Bondy Connect. Supports [Single Sign-on](/connect/concepts/single_sign_on) across realms.|
+|`ticket`|Yes|A ticket issued by Bondy Connect. Supports [Single Sign-on](/connect/concepts/single_sign_on) across realms. Bondy Connect answers `HELLO` with a `CHALLENGE` whose `Extra` is empty, and the client puts the ticket in the `AUTHENTICATE` signature.|
 |`wampcra`|Yes||
 |`wamp-scram`|Yes|The router authenticates itself: `WELCOME.Details.authextra.verifier` carries `v=` followed by the Base64 text of the server signature. No channel binding.|
-|`cryptosign`|Yes|Bondy Connect authenticates the client. Bondy Connect does not authenticate itself to the client: the `CHALLENGE` carries no router signature and no router public key.|
+|`cryptosign`|Yes|Bondy Connect authenticates the client. Bondy Connect does not authenticate itself to the client: the `CHALLENGE` carries no router signature and no router public key. The `AUTHENTICATE` signature, hex-encoded, may be the 64-byte Ed25519 signature alone, or 96 bytes: the signature followed by the 32-byte challenge, as some client libraries send it. Bondy Connect accepts both and refuses any other length.|
 |`cookie`|Yes|Transport-level, for the HTTP transports.|
 |`trust`|Yes|Bondy Connect-specific. Accepts an existing `authid` without credentials; restrict it with sources.|
-|`password`|Yes|Bondy Connect-specific. Sends the password in clear text; use it only over TLS.|
+|`password`|Yes|Bondy Connect-specific. Bondy Connect answers `HELLO` with a `CHALLENGE` whose `Extra` is empty, and the client puts the password, in clear text, in the `AUTHENTICATE` signature. Use it only over TLS.|
 |`oauth2`|Yes|Bondy Connect-specific.|
 |`tls`|No|Listed by Bondy Connect, but has no implementation; a session that requests it is refused.|
 
@@ -167,8 +170,10 @@ The table lists how the router replies to a message that it cannot accept. An `A
 |No session when the listener's [`auth_timeout`](/connect/reference/configuration/listeners#listeners.$name.auth_timeout) runs out (default `30s`): no `HELLO`, or no `AUTHENTICATE` after the `CHALLENGE`|`ABORT` with reason `wamp.error.timeout`. Bondy Connect closes the connection. A RawSocket client that has not sent its handshake gets no `ABORT`, only the close.|
 |A `HELLO` whose `authid` or `authrole` is not UTF-8|`ABORT` with reason `wamp.error.protocol_violation`|
 |A message that only a router sends, such as `WELCOME`, `EVENT`, `RESULT` or `INVOCATION`|`ABORT` with reason `wamp.error.protocol_violation`|
+|A `CANCEL` whose `mode` is not `skip`, `kill` or `killnowait`|`ABORT` with reason `wamp.error.protocol_violation`. The `ABORT` details name the option: `key` is `mode` and `code` is `invalid_datatype`.|
+|A `YIELD`, or an `ERROR` for an `INVOCATION`, whose request ID names no pending invocation of the session: an ID Bondy Connect never sent, or one whose call has ended (answered, canceled or timed out)|Nothing. Bondy Connect drops the message, and the session stays open.|
 |A progressive `YIELD` for a call that did not set `receive_progress`|`ABORT` with reason `wamp.error.protocol_violation`. The caller receives `ERROR`.|
-|Over RawSocket, a frame header with a reserved bit set|The RawSocket error octets for use of reserved bits (`0x7F 0x30 0x00 0x00`). Bondy Connect closes the connection.|
+|Over RawSocket, a frame header with a reserved bit set, or a frame of a reserved type (3 to 7)|The RawSocket error octets for use of reserved bits (`0x7F 0x30 0x00 0x00`). Bondy Connect closes the connection.|
 |Over RawSocket, a message longer than the limit in Bondy Connect's handshake reply|No reply. Bondy Connect closes the connection. See [RawSocket message length](#rawsocket-message-length).|
 
 Bondy Connect checks that the payload of every JSON and CBOR message decodes when the message arrives. A malformed payload therefore aborts the sender's session and never reaches a receiver.

@@ -77,7 +77,7 @@ call bondy.realm.security.status "com.example.app"
 "enabled"
 ```
 
-If the result is `"disabled"`, call [`bondy.realm.security.enable`](/connect/reference/wamp_api/realm#enable-realm-security) with the realm URI. While security is disabled, Bondy Connect rejects any `HELLO` that carries an `authid`.
+If the result is `"disabled"`, call [`bondy.realm.security.enable`](/connect/reference/wamp_api/realm#enable-realm-security) with the realm URI. While security is disabled, every session is anonymous. A `HELLO` with no `authid` opens a session whose `authid` is a random UUID and whose `authrole` is `anonymous`. Bondy Connect answers any `HELLO` that carries an `authid` with `ABORT` and the reason `wamp.error.authentication_failed`, whether a user of that name exists or not and whatever `authmethods` the `HELLO` lists.
 
 ## 3. Create a group and grant it permissions
 

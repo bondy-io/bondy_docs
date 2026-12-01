@@ -34,6 +34,8 @@ Below the actions (WAMP Permissions) which can be configured on the resources:
 - `wamp.disclose_caller`
 - `wamp.disclose_publisher`
 
+A grant may name `wamp.unregister` and `wamp.unsubscribe`, but Bondy Connect does not check them. A session removes its own registration or subscription without a grant, and cannot remove another session's, with or without one. Revoking a grant does not remove the registrations and subscriptions a session already holds.
+
 ## Procedures
 These procedures facilitate the management of permissions in an RBAC system by allowing administrators to create, revoke, and review access rights for users, groups, and roles.
 

@@ -104,7 +104,11 @@ Bondy Connect handles each mode as follows:
 - **`kill`**: Bondy Connect sends `INTERRUPT` to the callee and does not answer the caller itself. The callee's response settles the call. That response is normally an `ERROR`, but it can be a `RESULT` if the callee finished first.
 - **`killnowait`**: Bondy Connect answers the caller at once with `wamp.error.canceled` and sends `INTERRUPT` to the callee. Bondy Connect discards any later response from the callee.
 
+Any other `mode` is a protocol violation: Bondy Connect answers it with `ABORT` and the reason `wamp.error.protocol_violation`, and the caller's session ends.
+
 The caller must be authorized for the `wamp.cancel` action on the procedure. Bondy Connect sends `INTERRUPT` only to a callee that announced `call_canceling` in `HELLO`. For any other callee, `kill` and `killnowait` act as `skip`, whether the callee runs on the caller's node or on another. A session obtains `call_canceling` only when its `HELLO` announces it.
+
+A call stays open after a `kill` CANCEL, so the caller can send CANCEL again. A callee gets at most one `INTERRUPT` for an invocation, whatever the number and modes of the CANCELs. A later CANCEL in `kill` mode changes nothing. A later CANCEL in `killnowait` mode answers the caller at once, as above, but sends no second `INTERRUPT`.
 
 ### Handling Cancellation in Callee
 
@@ -498,6 +502,10 @@ bondy_connect_client:call(
 The WAMP specification makes disclosure opt-in. Bondy Connect makes it opt-out.
 
 Bondy Connect never discloses a caller that is internal to Bondy Connect itself.
+
+### The Caller's Session Information
+
+A callee that needs more than the caller's identity sets the Bondy Connect option `_disclose_session_info` to `true` on its `REGISTER`. Every `INVOCATION` of that registration then carries `_session_info` in its `Details`: the caller's session as a map with `session` (the WAMP session ID), `authid`, `authrole`, `authmethod`, `authprovider`, `authextra` and `transport`, and two Bondy Connect keys, `_authroles` (the caller's groups) and `_meta` (the caller's user metadata, an empty map for an anonymous caller). The option is the registration's alone: the caller's `disclose_me` does not affect it, and it does not depend on `disclose_caller`.
 
 ### Per-Caller Rate Limiting
 
