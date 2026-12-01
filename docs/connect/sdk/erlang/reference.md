@@ -23,7 +23,7 @@ related:
 
 Bondy Connect's Erlang-based WAMP client for the BEAM (Bondy Connect, Erlang, Elixir, Gleam). One connection is one WAMP session on one realm; a process opens as many connections as it needs, each running its own supervised process tree. 
 
-The `bondy_connect_sdk` application has no dependency on the Bondy Connect router application, so it embeds in any BEAM service. It supports all four WAMP client roles (Caller, Callee, Publisher, Subscriber), the transports listed under [Opening a connection](#opening-a-connection), and the four WAMP authentication methods listed under [Authenticating](#authenticating).
+The `bondy_connect_sdk` application has no dependency on the router application, so it embeds in any BEAM service. It supports all four WAMP client roles (Caller, Callee, Publisher, Subscriber), the transports listed under [Opening a connection](#opening-a-connection), and the four WAMP authentication methods listed under [Authenticating](#authenticating).
 
 This page documents the complete public API, grouped by what you use it to do. For a guided first run, see the [tutorial](/connect/sdk/erlang/tutorial).
 
@@ -557,7 +557,7 @@ Disabling verification (`verify => verify_none`) removes protection against man-
 
 ## The in-VM (local) transport
 
-On a node that **is** running the Bondy Connect router itself, `transport => local` opens a session in-process — no socket, no serialization, no handshake — while behaving exactly like a remote client to the rest of your code:
+On a node that **is** running the router itself, `transport => local` opens a session in-process — no socket, no serialization, no handshake — while behaving exactly like a remote client to the rest of your code:
 
 ```erlang
 {ok, Conn} = bondy_connect_client:connect(#{
