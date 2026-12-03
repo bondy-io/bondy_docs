@@ -35,13 +35,13 @@ The external form of a registration entry, common to every procedure below.
 
 ### callee{.datatype}
 
-The entry of a `bondy.registration.callee.list` page: one callee, identified by the node it is connected to and its session.
+The entry of a `bondy.registration.callee.list` and a `bondy.registration.list_callees` page: one callee, identified by the node it is connected to and its session.
 
 <DataTreeView :data="callee" :maxDepth="10" />
 
 ### page(registration), page(callee){.datatype}
 
-The result shape of every paginated `bondy.registration.*` procedure.
+The result shape of every paginated `bondy.registration.*` procedure. See [Pagination](/connect/reference/wamp_api/pagination).
 
 <DataTreeView :data="page" :maxDepth="10" />
 
@@ -86,7 +86,7 @@ The two keyword arguments below drive pagination.
     :data="JSON.stringify({
         'limit':{
             'type': 'integer',
-            'description' : 'Maximum number of entries to return. A non-integer or out-of-range value is silently replaced with the default rather than raising an error: a page size has a sane default, so bounding the call is a better answer than refusing it. Defaults to 100; the ceiling is 1000.'
+            'description' : 'The largest number of entries the page holds: an integer, or a string of decimal digits. A value that is out of range or not a number uses the default; Bondy Connect does not refuse it. The default is 100 and the maximum is 1000. These are the registry\'s own bounds, not the shared bounds of the other procedures, and `bondy.conf` has no option for them.'
         },
         'cursor':{
             'type': 'string',
@@ -156,12 +156,14 @@ Same as [`bondy.registration.list`](#list-registrations-paginated).
 
 ### List callees
 ##### bondy.registration.callee.list(realm_uri[, procedure_uri]) -> page(callee) {.wamp-procedure}
-Returns a cluster-wide page of the realm's callees, one `callee` entry per distinct `(node, session_id)` pair. Without `procedure_uri`, the page covers every registration in the realm. With `procedure_uri`, it covers only the registration stored under exactly `(procedure_uri, exact)`. A prefix or wildcard registration that would route a call to `procedure_uri` is not included.
+Returns a cluster-wide page of the realm's callees, as `callee` entries (`node` and `session_id`). Without `procedure_uri`, the page covers every registration in the realm. With `procedure_uri`, it covers only the registration stored under exactly `(procedure_uri, exact)`. A prefix or wildcard registration that would route a call to `procedure_uri` is not included.
 
 The realm URI is required. Bondy Connect does not default it, because the procedure also takes an optional trailing argument.
 
+This procedure pages the registry's entries and reports their sessions. As a result, a session can appear on more than one page. A page can hold fewer than `limit` values, or none, while `has_more` is `true`. A client reads until `has_more` is `false`. See [Pagination](/connect/reference/wamp_api/pagination#changes-between-pages).
+
 ::: tip Not the same shape as wamp.registration.list_callees
-This procedure and [`wamp.registration.list_callees`](#list-a-registration-s-callees) both answer "who is serving this?", but for different questions and with different results. This one pages through distinct callees (by node and session) across a realm or one exact procedure URI. `wamp.registration.list_callees` instead takes one registration id, acts on the caller's realm, and returns the plain list of its callees' session ids.
+This procedure and [`wamp.registration.list_callees`](#list-a-registration-s-callees) both answer "who is serving this?", but for different questions and with different results. This one pages through callees (by node and session) across a realm or one exact procedure URI. `wamp.registration.list_callees` instead takes one registration id, acts on the caller's realm, and returns the plain list of its callees' session ids.
 :::
 
 #### Call
@@ -243,8 +245,12 @@ None.
 Same as [`wamp.registration.get`](#get-a-registration). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
 
 ### List a registration's callees in a realm
-##### bondy.registration.list_callees([realm_uri, ]registration_id) -> id[] {.wamp-procedure}
-As [`wamp.registration.list_callees`](#list-a-registration-s-callees), for the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
+##### bondy.registration.list_callees([realm_uri, ]registration_id) -> page(callee) {.wamp-procedure}
+Returns a cluster-wide page of the callees of one registration in the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
+
+Each value is a `callee`: `{node, session_id}`, as in [`bondy.registration.callee.list`](#list-callees). Before 1.3.0, the result was the list of every callee's session id, as [`wamp.registration.list_callees`](#list-a-registration-s-callees) returns it.
+
+This procedure pages the registry's entries and reports their sessions. As a result, a session can appear on more than one page. A page can hold fewer than `limit` values, or none, while `has_more` is `true`. A client reads until `has_more` is `false`. See [Pagination](/connect/reference/wamp_api/pagination#changes-between-pages).
 
 #### Call
 ##### Positional Args
@@ -263,7 +269,7 @@ As [`wamp.registration.list_callees`](#list-a-registration-s-callees), for the n
 />
 
 ##### Keyword Args
-None.
+Same `limit` / `cursor` keyword arguments as [`bondy.registration.list`](#list-registrations-paginated).
 
 #### Result
 ##### Positional Results
@@ -271,8 +277,8 @@ None.
     :maxDepth="10"
     :data="JSON.stringify({
         '0':{
-            'type': 'array',
-            'description' : 'The session ids of the registration\'s current callees.'
+            'type': 'page(callee)',
+            'description' : 'The requested page. Each entry in `values` is a `callee` object (see the types above).'
         }
     })"
 />
@@ -281,7 +287,7 @@ None.
 None.
 
 #### Errors
-Same as [`wamp.registration.list_callees`](#list-a-registration-s-callees). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
+Same as [`wamp.registration.list_callees`](#list-a-registration-s-callees), and the refused-cursor error of [`bondy.registration.list`](#list-registrations-paginated). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
 
 ### Count a registration's callees in a realm
 ##### bondy.registration.count_callees([realm_uri, ]registration_id) -> integer {.wamp-procedure}
@@ -662,7 +668,7 @@ export default {
             }`,
             page: `{
                 "values" : {
-                    "description": "The page's entries: \`registration\` objects, or \`callee\` objects for \`bondy.registration.callee.list\`.",
+                    "description": "The page's entries: \`registration\` objects, or \`callee\` objects for \`bondy.registration.callee.list\` and \`bondy.registration.list_callees\`.",
                     "type": "array",
                     "required": true,
                     "mutable": false

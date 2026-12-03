@@ -397,9 +397,11 @@ call bondy.realm.get "com.leapsight.test_creation_1" | jq
 
 ### List all realms
 
-#### bondy.realm.list() -> result([realm]) {.wamp-procedure}
+#### bondy.realm.list() -> page(realm) {.wamp-procedure}
 
-Lists all configured realms.
+Returns one [page](/connect/reference/wamp_api/pagination) of the configured realms. A client reads every realm by calling again with the `cursor` of each page, until `has_more` is `false`.
+
+Realms are in the order of the storage shards, not in URI order.
 
 #### Call
 
@@ -407,17 +409,30 @@ Lists all configured realms.
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of all realms:
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every realm.
 
-<DataTreeView :data="listResult" :maxDepth="10" />
+<DataTreeView
+    :maxDepth="10"
+    :data="JSON.stringify({
+        '0':{
+            'type': 'page(realm)',
+            'description' : 'The page. `values` holds the realms of this page, `has_more` tells whether more realms follow, and `cursor`, present only when `has_more` is `true`, is the cursor of the next page.'
+        }
+    })"
+/>
 
 ##### Keyword Results
 None.
+
+#### Errors
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
+
+#### Examples
 
 ::: code-group
 ```bash [Call]
@@ -426,309 +441,312 @@ call bondy.realm.list | jq
 ```
 
 ```json [Result]
-[
-    {
-        "authmethods": [
-            "wampcra",
-            "anonymous",
-            "password",
-            "trust"
-        ],
-        "description": "The Bondy Master realm",
-        "is_prototype": false,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "128116552",
-                "kty": "EC",
-                "x": "3Nl3CmBWDBnOXLPnfdI-tJVZbG_0oGEINrEswDSaaQM",
-                "y": "mbistOgdGNfjGuM6E-IdUZ1r245-5H3-yL2BUm005Hg"
-            },
-            {
-                "crv": "P-256",
-                "kid": "19671252",
-                "kty": "EC",
-                "x": "T9hg9GOiJji9VILQyypKta0e3DKlhRrWnK_0aW36Cfk",
-                "y": "fnV4QAfattr-ky5xSvc87pM4wfnJcnKS_4EYjqknN48"
-            },
-            {
-                "crv": "P-256",
-                "kid": "39128489",
-                "kty": "EC",
-                "x": "YqI61nD4OpDb2r5dOgkddeClYVGBTXb-2jFSN01Mgq0",
-                "y": "sJ_Noey9m_mtFXJLBBdiCQ0xVyhlDKIIKCh8maeWRWc"
-            }
-        ],
-        "security_status": "enabled",
-        "uri": "com.leapsight.bondy"
-    },
-    {
-        "allow_connections": true,
-        "authmethods": [
-            "cryptosign",
-            "wampcra",
-            "ticket"
-        ],
-        "description": "A test realm",
-        "is_prototype": false,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "33524152",
-                "kty": "EC",
-                "x": "o1cp0-BEer7-83IJnrLlQF2vMsC4-p865y_PYbUnh0U",
-                "y": "m4KH851AIVkxLPnyEPb-HAFPnI4HWzHZDH6uYODgUFg"
-            },
-            {
-                "crv": "P-256",
-                "kid": "33806473",
-                "kty": "EC",
-                "x": "_027ZsIM3qF4meq-NKkcMjfEFXrP_m9Rf4hvRJUFk24",
-                "y": "4onurxZAIxqOc4wGSx18Hb8_VM4tepVWoylwwLcYqOY"
-            },
-            {
-                "crv": "P-256",
-                "kid": "46076726",
-                "kty": "EC",
-                "x": "Td_a_OxHKaG9GN90mDN_ztmBoGRgxm37UAXEkv6ONeE",
-                "y": "CMLiG2fcHL-uM-VCvg54nflMw3IVtFOUWKIstMcUcEc"
-            }
-        ],
-        "security_status": "enabled",
-        "sso_realm_uri": "com.leapsight.sso",
-        "uri": "com.leapsight.test_1"
-    },
-    {
-        "allow_connections": true,
-        "authmethods": [
-            "cryptosign",
-            "wampcra",
-            "ticket"
-        ],
-        "description": "A test realm",
-        "is_prototype": false,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "122308677",
-                "kty": "EC",
-                "x": "X1Re0aJaKBYBKavtHHzjVoOcMuB1Il3L--oVBCIVse8",
-                "y": "QEJEd36cyMYoh2mZvX6y1TQ1gYf0l89HIj8OZpj9gyE"
-            },
-            {
-                "crv": "P-256",
-                "kid": "134200500",
-                "kty": "EC",
-                "x": "Da6LJMUF91CXBcFbrbQONoviFaobF20o_XVj092LKMY",
-                "y": "OyIY99J789NHKfYlhlzK4X5Iux18Ghs5YaJ04vxUwXE"
-            },
-            {
-                "crv": "P-256",
-                "kid": "98270293",
-                "kty": "EC",
-                "x": "ElQOShI0xqJbAT5KJ1MgCMzzr7IlrP9DZFiv5uoQgqQ",
-                "y": "MK0COTzwvH9da4aKtAFkoWmvh7fgAUqW_8EXKj5-vCo"
-            }
-        ],
-        "security_status": "enabled",
-        "sso_realm_uri": "com.leapsight.sso",
-        "uri": "com.leapsight.test_2"
-    },
-    {
-        "allow_connections": false,
-        "authmethods": [
-            "cryptosign",
-            "wampcra"
-        ],
-        "description": "A test realm",
-        "is_prototype": false,
-        "is_sso_realm": true,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "29257788",
-                "kty": "EC",
-                "x": "XH0ww1p6w-rEruIA82mkZOCD_zMDJIBfHVrU7AfV_m4",
-                "y": "140OhdeBqptXAt1TpTDubrVpkAt3z8Xe5Ca8rmQ_pUw"
-            },
-            {
-                "crv": "P-256",
-                "kid": "30467900",
-                "kty": "EC",
-                "x": "JT3ftrZmD3VyrvxsaRmgcsmaTKE-nrJ0zp5xCh0pnS8",
-                "y": "GVr32Te7dAGhKz-JHajksBio4DGfnBXgCRMvZqsQBGI"
-            },
-            {
-                "crv": "P-256",
-                "kid": "91434376",
-                "kty": "EC",
-                "x": "z1MBM-Kmv9m_MfpdJgTR-5SQRe1NCXFX7gBhuvse1_Y",
-                "y": "mMZ1AewL2hSGbUtcm2Z06U2_XymNT6D89SP5mvgIyT0"
-            }
-        ],
-        "security_status": "enabled",
-        "uri": "com.leapsight.sso"
-    },
-    {
-        "description": "A test realm",
-        "is_prototype": false,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "prototype_uri": "com.leapsight.test.proto",
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "109453414",
-                "kty": "EC",
-                "x": "fPuKjLMb2hyMN_AWX6qAbGbhBSguDICAq-UMBHyVDDE",
-                "y": "F2Oi9S_loNMWOWlnMn_LeQvAPI3AUXIPpn-VTt8YNck"
-            },
-            {
-                "crv": "P-256",
-                "kid": "70190073",
-                "kty": "EC",
-                "x": "ZbsvGGWnxq9grIDgEv35K44OtezAvCabRiRNYd1nRU4",
-                "y": "aLFBQyLPtGY5jNrOWu2tfDf_YK92KpsEtEKKzIFGZho"
-            },
-            {
-                "crv": "P-256",
-                "kid": "71347183",
-                "kty": "EC",
-                "x": "NcEOakYR-t9U3z5t4Ws3no3nk2YdhszaN-XpSgbgi3E",
-                "y": "GhbiXvLZPC8XOUWA-Zo0TKFpXr1Se8dNzrwWNloi1kQ"
-            }
-        ],
-        "security_status": "enabled",
-        "uri": "com.leapsight.test.inheritance"
-    },
-    {
-        "authmethods": [
-            "cryptosign",
-            "wampcra",
-            "anonymous",
-            "oauth2",
-            "password",
-            "trust",
-            "ticket"
-        ],
-        "description": "A test realm",
-        "is_prototype": false,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "28821883",
-                "kty": "EC",
-                "x": "35dxB-NVWz4bXcC_XeV-ikfL6Vn3FgsAn6MZDwClOB8",
-                "y": "A99cPIU6x1Rxw4IyfcSyu6GxQ4KzQHaStdWP7QKUIVU"
-            },
-            {
-                "crv": "P-256",
-                "kid": "5640599",
-                "kty": "EC",
-                "x": "AEjB2EC5kchCFuylw7Qcna4ERPGzkogcoInYLEQI1Co",
-                "y": "5GoNsIhylGs4sogoLP7DOKrdU4OO2p-dwWDz3wVCYSA"
-            },
-            {
-                "crv": "P-256",
-                "kid": "81638418",
-                "kty": "EC",
-                "x": "jHJMWbqcWPemB7X-a1eZ1ctcoTAxdJqffp1Yil_Pbqc",
-                "y": "u5mQGe24nprq1rzVvXOMeqk7h7-43AYsMgWIaNxQZTM"
-            }
-        ],
-        "security_status": "enabled",
-        "uri": "com.leapsight.test"
-    },
-    {
-        "allow_connections": true,
-        "authmethods": [
-            "cryptosign",
-            "wampcra",
-            "ticket"
-        ],
-        "description": "A test prototype realm",
-        "is_prototype": true,
-        "is_sso_realm": false,
-        "password_opts": {
-            "params": {
-                "iterations": 10000,
-                "kdf": "pbkdf2"
-            },
-            "protocol": "cra"
-        },
-        "public_keys": [
-            {
-                "crv": "P-256",
-                "kid": "106052618",
-                "kty": "EC",
-                "x": "5sP3cIu6I3ZfGB7IfmifEByZ89sLk9d1RK712C_xwek",
-                "y": "crYZ5LqCJoHDicylRFQn6kG77L1IgelDysAk1nIceVM"
-            },
-            {
-                "crv": "P-256",
-                "kid": "4239631",
-                "kty": "EC",
-                "x": "_3BNiNCrxNqg4NBhRMIkci0zCBD7fB54y-l_VZ3GT3E",
-                "y": "B51Yq27FP7ttwFctWpeG6OK8GIMV6MRSBFDi00EZbhg"
-            },
-            {
-                "crv": "P-256",
-                "kid": "74648249",
-                "kty": "EC",
-                "x": "2Aj7LNfDi1lnc1Xqm5v1X0Lo6PDGbJXjaGnfUI-qZl4",
-                "y": "RqNo7Ye0Kdb3y4d08k_aumM5WhD0fkknJL2zn_9AUrI"
-            }
-        ],
-        "security_status": "enabled",
-        "sso_realm_uri": "com.leapsight.sso",
-        "uri": "com.leapsight.test.proto"
-    }
-]
+{
+  "has_more": false,
+  "values": [
+      {
+          "authmethods": [
+              "wampcra",
+              "anonymous",
+              "password",
+              "trust"
+          ],
+          "description": "The Bondy Master realm",
+          "is_prototype": false,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "128116552",
+                  "kty": "EC",
+                  "x": "3Nl3CmBWDBnOXLPnfdI-tJVZbG_0oGEINrEswDSaaQM",
+                  "y": "mbistOgdGNfjGuM6E-IdUZ1r245-5H3-yL2BUm005Hg"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "19671252",
+                  "kty": "EC",
+                  "x": "T9hg9GOiJji9VILQyypKta0e3DKlhRrWnK_0aW36Cfk",
+                  "y": "fnV4QAfattr-ky5xSvc87pM4wfnJcnKS_4EYjqknN48"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "39128489",
+                  "kty": "EC",
+                  "x": "YqI61nD4OpDb2r5dOgkddeClYVGBTXb-2jFSN01Mgq0",
+                  "y": "sJ_Noey9m_mtFXJLBBdiCQ0xVyhlDKIIKCh8maeWRWc"
+              }
+          ],
+          "security_status": "enabled",
+          "uri": "com.leapsight.bondy"
+      },
+      {
+          "allow_connections": true,
+          "authmethods": [
+              "cryptosign",
+              "wampcra",
+              "ticket"
+          ],
+          "description": "A test realm",
+          "is_prototype": false,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "33524152",
+                  "kty": "EC",
+                  "x": "o1cp0-BEer7-83IJnrLlQF2vMsC4-p865y_PYbUnh0U",
+                  "y": "m4KH851AIVkxLPnyEPb-HAFPnI4HWzHZDH6uYODgUFg"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "33806473",
+                  "kty": "EC",
+                  "x": "_027ZsIM3qF4meq-NKkcMjfEFXrP_m9Rf4hvRJUFk24",
+                  "y": "4onurxZAIxqOc4wGSx18Hb8_VM4tepVWoylwwLcYqOY"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "46076726",
+                  "kty": "EC",
+                  "x": "Td_a_OxHKaG9GN90mDN_ztmBoGRgxm37UAXEkv6ONeE",
+                  "y": "CMLiG2fcHL-uM-VCvg54nflMw3IVtFOUWKIstMcUcEc"
+              }
+          ],
+          "security_status": "enabled",
+          "sso_realm_uri": "com.leapsight.sso",
+          "uri": "com.leapsight.test_1"
+      },
+      {
+          "allow_connections": true,
+          "authmethods": [
+              "cryptosign",
+              "wampcra",
+              "ticket"
+          ],
+          "description": "A test realm",
+          "is_prototype": false,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "122308677",
+                  "kty": "EC",
+                  "x": "X1Re0aJaKBYBKavtHHzjVoOcMuB1Il3L--oVBCIVse8",
+                  "y": "QEJEd36cyMYoh2mZvX6y1TQ1gYf0l89HIj8OZpj9gyE"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "134200500",
+                  "kty": "EC",
+                  "x": "Da6LJMUF91CXBcFbrbQONoviFaobF20o_XVj092LKMY",
+                  "y": "OyIY99J789NHKfYlhlzK4X5Iux18Ghs5YaJ04vxUwXE"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "98270293",
+                  "kty": "EC",
+                  "x": "ElQOShI0xqJbAT5KJ1MgCMzzr7IlrP9DZFiv5uoQgqQ",
+                  "y": "MK0COTzwvH9da4aKtAFkoWmvh7fgAUqW_8EXKj5-vCo"
+              }
+          ],
+          "security_status": "enabled",
+          "sso_realm_uri": "com.leapsight.sso",
+          "uri": "com.leapsight.test_2"
+      },
+      {
+          "allow_connections": false,
+          "authmethods": [
+              "cryptosign",
+              "wampcra"
+          ],
+          "description": "A test realm",
+          "is_prototype": false,
+          "is_sso_realm": true,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "29257788",
+                  "kty": "EC",
+                  "x": "XH0ww1p6w-rEruIA82mkZOCD_zMDJIBfHVrU7AfV_m4",
+                  "y": "140OhdeBqptXAt1TpTDubrVpkAt3z8Xe5Ca8rmQ_pUw"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "30467900",
+                  "kty": "EC",
+                  "x": "JT3ftrZmD3VyrvxsaRmgcsmaTKE-nrJ0zp5xCh0pnS8",
+                  "y": "GVr32Te7dAGhKz-JHajksBio4DGfnBXgCRMvZqsQBGI"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "91434376",
+                  "kty": "EC",
+                  "x": "z1MBM-Kmv9m_MfpdJgTR-5SQRe1NCXFX7gBhuvse1_Y",
+                  "y": "mMZ1AewL2hSGbUtcm2Z06U2_XymNT6D89SP5mvgIyT0"
+              }
+          ],
+          "security_status": "enabled",
+          "uri": "com.leapsight.sso"
+      },
+      {
+          "description": "A test realm",
+          "is_prototype": false,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "prototype_uri": "com.leapsight.test.proto",
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "109453414",
+                  "kty": "EC",
+                  "x": "fPuKjLMb2hyMN_AWX6qAbGbhBSguDICAq-UMBHyVDDE",
+                  "y": "F2Oi9S_loNMWOWlnMn_LeQvAPI3AUXIPpn-VTt8YNck"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "70190073",
+                  "kty": "EC",
+                  "x": "ZbsvGGWnxq9grIDgEv35K44OtezAvCabRiRNYd1nRU4",
+                  "y": "aLFBQyLPtGY5jNrOWu2tfDf_YK92KpsEtEKKzIFGZho"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "71347183",
+                  "kty": "EC",
+                  "x": "NcEOakYR-t9U3z5t4Ws3no3nk2YdhszaN-XpSgbgi3E",
+                  "y": "GhbiXvLZPC8XOUWA-Zo0TKFpXr1Se8dNzrwWNloi1kQ"
+              }
+          ],
+          "security_status": "enabled",
+          "uri": "com.leapsight.test.inheritance"
+      },
+      {
+          "authmethods": [
+              "cryptosign",
+              "wampcra",
+              "anonymous",
+              "oauth2",
+              "password",
+              "trust",
+              "ticket"
+          ],
+          "description": "A test realm",
+          "is_prototype": false,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "28821883",
+                  "kty": "EC",
+                  "x": "35dxB-NVWz4bXcC_XeV-ikfL6Vn3FgsAn6MZDwClOB8",
+                  "y": "A99cPIU6x1Rxw4IyfcSyu6GxQ4KzQHaStdWP7QKUIVU"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "5640599",
+                  "kty": "EC",
+                  "x": "AEjB2EC5kchCFuylw7Qcna4ERPGzkogcoInYLEQI1Co",
+                  "y": "5GoNsIhylGs4sogoLP7DOKrdU4OO2p-dwWDz3wVCYSA"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "81638418",
+                  "kty": "EC",
+                  "x": "jHJMWbqcWPemB7X-a1eZ1ctcoTAxdJqffp1Yil_Pbqc",
+                  "y": "u5mQGe24nprq1rzVvXOMeqk7h7-43AYsMgWIaNxQZTM"
+              }
+          ],
+          "security_status": "enabled",
+          "uri": "com.leapsight.test"
+      },
+      {
+          "allow_connections": true,
+          "authmethods": [
+              "cryptosign",
+              "wampcra",
+              "ticket"
+          ],
+          "description": "A test prototype realm",
+          "is_prototype": true,
+          "is_sso_realm": false,
+          "password_opts": {
+              "params": {
+                  "iterations": 10000,
+                  "kdf": "pbkdf2"
+              },
+              "protocol": "cra"
+          },
+          "public_keys": [
+              {
+                  "crv": "P-256",
+                  "kid": "106052618",
+                  "kty": "EC",
+                  "x": "5sP3cIu6I3ZfGB7IfmifEByZ89sLk9d1RK712C_xwek",
+                  "y": "crYZ5LqCJoHDicylRFQn6kG77L1IgelDysAk1nIceVM"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "4239631",
+                  "kty": "EC",
+                  "x": "_3BNiNCrxNqg4NBhRMIkci0zCBD7fB54y-l_VZ3GT3E",
+                  "y": "B51Yq27FP7ttwFctWpeG6OK8GIMV6MRSBFDi00EZbhg"
+              },
+              {
+                  "crv": "P-256",
+                  "kid": "74648249",
+                  "kty": "EC",
+                  "x": "2Aj7LNfDi1lnc1Xqm5v1X0Lo6PDGbJXjaGnfUI-qZl4",
+                  "y": "RqNo7Ye0Kdb3y4d08k_aumM5WhD0fkknJL2zn_9AUrI"
+              }
+          ],
+          "security_status": "enabled",
+          "sso_realm_uri": "com.leapsight.sso",
+          "uri": "com.leapsight.test.proto"
+      }
+  ]
+}
 ```
 :::
 

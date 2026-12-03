@@ -35,13 +35,15 @@ Relays](/connect/guides/administration/configuring_mail_relays).
 ## Which relays can I use?
 
 ```javascript
-const relays = await session.call("bondy.mail.relay.list");
-// [{ name: "transactional", transport: "starttls",
-//    status: "up", from: "no-reply@example.com" }]
+const [page] = await session.call("bondy.mail.relay.list");
+// { values: [{ name: "transactional", transport: "starttls",
+//              status: "up", from: "no-reply@example.com" }],
+//   has_more: false }
 ```
 
 The list is filtered to what your realm may actually use, and carries no
-hostname, username or credential.
+hostname, username or credential. The result is one
+[page](/connect/reference/wamp_api/pagination) of up to 100 relays.
 
 ## Send and wait
 

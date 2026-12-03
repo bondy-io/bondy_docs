@@ -32,10 +32,10 @@ A cluster forms and grows through Partisan's automatic peer discovery, configure
 |[Set the isolation policy](#set-the-isolation-policy)|`bondy.cluster.auth_fence.set`|
 
 ### Retrieve cluster members
-##### bondy.cluster.members() -> [string()] {.wamp-procedure}
+##### bondy.cluster.members() -> page(string) {.wamp-procedure}
 Master realm only. Returns every node Partisan considers part of the cluster's membership, whether or not this node currently has a live connection to it. Compare against [`bondy.cluster.info`](#retrieve-cluster-info)'s `nodes` field, which lists only nodes this node is presently connected to — during a partition, `members` still lists a partitioned-away node; `info`'s `nodes` does not.
 
-The list is **sorted** and free of duplicates, so two calls against a settled cluster return an identical list and a client may diff them directly.
+The result is a [page](/connect/reference/wamp_api/pagination). Its `values` are **sorted** by nodename and free of duplicates, so two walks against a settled cluster return identical lists and a client may diff them directly.
 
 The membership is read from a lock-free table rather than asked of the process that maintains it, so this procedure answers even while that process is busy — which is exactly when an operator asks who is in the cluster.
 
@@ -45,7 +45,7 @@ The membership is read from a lock-free table rather than asked of the process t
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
@@ -54,9 +54,8 @@ None.
     :maxDepth="10"
     :data="JSON.stringify({
         '0':{
-            'type': 'array',
-            'description' : 'The nodenames of every member of the cluster, e.g. [\'bondy1@127.0.0.1\'].',
-            'items': { 'type': 'string' }
+            'type': 'page(string)',
+            'description' : 'A page whose `values` are the nodenames of the members of the cluster, e.g. [\'bondy1@127.0.0.1\']. Before 1.3.0, this procedure returned the list itself.'
         }
     })"
 />
@@ -69,6 +68,7 @@ None.
 | Error | When |
 |---|---|
 | `wamp.error.not_authorized` | Called from a realm other than the master realm. |
+| `wamp.error.invalid_argument` | `cursor` is not a cursor of this procedure. `details.reason` is `stale` or `malformed`. The client restarts from the first page. |
 
 ### Retrieve cluster info
 ##### bondy.cluster.info() -> map() {.wamp-procedure}
@@ -176,14 +176,18 @@ Published whenever this node's Partisan connection to a peer goes down — a gra
 None.
 
 ### List peer connections
-##### bondy.cluster.connections() -> map() {.wamp-procedure}
+##### bondy.cluster.connections() -> page {.wamp-procedure}
 
-The peer-plane connections this node currently holds. Master realm only.
+The peer-plane connections this node currently holds, as a [page](/connect/reference/wamp_api/pagination). Master realm only.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `node` | string | The node answering. Connections are per node, so this call is not a cluster view. |
-| `connections` | list | One entry per open connection: `node`, `channel`, and `listen_addr` as `{ip, port}`. |
+| `values` | list | One entry per open connection: `node`, `channel`, and `listen_addr` as `{ip, port}`, in a fixed order. |
+| `has_more` | boolean | Whether more connections follow this page. |
+| `cursor` | string | The cursor of the next page. Present only when `has_more` is `true`. |
+| `node` | string | The node answering, on every page. Connections are per node, so this call is not a cluster view. |
+
+Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000). Before 1.3.0, this procedure returned the list under `connections`. The list is now `values`. The procedure refuses a cursor with `wamp.error.invalid_argument`, as `bondy.cluster.members` does.
 
 A node may hold several connections to one peer — one per Partisan channel —
 so a peer appears once per channel.

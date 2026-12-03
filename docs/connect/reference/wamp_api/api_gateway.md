@@ -188,9 +188,9 @@ call bondy.http_gateway.api.get \
 
 ### List all API specs
 
-bondy.http_gateway.api.list() -> result([api_spec]){.wamp-procedure}
+bondy.http_gateway.api.list() -> page(api_spec){.wamp-procedure}
 
-Returns every stored specification, in the same form as `bondy.http_gateway.api.get`.
+Returns a [page](/connect/reference/wamp_api/pagination) of the stored specifications, ordered by `id`, in the same form as `bondy.http_gateway.api.get`. A client reads every specification by calling again with the `cursor` of each page, until `has_more` is `false`.
 
 #### Call
 
@@ -198,12 +198,20 @@ Returns every stored specification, in the same form as `bondy.http_gateway.api.
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-<DataTreeView :data="apiListRes" :maxDepth="10" />
+<DataTreeView
+    :maxDepth="10"
+    :data="JSON.stringify({
+        '0':{
+            'type': 'page(api_spec)',
+            'description' : 'The page. `values` holds the specifications of this page, `has_more` tells whether more follow, and `cursor`, present only when `has_more` is `true`, is the cursor of the next page. Before 1.3.0, the result was the list of every specification.'
+        }
+    })"
+/>
 
 ##### Keyword Results
 None.
@@ -211,6 +219,7 @@ None.
 #### Errors
 
 * `wamp.error.invalid_argument`: the call has positional arguments.
+* `wamp.error.invalid_argument` with `details.reason` set to `stale` or `malformed`: `cursor` is not a cursor of this procedure. The client restarts from the first page.
 * `wamp.error.not_authorized`: the session is not attached to the master realm.
 
 #### Examples
@@ -224,15 +233,18 @@ call bondy.http_gateway.api.list
 ```
 
 ```json [Response]
-[
-  {
-    "host": "_",
-    "id": "com.market.demo",
-    "name": "Marketplace Demo API",
-    "realm_uri": "com.market.demo",
-    "...": "the remaining properties, as for bondy.http_gateway.api.get"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "host": "_",
+      "id": "com.market.demo",
+      "name": "Marketplace Demo API",
+      "realm_uri": "com.market.demo",
+      "...": "the remaining properties, as for bondy.http_gateway.api.get"
+    }
+  ]
+}
 ```
 :::
 

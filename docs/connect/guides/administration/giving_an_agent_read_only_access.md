@@ -49,20 +49,26 @@ Call [`bondy.mcp.overlay.suggested`](/connect/reference/wamp_api/mcp). It takes
 no arguments and returns the documents Bondy Connect ships:
 
 ```json
-{"documents": [{"id": "bondy_sre_read", "version": "1.0.0", "entries": [ ... ]}]}
+{"documents": [{"id": "bondy_sre_read", "version": "1.1.0", "entries": [ ... ]}]}
 ```
 
 `bondy_sre_read` names six tools and three resources in the master realm:
 
 | Entry | Kind | What it gives the agent |
 |---|---|---|
-| `bondy.alarm.list` | tool | Every alarm raised across the cluster, plus which nodes were silent. |
+| `bondy.alarm.list` | tool | A page of the alarms raised across the cluster, plus which nodes were silent. |
 | `bondy.alarm.get` | tool | One alarm by its wire id, and where it holds. |
 | `bondy.alarm.history` | tool | A page of the cluster's transitions, newest first, naming any node the page could not reach. |
-| `bondy.alarm.catalogue` | tool | Every condition this build can raise, with what to observe and the sanctioned tasks. |
-| `bondy.task.catalogue` | tool | Every sanctioned remediation, with its impact, blast radius and arguments. |
+| `bondy.alarm.catalogue` | tool | A page of the conditions this build can raise, with what to observe and the sanctioned tasks. |
+| `bondy.task.catalogue` | tool | A page of the sanctioned remediations, with their impact, blast radius and arguments. |
 | `bondy.task.describe` | tool | Whether one procedure is a sanctioned task. |
 | `bondy.alarm.raised` / `.updated` / `.cleared` | resources | The transition stream, as MCP resources the agent can subscribe to. |
+
+The four paginated tools declare the `limit` and `cursor` arguments, so the agent
+can read every page. See [Pagination](/connect/reference/wamp_api/pagination).
+Version 1.0.0 of the document declared them only for `bondy.alarm.history`. An
+agent served by an overlay of version 1.0.0 reads only the first page of the
+other three: load version 1.1.0.
 
 Returning the document has not exposed anything. Nothing is loaded yet.
 

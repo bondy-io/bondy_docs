@@ -78,9 +78,9 @@ the real call and writes nothing. Its result carries `dry_run` (`true`),
 
 The source document as originally loaded.
 
-#### bondy.mcp.overlay.list() -> [documents] {.wamp-procedure}
+#### bondy.mcp.overlay.list() -> [page] {.wamp-procedure}
 
-The sources of every loaded overlay document.
+A [page](/connect/reference/wamp_api/pagination) of the sources of the loaded overlay documents, ordered by `id`. Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000) that [Pagination](/connect/reference/wamp_api/pagination) describes. Before 1.3.0, this procedure returned every source in one list. The list is now `values`.
 
 #### bondy.mcp.overlay.delete(id) -> [] {.wamp-procedure}
 

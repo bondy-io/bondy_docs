@@ -305,6 +305,20 @@ Returns the map with `Value` stored under `Key`, replacing any existing value. A
     →  {"x-tenant": "acme", "x-trace": "on", "x-sku": "ZPK1972"}
 ```
 
+### `rename`
+
+`Map |> rename(Old, New)`
+
+Returns the map with the value stored under `Old` moved to the key `New`, replacing any value that `New` held. A map with no `Old` is returned unchanged. Each key is a bare word or a quoted literal, never a tag: which entry moves does not depend on the request. **Fails** when a key is a tag, when the call does not have exactly two keys, and when the input is not a map, including the string `"$map"`. Available from 1.3.0.
+
+Together with [`with`](#with), it forwards optional query parameters under other names. A request without `_limit` gets an empty map, so the procedure receives no `limit`.
+
+```text
+{{request.query_params |> with([_limit]) |> rename(_limit, limit)}}
+    →  {"limit": "50"}    (for ?_limit=50)
+    →  {}                 (for a request without _limit)
+```
+
 ### `merge`
 
 `Map |> merge(Other)`

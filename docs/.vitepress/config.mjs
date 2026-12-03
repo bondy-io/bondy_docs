@@ -1508,7 +1508,12 @@ function wampAPISidebar() {
       text: 'WAMP API Reference',
       description: 'Administering Bondy over WAMP, including the procedures and events the WAMP Meta API defines.',
       items: [
-        { text: 'Overview', link: '/connect/reference/wamp_api/index' }
+        { text: 'Overview', link: '/connect/reference/wamp_api/index' },
+        {
+          text: 'Pagination',
+          link: '/connect/reference/wamp_api/pagination',
+          description: 'How the procedures that return a collection return it one page at a time: limit, cursor, and the rules for a walk.'
+        }
       ]
     },
     {

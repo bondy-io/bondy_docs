@@ -99,7 +99,7 @@ Start Bondy Connect on every host. Each node polls DNS (`cluster.peer_discovery.
 
 ### 5. Verify
 
-From any node, call [`bondy.cluster.members`](/connect/reference/wamp_api/cluster#retrieve-cluster-members) — it should list every node in the cluster:
+From any node, call [`bondy.cluster.members`](/connect/reference/wamp_api/cluster#retrieve-cluster-members). The `values` of its page should list every node in the cluster:
 
 ```bash
 ./wick --url ws://localhost:18080/ws --realm com.leapsight.bondy \

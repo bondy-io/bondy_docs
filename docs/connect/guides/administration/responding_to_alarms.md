@@ -27,12 +27,12 @@ the **master realm**, which is where the alarm API answers.
 
 ## 1. See what is raised
 
-Call [`bondy.alarm.list`](/connect/reference/wamp_api/alarm#bondy-alarm-list-envelope).
-It answers for the whole cluster:
+Call [`bondy.alarm.list`](/connect/reference/wamp_api/alarm#bondy-alarm-list-page).
+It answers for the whole cluster, one [page](/connect/reference/wamp_api/pagination) at a time:
 
 ```json
 {
-  "alarms": [
+  "values": [
     {
       "id": ["mail_relay_down", "smtp1"],
       "catalogue_id": ["mail_relay_down", "_"],
@@ -45,12 +45,13 @@ It answers for the whole cluster:
       "updated_at": 1756640000000
     }
   ],
+  "has_more": false,
   "nodes": {"answered": ["bondy1@10.0.0.4", "bondy2@10.0.0.5"], "silent": []}
 }
 ```
 
-**Read `nodes.silent` before you read `alarms`.** A silent node contributed
-nothing, so an empty `alarms` list with a non-empty `silent` set does not mean
+**Read `nodes.silent` before you read `values`.** A silent node contributed
+nothing, so an empty `values` list with a non-empty `silent` set does not mean
 the cluster is clean — it means part of it did not answer. If a node is silent,
 find out why before treating the rest of the reply as complete.
 
@@ -60,7 +61,7 @@ been up" even for a condition that re-reports continuously.
 ## 2. Find the catalogue entry
 
 Take `catalogue_id` from the alarm and look it up in
-[`bondy.alarm.catalogue`](/connect/reference/wamp_api/alarm#bondy-alarm-catalogue-catalogue).
+[`bondy.alarm.catalogue`](/connect/reference/wamp_api/alarm#bondy-alarm-catalogue-page).
 Match on `id_pattern`.
 
 The entry gives you four things the alarm itself does not: what the condition
@@ -188,7 +189,7 @@ from a page is not a node with nothing to report** — it may be a node the walk
 has not got to yet. Use `bondy.alarm.list` for that question.
 
 **Read `not_reached` before you read `values`**, the same way you read
-`nodes.silent` before you read `alarms`. It names the nodes this walk asked for
+`nodes.silent` before you read the alarms. It names the nodes this walk asked for
 history and did not hear from, so a page that is short because a node was
 unreachable does not read as a page that is short. It accumulates across pages
 — a node named once stays named — so the last page of a walk states the whole

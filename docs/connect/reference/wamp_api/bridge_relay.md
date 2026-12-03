@@ -389,8 +389,8 @@ call bondy.router.bridge.get "edge_test" | jq
 :::
 
 ### List all bridges
-##### bondy.router.bridge.list() -> [bridge()] {.wamp-procedure}
-Returns a list of all installed bridges in the system.
+##### bondy.router.bridge.list() -> page(bridge()) {.wamp-procedure}
+Returns a [page](/connect/reference/wamp_api/pagination) of the installed bridges, ordered by name. A client reads every bridge by calling again with the `cursor` of each page, until `has_more` is `false`.
 
 #### Call
 
@@ -398,7 +398,7 @@ Returns a list of all installed bridges in the system.
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
@@ -409,6 +409,7 @@ None.
 None.
 
 #### Errors
+* `wamp.error.invalid_argument` with `details.reason` set to `stale` or `malformed`: `cursor` is not a cursor of this procedure. The client restarts from the first page.
 
 #### Examples
 
@@ -421,55 +422,58 @@ call bondy.router.bridge.list | jq
 ```
 - Response:
 ```json
-[
-    {
-        "connect_timeout": 5000,
-        "enabled": false,
-        "endpoint": "127.0.0.1:18093",
-        "hibernate": "idle",
-        "idle_timeout": 86400000,
-        "max_frame_size": 4194304,
-        "name": "edge_test",
-        "network_timeout": 30000,
-        "parallelism": 1,
-        "ping": {
-            "enabled": true,
-            "idle_timeout": 20000,
-            "max_attempts": 3,
-            "timeout": 10000
-        },
-        "realms": [
-            {
-                "authid": "device1",
-                "cryptosign": {
-                    "privkey": "4ffddd896a530ce5ee8c86b83b0d31835490a97a9cd718cb2f09c9fd31c4a7d71766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd",
-                    "pubkey": "1766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd"
-                },
-                "procedures": [],
-                "topics": [],
-                "uri": "com.leapsight.test"
-            }
-        ],
-        "reconnect": {
-            "backoff_max": 60000,
-            "backoff_min": 5000,
-            "backoff_type": "jitter",
-            "enabled": true,
-            "max_retries": 100
-        },
-        "restart": "transient",
-        "socket_opts": {
-            "keepalive": true,
-            "nodelay": true
-        },
-        "tls_opts": {
-            "verify": "verify_none"
-        },
-        "transport": "tls",
-        "type": "bridge_relay",
-        "version": "1.0"
-    }
-]
+{
+  "has_more": false,
+  "values": [
+      {
+          "connect_timeout": 5000,
+          "enabled": false,
+          "endpoint": "127.0.0.1:18093",
+          "hibernate": "idle",
+          "idle_timeout": 86400000,
+          "max_frame_size": 4194304,
+          "name": "edge_test",
+          "network_timeout": 30000,
+          "parallelism": 1,
+          "ping": {
+              "enabled": true,
+              "idle_timeout": 20000,
+              "max_attempts": 3,
+              "timeout": 10000
+          },
+          "realms": [
+              {
+                  "authid": "device1",
+                  "cryptosign": {
+                      "privkey": "4ffddd896a530ce5ee8c86b83b0d31835490a97a9cd718cb2f09c9fd31c4a7d71766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd",
+                      "pubkey": "1766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd"
+                  },
+                  "procedures": [],
+                  "topics": [],
+                  "uri": "com.leapsight.test"
+              }
+          ],
+          "reconnect": {
+              "backoff_max": 60000,
+              "backoff_min": 5000,
+              "backoff_type": "jitter",
+              "enabled": true,
+              "max_retries": 100
+          },
+          "restart": "transient",
+          "socket_opts": {
+              "keepalive": true,
+              "nodelay": true
+          },
+          "tls_opts": {
+              "verify": "verify_none"
+          },
+          "transport": "tls",
+          "type": "bridge_relay",
+          "version": "1.0"
+      }
+  ]
+}
 ```
 :::
 
@@ -1002,12 +1006,26 @@ export default {
 			}),
             listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The all bridges you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The bridge relay object.",
-						"properties": bridge
+					"type": "object",
+					"description": "The page. Before 1.3.0, the result was the list of every bridge.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The bridges of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The bridge relay object.",
+								"properties": bridge
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more bridges follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

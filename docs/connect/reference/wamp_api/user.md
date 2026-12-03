@@ -522,8 +522,10 @@ call bondy.user.get "com.leapsight.test_creation_1" "user_1" | jq
 :::
 
 ### List all users from a realm
-#### bondy.user.list(realm_uri()) -> [user()] {.wamp-procedure}
-Lists all users of the provided realm uri.
+#### bondy.user.list(realm_uri()) -> page(user()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the users of the realm. A client reads every user by calling again with the `cursor` of each page, until `has_more` is `false`.
+
+Users are in the order of the storage shards, not in username order. This order lets the walk read each user once.
 
 #### Call
 
@@ -540,13 +542,12 @@ Lists all users of the provided realm uri.
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of users.
-An empty list is returned when the provided realm uri doesn't exist.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every user.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -554,7 +555,7 @@ An empty list is returned when the provided realm uri doesn't exist.
 None.
 
 #### Errors
-None.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for this realm. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -566,48 +567,51 @@ call bondy.user.list \
 ```
 
 ```json [Result]
-[
-  {
-    "authorized_keys": [],
-    "enabled": true,
-    "groups": [],
-    "has_authorized_keys": false,
-    "has_password": false,
-    "meta": {},
-    "sso_realm_uri": null,
-    "type": "user",
-    "username": "user_1",
-    "version": "1.1"
-  },
-  {
-    "authorized_keys": [],
-    "enabled": true,
-    "groups": [
-      "group_1"
-    ],
-    "has_authorized_keys": false,
-    "has_password": false,
-    "meta": {},
-    "sso_realm_uri": null,
-    "type": "user",
-    "username": "user_2",
-    "version": "1.1"
-  },
-  {
-    "authorized_keys": [],
-    "enabled": true,
-    "groups": [
-      "group_1"
-    ],
-    "has_authorized_keys": false,
-    "has_password": true,
-    "meta": {},
-    "sso_realm_uri": null,
-    "type": "user",
-    "username": "user_3",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "authorized_keys": [],
+      "enabled": true,
+      "groups": [],
+      "has_authorized_keys": false,
+      "has_password": false,
+      "meta": {},
+      "sso_realm_uri": null,
+      "type": "user",
+      "username": "user_1",
+      "version": "1.1"
+    },
+    {
+      "authorized_keys": [],
+      "enabled": true,
+      "groups": [
+        "group_1"
+      ],
+      "has_authorized_keys": false,
+      "has_password": false,
+      "meta": {},
+      "sso_realm_uri": null,
+      "type": "user",
+      "username": "user_2",
+      "version": "1.1"
+    },
+    {
+      "authorized_keys": [],
+      "enabled": true,
+      "groups": [
+        "group_1"
+      ],
+      "has_authorized_keys": false,
+      "has_password": true,
+      "meta": {},
+      "sso_realm_uri": null,
+      "type": "user",
+      "username": "user_3",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
@@ -1485,12 +1489,26 @@ export default {
 			}),
 			listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The users of the realm you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The user.",
-						"properties": user
+					"type": "object",
+					"description": "The page.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The users of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The user.",
+								"properties": user
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more users follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

@@ -230,8 +230,8 @@ call bondy.grant.revoke \
 ## Querying
 
 ### List grants of the realm
-#### bondy.realm.grants(realm_uri()) -> [grant()] {.wamp-procedure}
-This procedure retrieves the list of grants applied at the realm level. It provides a comprehensive view of all permissions that are granted within a particular realm, which can include various users, groups, and roles along with their associated permissions on resources.
+#### bondy.realm.grants(realm_uri()) -> page(grant()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the grants of the realm: every permission granted in the realm, to each user, group and role, on each resource. Each grant names one role in `roles`. The grants are ordered by role, then by resource URI and match policy.
 
 ::: warning AUTHORIZATION
 This call is only available to sessions attached to the **Master Realm**.
@@ -250,12 +250,12 @@ This call is only available to sessions attached to the **Master Realm**.
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000. A cursor is valid only for the procedure and the arguments that returned it.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of grants.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every grant.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -265,6 +265,7 @@ None.
 #### Errors
 
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the given realm uri does not exist.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for these arguments. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -287,73 +288,76 @@ call bondy.realm.grants \
 ```
 ```json [Result]
 [
-  [
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel"
-      ],
-      "resources": {
-        "match": "prefix",
-        "uri": "com.leapsight.example."
+  {
+    "has_more": false,
+    "values": [
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel"
+        ],
+        "resource": {
+          "match": "prefix",
+          "uri": "com.leapsight.example."
+        },
+        "roles": [
+          "client"
+        ]
       },
-      "roles": [
-        "client"
-      ]
-    },
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "exact",
-        "uri": "com.leapsight.test.echo"
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "exact",
+          "uri": "com.leapsight.test.echo"
+        },
+        "roles": [
+          "client"
+        ]
       },
-      "roles": [
-        "client"
-      ]
-    },
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "prefix",
-        "uri": "com.leapsight.example."
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "prefix",
+          "uri": "com.leapsight.example."
+        },
+        "roles": [
+          "clients"
+        ]
       },
-      "roles": [
-        "clients"
-      ]
-    },
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "exact",
-        "uri": "com.leapsight.test.echo"
-      },
-      "roles": [
-        "clients"
-      ]
-    }
-  ]
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "exact",
+          "uri": "com.leapsight.test.echo"
+        },
+        "roles": [
+          "clients"
+        ]
+      }
+    ]
+  }
 ]
 ```
 :::
 
 ### List grants of the group
-#### bondy.group.grants(realm_uri(), group_name()) -> [grant()] {.wamp-procedure}
-This procedure is used to fetch the grants associated with a specific group. It shows the permissions that have been assigned to the group across various resources, helping administrators understand what access rights are available to the group members.
+#### bondy.group.grants(realm_uri(), group_name()) -> page(grant()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the grants of a group: the permissions granted to the group directly and through its parent groups, on each resource. The grants are ordered by resource URI, then by match policy.
 
 ##### Positional Args
 <DataTreeView
@@ -373,13 +377,14 @@ This procedure is used to fetch the grants associated with a specific group. It 
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000. A cursor is valid only for the procedure and the arguments that returned it.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of grants.
-An empty list is returned when the provided group doesn't exist.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every grant.
+
+The procedure returns an empty page when the group does not exist.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -389,6 +394,7 @@ None.
 #### Errors
 
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the given realm uri does not exist.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for these arguments. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -411,37 +417,40 @@ call bondy.group.grants \
 ```
 ```json [Result]
 [
-  [
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "exact",
-        "uri": "com.leapsight.test.echo"
+  {
+    "has_more": false,
+    "values": [
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel"
+        ],
+        "resource": {
+          "match": "prefix",
+          "uri": "com.leapsight.example."
+        }
+      },
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "exact",
+          "uri": "com.leapsight.test.echo"
+        }
       }
-    },
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel"
-      ],
-      "resources": {
-        "match": "prefix",
-        "uri": "com.leapsight.example."
-      }
-    }
-  ]
+    ]
+  }
 ]
 ```
 :::
 
 ### List grants of the user
-#### bondy.user.grants(realm_uri(), username()) -> [grant()] {.wamp-procedure}
-This procedure retrieves the grants associated with a specific user. It provides information on what permissions the user has been granted across different resources, allowing administrators to review and manage individual user access effectively.
+#### bondy.user.grants(realm_uri(), username()) -> page(grant()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the grants of a user: the permissions granted to the user directly and through the user's groups, on each resource. The grants are ordered by resource URI, then by match policy.
 
 ##### Positional Args
 <DataTreeView
@@ -461,13 +470,14 @@ This procedure retrieves the grants associated with a specific user. It provides
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000. A cursor is valid only for the procedure and the arguments that returned it.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of grants.
-An empty list is returned when the provided user doesn't exist.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every grant.
+
+The procedure returns an empty page when the user does not exist.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -477,6 +487,7 @@ None.
 #### Errors
 
 * [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the given realm uri does not exist.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for these arguments. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -499,32 +510,35 @@ call bondy.user.grants \
 ```
 ```json [Result]
 [
-  [
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "exact",
-        "uri": "com.leapsight.test.echo"
+  {
+    "has_more": false,
+    "values": [
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "prefix",
+          "uri": "com.leapsight.example."
+        }
+      },
+      {
+        "permissions": [
+          "wamp.call",
+          "wamp.cancel",
+          "wamp.subscribe",
+          "wamp.unsubscribe"
+        ],
+        "resource": {
+          "match": "exact",
+          "uri": "com.leapsight.test.echo"
+        }
       }
-    },
-    {
-      "permissions": [
-        "wamp.call",
-        "wamp.cancel",
-        "wamp.subscribe",
-        "wamp.unsubscribe"
-      ],
-      "resources": {
-        "match": "prefix",
-        "uri": "com.leapsight.example."
-      }
-    }
-  ]
+    ]
+  }
 ]
 ```
 :::
@@ -591,12 +605,26 @@ export default {
 			}),
 			listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The grants of the realm or role you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The grant.",
-						"properties": grant
+					"type": "object",
+					"description": "The page.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The grants of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The grant.",
+								"properties": grant
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more grants follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

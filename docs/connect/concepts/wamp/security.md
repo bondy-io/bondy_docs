@@ -29,6 +29,8 @@ This is what makes a single Bondy Connect cluster able to serve multiple, mutual
 
 Authentication establishes who a session belongs to. A realm doesn't pick one method — it allows a set of them, and a connecting client chooses which one to use, so a browser session using `cryptosign` and a service session using `wampcra` can coexist on the same realm.
 
+A client can offer several methods in `HELLO.Details.authmethods`. Bondy Connect challenges the first method in that list that the user can use from the client's address. A method is usable when the realm enables it and a [source](/connect/reference/wamp_api/source) allows it for that user and address. The client's order decides, and Bondy Connect never reorders the list. The WAMP specification assumes this: a client lists its methods so that the router can skip forward from one it cannot use to the next.
+
 ### Using `anonymous`
 No credentials at all; the session is assigned to the `anonymous` group. Useful for public, unauthenticated access, but the resulting session still goes through authorization — the `anonymous` group's permissions are ordinary RBAC grants, not a bypass.
 

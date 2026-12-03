@@ -17,6 +17,43 @@ Every route follows the same rules:
 - **Result.** A successful call answers with the procedure's first positional result as the JSON response body.
 - **Errors.** A failed call answers with the error's keyword arguments as the JSON body, with `code` replaced by the error URI. The HTTP status is the error's status from the [Error Reference](/connect/reference/errors). For example, `bondy.error.not_found` maps to `404` and `bondy.error.already_exists` to `400`. An error URI that the catalogue does not hold answers `500`.
 - **`OPTIONS`.** Every path also answers `OPTIONS`, with an empty body.
+- **Collections.** A `GET` route that lists a collection answers one page of it. See [Paginated routes](#paginated-routes).
+
+## Paginated routes
+
+The routes below list a collection. Each answers one page, the result of a paginated procedure. The response body is the page: `values`, `has_more` and, when `has_more` is `true`, `cursor`. See [Pagination](/connect/reference/wamp_api/pagination) for the page and its rules.
+
+Two query parameters select the page. The route passes them to the procedure as its `limit` and `cursor` keyword arguments.
+
+| Query parameter | Meaning |
+|---|---|
+| `_limit` | The largest number of entries the page holds. Defaults to 100; the maximum is 1000. A value that is out of range or not a number uses the default. |
+| `_cursor` | The `cursor` of the previous page, exactly as received. Omit it for the first page. A cursor is base64url text, so it needs no escaping in a query string. |
+
+```
+GET /realms/com.example/users?_limit=50
+GET /realms/com.example/users?_limit=50&_cursor=<cursor>
+```
+
+When the procedure refuses a cursor, the route answers `400`. The body has `code` set to `wamp.error.invalid_argument` and `details.reason` set to `stale` or `malformed`. The client starts again from the first page.
+
+| Path | WAMP procedure |
+|---|---|
+| `/api_specs` | [`bondy.http_gateway.api.list`](/connect/reference/wamp_api/api_gateway#list-all-api-specs) |
+| `/realms` | [`bondy.realm.list`](/connect/reference/wamp_api/realm#list-all-realms) |
+| `/realms/:realm_uri/users` | [`bondy.user.list`](/connect/reference/wamp_api/user#list-all-users-from-a-realm) |
+| `/realms/:realm_uri/groups` | [`bondy.group.list`](/connect/reference/wamp_api/group#list-all-groups-from-a-realm) |
+| `/realms/:realm_uri/sources` | [`bondy.source.list`](/connect/reference/wamp_api/source#list-all-sources-from-a-realm) |
+| `/realms/:realm_uri/grants` | [`bondy.realm.grants`](/connect/reference/wamp_api/grant#list-grants-of-the-realm) |
+| `/realms/:realm_uri/users/:id/grants` | [`bondy.user.grants`](/connect/reference/wamp_api/grant#list-grants-of-the-user) |
+| `/realms/:realm_uri/users/:id/sources` | [`bondy.source.match`](/connect/reference/wamp_api/source#find-sources-from-a-realm) |
+| `/realms/:realm_uri/groups/:id/grants` | [`bondy.group.grants`](/connect/reference/wamp_api/grant#list-grants-of-the-group) |
+| `/realms/:realm_uri/callees` | [`bondy.registration.callee.list`](/connect/reference/wamp_api/registration#list-callees) |
+| `/realms/:realm_uri/registrations` | [`bondy.registration.list`](/connect/reference/wamp_api/registration#list-registrations-paginated) |
+| `/realms/:realm_uri/registrations/:id/callees` | [`bondy.registration.list_callees`](/connect/reference/wamp_api/registration#list-a-registration-s-callees-in-a-realm) |
+| `/realms/:realm_uri/subscriptions` | [`bondy.subscription.list`](/connect/reference/wamp_api/subscription#list-subscriptions-paginated) |
+
+Before 1.3.0, most of these routes answered the whole collection. `/registrations` and `/subscriptions` answered the first page, with no way to read the next. `/callees` answered `500`.
 
 ## Routes
 
@@ -110,14 +147,13 @@ The `PUT` body is a JSON object with one key, `enabled`. `{"enabled": false}` tu
 
 | Method | Path | WAMP procedure |
 |---|---|---|
-| `GET` | `/realms/:realm_uri/callees` | `bondy.wamp.callee.list` — **broken:** no procedure has this name, so the route answers with an error |
-| `GET` | `/realms/:realm_uri/callees/:session_id` | `bondy.wamp.callee.get` — **broken:** no procedure has this name, so the route answers with an error |
+| `GET` | `/realms/:realm_uri/callees` | [`bondy.registration.callee.list`](/connect/reference/wamp_api/registration#list-callees) |
 | `GET` | `/realms/:realm_uri/registrations` | [`bondy.registration.list`](/connect/reference/wamp_api/registration) |
 | `GET` | `/realms/:realm_uri/registrations/:id` | [`bondy.registration.get`](/connect/reference/wamp_api/registration#get-a-registration-in-a-realm) |
 | `GET` | `/realms/:realm_uri/registrations/:id/callees` | [`bondy.registration.list_callees`](/connect/reference/wamp_api/registration#list-a-registration-s-callees-in-a-realm) |
 | `GET` | `/realms/:realm_uri/subscriptions` | [`bondy.subscription.list`](/connect/reference/wamp_api/subscription) |
 
-The `/registrations` and `/subscriptions` routes answer with the first page of the paginated procedure. The body holds `values`, `has_more` and, when more entries remain, `cursor`. Each entry carries its id and its match policy. These routes pass no `limit` or `cursor` to the procedure, so the page has the default size and no route reads the next page. Use [`POST /services/call`](#calling-any-procedure) to call the procedure with `limit` and `cursor`.
+Before 1.3.0, `GET /realms/:realm_uri/callees` called `bondy.wamp.callee.list`, which does not exist, and answered `500`. `GET /realms/:realm_uri/callees/:session_id` called another procedure that does not exist. 1.3.0 removes that route.
 
 ### API Gateway specifications
 

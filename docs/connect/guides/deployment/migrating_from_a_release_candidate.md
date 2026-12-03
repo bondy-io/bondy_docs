@@ -257,6 +257,12 @@ The `on_create` and `on_delete` registration and subscription meta events are no
 - `bondy.security.find_source` answers `bondy.error.deprecated_procedure`.
 - `bondy.backup.create`, `bondy.backup.status` and `bondy.backup.restore` are deprecated aliases of `bondy.export.create`, `bondy.export.status` and `bondy.export.import`. Use the `bondy.export.*` names. See [Export](/connect/reference/wamp_api/export).
 
+### Read collections a page at a time
+
+*Changed in 1.3.0.*
+
+Every `bondy.*` procedure that returns a collection returns one page of it. A call without `limit` gets the first page, at most 100 entries, not the whole collection. The result's only argument is a map with `values`, `has_more` and, when `has_more` is `true`, `cursor`. To read the next page, call again with the same arguments and the `cursor` keyword argument. `bondy.registration.list_callees` and `bondy.subscription.list_subscribers` return `{node, session_id}` values, not session ids. See [Pagination](/connect/reference/wamp_api/pagination) for the procedures and the rules.
+
 ### Update CALL, REGISTER and PUBLISH options
 
 *Changed in 1.0.0.*
@@ -314,6 +320,8 @@ The internal socket, `<platform_runtime_dir>/bondy_admin.sock`, needs no token. 
 | `GET /realms/:realm_uri/registrations_summary`, `GET /realms/:realm_uri/subscriptions_summary` | Removed. `GET /realms/:realm_uri/registrations` and `GET /realms/:realm_uri/subscriptions` answer with the first page, up to 100 entries, as `values`, `has_more` and `cursor`. Each entry has `id`, `uri`, `match` and `created`, and a registration also has `invoke`. |
 | `GET /realms/:realm_uri/registrations/:id` | Calls `bondy.registration.get`. |
 | `GET /realms/:realm_uri/registrations/:id/callees` | Calls `bondy.registration.list_callees`. |
+| `GET` routes that list a collection | Answer one page, as `values`, `has_more` and `cursor`, and take the query parameters `_limit` and `_cursor`. See [Paginated routes](/connect/reference/http_api/index#paginated-routes). (1.3.0) |
+| `GET /realms/:realm_uri/callees/:session_id` | Removed. No release served it. (1.3.0) |
 | `POST /services/create_backup`, `GET /services/backup_status`, `POST /services/restore_backup` | Call `bondy.export.create`, `bondy.export.status` and `bondy.export.import`. |
 | `PUT /realms/:realm_uri/users/:id`, `PUT /realms/:realm_uri/clients/:id`, `PUT /realms/:realm_uri/resource_owners/:id` | Refuse a `password` with `400`. `PUT /realms/:realm_uri/clients/:id` also refuses a `client_secret`. Use `POST /realms/:realm_uri/users/:id/change_password`. (1.0.1) |
 

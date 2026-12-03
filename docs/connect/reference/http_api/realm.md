@@ -30,3 +30,5 @@ Realm management is available over HTTP through the [Admin HTTP API](/connect/re
 | `GET` | `/realms/:realm_uri/security_enabled` | `bondy.realm.security.is_enabled` |
 | `PUT` | `/realms/:realm_uri/security_enabled` | `bondy.realm.security.enable` |
 | `DELETE` | `/realms/:realm_uri/security_enabled` | `bondy.realm.security.disable` |
+
+`GET /realms` answers one page of the realms and takes the query parameters `_limit` and `_cursor`. See [Paginated routes](/connect/reference/http_api/index#paginated-routes).

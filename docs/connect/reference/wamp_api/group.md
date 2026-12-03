@@ -291,11 +291,13 @@ call bondy.group.get "com.leapsight.test_creation_1" "group_2" | jq
 :::
 
 ### List all groups from a realm
-#### bondy.group.list(realm_uri()) -> [group()] {.wamp-procedure}
-Lists all groups of the provided realm uri.
+#### bondy.group.list(realm_uri()) -> page(group()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the groups of the realm. A client reads every group by calling again with the `cursor` of each page, until `has_more` is `false`.
+
+Groups are in the order of the storage shards, not in name order. This order lets the walk read each group once.
 
 ::: info
-The `anonymous` group is always included in the result. An empty list is returned when the provided realm uri doesn't exist.
+The `anonymous` group is on the first page only, ahead of the stored groups, and counts against `limit`.
 :::
 
 #### Call
@@ -313,12 +315,12 @@ The `anonymous` group is always included in the result. An empty list is returne
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of groups.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every group.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -326,7 +328,7 @@ The call result is a single positional argument containing a list of groups.
 None.
 
 #### Errors
-None.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for this realm. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -340,22 +342,25 @@ call bondy.group.list \
 ```
 - Response:
 ```json
-[
-  {
-    "groups": [],
-    "meta": {},
-    "name": "anonymous",
-    "type": "group",
-    "version": "1.1"
-  },
-  {
-    "groups": [],
-    "meta": {},
-    "name": "group_1",
-    "type": "group",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "groups": [],
+      "meta": {},
+      "name": "anonymous",
+      "type": "group",
+      "version": "1.1"
+    },
+    {
+      "groups": [],
+      "meta": {},
+      "name": "group_1",
+      "type": "group",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
@@ -767,12 +772,26 @@ export default {
             inputUpdateData: JSON.stringify(inputUpdateData),
 			listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The groups of the realm you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The group.",
-						"properties": group
+					"type": "object",
+					"description": "The page.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The groups of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The group.",
+								"properties": group
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more groups follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

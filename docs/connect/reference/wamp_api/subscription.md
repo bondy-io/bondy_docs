@@ -35,9 +35,15 @@ The external form of a subscription entry, common to every procedure below.
 
 ### page(subscription){.datatype}
 
-The result shape of every paginated `bondy.subscription.*` procedure.
+The result shape of every paginated `bondy.subscription.*` procedure. See [Pagination](/connect/reference/wamp_api/pagination).
 
 <DataTreeView :data="page" :maxDepth="10" />
+
+### subscriber{.datatype}
+
+The entry of a `bondy.subscription.list_subscribers` page: one subscriber, identified by the node it is connected to and its session.
+
+<DataTreeView :data="subscriber" :maxDepth="10" />
 
 ## Procedures
 
@@ -79,7 +85,7 @@ The two keyword arguments below drive pagination.
     :data="JSON.stringify({
         'limit':{
             'type': 'integer',
-            'description' : 'Maximum number of entries to return. A non-integer or out-of-range value is silently replaced with the default rather than raising an error: a page size has a sane default, so bounding the call is a better answer than refusing it. Defaults to 100; the ceiling is 1000.'
+            'description' : 'The largest number of entries the page holds: an integer, or a string of decimal digits. A value that is out of range or not a number uses the default; Bondy Connect does not refuse it. The default is 100 and the maximum is 1000. These are the registry\'s own bounds, not the shared bounds of the other procedures, and `bondy.conf` has no option for them.'
         },
         'cursor':{
             'type': 'string',
@@ -189,8 +195,12 @@ None.
 Same as [`wamp.subscription.get`](#get-a-subscription). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
 
 ### List a subscription's subscribers in a realm
-##### bondy.subscription.list_subscribers([realm_uri, ]subscription_id) -> id[] {.wamp-procedure}
-As [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), for the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
+##### bondy.subscription.list_subscribers([realm_uri, ]subscription_id) -> page(subscriber) {.wamp-procedure}
+Returns a cluster-wide page of the subscribers of one subscription in the named realm. The realm URI may be omitted; Bondy Connect then uses the caller's realm.
+
+Each value is a `subscriber`: `{node, session_id}`. Before 1.3.0, the result was the list of every subscriber's session id, as [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers) returns it.
+
+This procedure pages the registry's entries and reports their sessions. As a result, a session can appear on more than one page. A page can hold fewer than `limit` values, or none, while `has_more` is `true`. A client reads until `has_more` is `false`. See [Pagination](/connect/reference/wamp_api/pagination#changes-between-pages).
 
 #### Call
 ##### Positional Args
@@ -209,7 +219,7 @@ As [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), f
 />
 
 ##### Keyword Args
-None.
+Same `limit` / `cursor` keyword arguments as [`bondy.subscription.list`](#list-subscriptions-paginated).
 
 #### Result
 ##### Positional Results
@@ -217,8 +227,8 @@ None.
     :maxDepth="10"
     :data="JSON.stringify({
         '0':{
-            'type': 'array',
-            'description' : 'The session ids of the subscription\'s current subscribers.'
+            'type': 'page(subscriber)',
+            'description' : 'The requested page. Each entry in `values` is a `subscriber` object (see the types above).'
         }
     })"
 />
@@ -227,7 +237,7 @@ None.
 None.
 
 #### Errors
-Same as [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
+Same as [`wamp.subscription.list_subscribers`](#list-a-subscription-s-subscribers), and the refused-cursor error of [`bondy.subscription.list`](#list-subscriptions-paginated). Naming a realm other than the caller's requires a session in the master realm (`com.leapsight.bondy`). Any other session receives `wamp.error.not_authorized`.
 
 ### Count a subscription's subscribers in a realm
 ##### bondy.subscription.count_subscribers([realm_uri, ]subscription_id) -> integer {.wamp-procedure}
@@ -586,9 +596,23 @@ export default {
                     "mutable": false
                 }
             }`,
+            subscriber: `{
+                "node" : {
+                    "description": "The name of the node the subscriber's session is connected to.",
+                    "type": "string",
+                    "required": true,
+                    "mutable": false
+                },
+                "session_id" : {
+                    "description": "The subscriber's WAMP session id.",
+                    "type": "id",
+                    "required": true,
+                    "mutable": false
+                }
+            }`,
             page: `{
                 "values" : {
-                    "description": "The page's entries: \`subscription\` objects.",
+                    "description": "The page's entries: \`subscription\` objects, or \`subscriber\` objects for \`bondy.subscription.list_subscribers\`.",
                     "type": "array",
                     "required": true,
                     "mutable": false

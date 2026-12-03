@@ -237,8 +237,10 @@ Use [bondy.source.match](#find-sources-from-a-realm) to get the sources that app
 :::
 
 ### List all sources from a realm
-#### bondy.source.list(realm_uri()) -> [source()] {.wamp-procedure}
-Lists all sources of the provided realm uri.
+#### bondy.source.list(realm_uri()) -> page(source()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the sources of the realm. A client reads every source by calling again with the `cursor` of each page, until `has_more` is `false`.
+
+Sources are in the order of the storage shards. This order lets the walk read each source once.
 
 #### Call
 
@@ -255,13 +257,12 @@ Lists all sources of the provided realm uri.
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of sources.
-An empty list is returned when the provided realm uri doesn't exist.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every source.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -269,7 +270,7 @@ An empty list is returned when the provided realm uri doesn't exist.
 None.
 
 #### Errors
-None.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for this realm. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -283,22 +284,27 @@ call bondy.source.list \
 ```
 - Response:
 ```json
-[
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {},
-    "type": "source",
-    "username": "user_1",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {},
+      "type": "source",
+      "username": "user_1",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
 ### Find sources from a realm
-#### bondy.source.match(realm_uri(), username()[, ip_address()]) -> [source()] {.wamp-procedure}
-Returns the sources that apply to `username` in the realm: the user's own sources, the realm's `all` sources, and those the realm inherits from its prototype.
+#### bondy.source.match(realm_uri(), username()[, ip_address()]) -> page(source()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the sources that apply to `username` in the realm: the user's own sources, the realm's `all` sources, and those the realm inherits from its prototype.
+
+Each source appears once. Sources are ordered by realm, then in storage order. Before 1.3.0, the result listed the prototype realm's `all` sources twice for a named user.
 
 #### Call
 
@@ -331,12 +337,12 @@ The procedure accepts the connecting client's IP address only as an Erlang IP ad
 :::
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. A cursor is valid only for the realm and username that returned it.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a sources:
+The call result is a single positional argument: the page.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -344,7 +350,7 @@ The call result is a single positional argument containing a sources:
 None.
 
 #### Errors
-* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when the required parameters are not provided.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when the required parameters are not provided, or when `cursor` is not a cursor of this procedure for this realm and username. For a refused cursor, `details.reason` is `stale` or `malformed`, and the client restarts from the first page.
 
 #### Examples
 
@@ -357,38 +363,41 @@ call bondy.source.match "com.leapsight.test_creation_1" "all" | jq
 ```
 - Response
 ```json
-[
-  {
-    "authmethod": "cryptosign",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials."
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "cryptosign",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
     },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  },
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials. This should ideally be restricted to your local administrative or DMZ network."
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials. This should ideally be restricted to your local administrative or DMZ network."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
     },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  },
-  {
-    "authmethod": "wampcra",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials."
-    },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  }
-]
+    {
+      "authmethod": "wampcra",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 ::: details Success Call realm and username matching
@@ -400,16 +409,19 @@ call bondy.source.match "com.leapsight.test_creation_1" "user_1" | jq
 ```
 - Response
 ```json
-[
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {},
-    "type": "source",
-    "username": "user_1",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {},
+      "type": "source",
+      "username": "user_1",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
@@ -480,12 +492,26 @@ export default {
             inputUpdateData: JSON.stringify(inputUpdateData),
 			listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The sources of the realm you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The source.",
-						"properties": source
+					"type": "object",
+					"description": "The page.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The sources of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The source.",
+								"properties": source
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more sources follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

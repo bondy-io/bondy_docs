@@ -85,7 +85,7 @@ Call `bondy.alarm.list` on the master realm. You should see one alarm:
 
 ```json
 {
-  "alarms": [
+  "values": [
     {
       "id": ["mail_relay_down", "demo"],
       "catalogue_id": ["mail_relay_down", "_"],
@@ -99,6 +99,7 @@ Call `bondy.alarm.list` on the master realm. You should see one alarm:
       "updated_at": 1756640000000
     }
   ],
+  "has_more": false,
   "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}
 }
 ```
@@ -230,7 +231,7 @@ It succeeds, and the terminal running `aiosmtpd` prints the message.
 Call `bondy.alarm.list` again:
 
 ```json
-{"alarms": [], "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}}
+{"values": [], "has_more": false, "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}}
 ```
 
 The alarm is gone. You did not clear it — there is no procedure that can. It

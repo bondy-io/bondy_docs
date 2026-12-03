@@ -233,7 +233,7 @@ For `wamp-scram`, use a client library that implements it. The client sends `HEL
 
 Check three fields. `authid` is the user. `authmethod` is the method the router chose. `authrole` is the user's group, which carries the grants from step 3.
 
-Offer one method per connection. When a client lists several methods in `HELLO.authmethods` and more than one is available, Bondy Connect picks one of them; it does not follow the client's order.
+To offer several methods, list them in `HELLO.authmethods` in the order you prefer. Bondy Connect challenges the first method in that list that the user can use.
 
 ## 7. Issue a ticket and connect with it
 
