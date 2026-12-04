@@ -118,7 +118,7 @@ cluster.peer_discovery.config.node_basename = bondy
 
 With `record_type = fqdns`, Bondy Connect resolves each pod IP back to its host name and names the peer `bondy@<host name>`. That name has to equal the peer's `BONDY_ERL_NODENAME`. The reverse lookup needs a PTR record for each pod IP that returns the pod's DNS name. To check it, run `dig -x <pod IP>` from a pod. With `record_type = a`, Bondy Connect names each peer `bondy@<pod IP>` instead, so set `BONDY_ERL_NODENAME` to `bondy@$(POD_IP)` from `status.podIP`.
 
-Leave [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) `off`, its default. A pod keeps its PersistentVolumeClaim across a restart, and with `on` every restart would bring back a node that has left the cluster while still holding its data, which Bondy Connect does not support.
+Leave [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) `off`, its default. A pod keeps its PersistentVolumeClaim across a restart. With `on`, every restart makes the pod leave the cluster, and the pod then refuses to start on the data it kept. To bring it back you have to empty its volume.
 
 A restarted pod refuses new authentication until it has synced with a peer, and it finds its peers only after [`cluster.peer_discovery.initial_delay`](/connect/reference/configuration/cluster#cluster.peer_discovery.initial_delay) (default `10s`). A longer delay keeps a restarted pod refusing for longer.
 

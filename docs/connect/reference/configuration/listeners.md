@@ -791,6 +791,19 @@ unauthenticated rather than rejected.
 
 @[config](listeners.$name.http.max_empty_lines,integer,,v1.0.0)
 
+@[config](listeners.$name.http.max_header_list_size,integer,32768,v1.3.0)
+
+Maximum size, in bytes, of a request's header list on HTTP/2. Each field
+counts as its name length plus its value length plus 32 (RFC 9113 §6.5.2),
+so the limit covers the pseudo-headers too. Bondy Connect advertises the
+value to the client in `SETTINGS_MAX_HEADER_LIST_SIZE`. Over the limit, Cowboy
+resets the stream with `ENHANCE_YOUR_CALM`, and the client gets no HTTP
+response. The value is an integer from 1 to 4294967295.
+
+Raise it on a listener whose clients send large bearer tokens or cookies over
+HTTP/2. The per-header limits above apply only to HTTP/1.1, so this is the
+one size limit an HTTP/2 request meets.
+
 @[config](listeners.$name.http.max_header_name_length,integer,,v1.0.0)
 
 @[config](listeners.$name.http.max_header_value_length,integer,,v1.0.0)

@@ -46,7 +46,7 @@ To recover, choose the node whose data to keep, stop the other, empty its `platf
 ::: warning Remove a member from the cluster before turning clustering off
 Before restarting a member with `cluster.enabled = off`, remove it with [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster), calling it first with `dry_run`: it refuses unless every remaining member is reachable and ready. Otherwise the remaining members keep counting the node, and the node and the cluster each truncate history the other lacks, so they can never converge again.
 
-[`cluster.automatic_leave`](#cluster.automatic_leave) is read when the node starts, so turning it on just before a shutdown does nothing. To bring the node back into the cluster later, follow the rule above: it has truncated on its own, so it rejoins a cluster with data only after it has been emptied.
+[`cluster.automatic_leave`](#cluster.automatic_leave) is read when the node starts, so turning it on just before a shutdown does nothing. To bring the node back into the cluster later, follow the rule above: it has truncated on its own, so it rejoins a cluster with data only after it has been emptied. A node that left through `cluster.automatic_leave` refuses to start with clustering on until it is emptied.
 :::
 
 ## Listener options
@@ -443,11 +443,29 @@ The interval between anti-entropy exchange attempts in a Partisan broadcast grou
 
 @[config](cluster.automatic_leave,on|off,off,v1.0.0-rc.1)
 
-Defines whether a Bondy Connect node performs a cluster leave operation
-automatically when it is being shutdown.
+Defines whether a Bondy Connect node leaves the cluster when it shuts down gracefully. The value is read when the node starts.
+
+After a node leaves, the other members reclaim history without it. If the node came back with the data it left with, the node and the cluster could refuse each other's snapshots for good. Bondy Connect therefore prevents that return:
+
+- Before it leaves, a node that has another member writes the file `left_cluster` in `platform_data_dir`. If it cannot write the file, it does not leave and stays a member.
+- A node that finds `left_cluster` at start refuses to start while `cluster.enabled = on`, and logs:
+
+  ```text
+  Refusing to start: this node left the cluster, or stopped while leaving, and
+  still holds its data.
+  ```
+
+- The last member of a cluster writes no file, because it leaves nobody behind. It restarts with its data.
+- A node with `cluster.enabled = off` starts on its data whether the file is there or not. The file stays, and the node refuses again when clustering is turned back on.
+
+To bring a refused node back, empty its `platform_data_dir` while another member runs, and start it. It joins as a new node and installs a snapshot from that member.
+
+If every node refuses, the whole cluster stopped together and each node wrote the file. Choose the node whose data to keep, delete `left_cluster` on it, and start it. Then empty and start the other nodes. **Writes that only the emptied nodes held are lost.**
 
 ::: warning
-A node started with `automatic_leave = on` leaves the cluster on **every** graceful shutdown, including a routine restart, and it does so without the safety check that [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) performs (that every remaining member is reachable and ready). A node that has left must rejoin, and if it truncated history while it was out it must first be emptied (see [Enabling clustering](#enabling-clustering)). The value is read when the node starts.
+A node started with `automatic_leave = on` leaves the cluster on **every** graceful shutdown, including a routine restart. It does so without the check that [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) performs, that every remaining member is reachable and ready.
 
-Keep it `off` for a Kubernetes StatefulSet, or any node that restarts with its data directory. With `on`, each routine restart returns a node that has left while still holding its data, which is the return the joining rule forbids. Bondy Connect does not check the rule, and a return that breaks it can leave the node and the cluster refusing each other's snapshots. Turn it on only for a node you are decommissioning.
+Keep it `off` for a Kubernetes StatefulSet, or any node that restarts with its data directory. With `on`, every routine restart ends in a refused start. Turn it on only for a node you are decommissioning.
+
+A node that another node removes with `bondy.cluster.leave` is not told of the removal and writes no file. Empty such a node before you start it again with `cluster.enabled = on`.
 :::

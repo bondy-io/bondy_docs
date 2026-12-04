@@ -9,7 +9,7 @@ A node shuts down in this order:
 2. It sends a `GOODBYE` to every client session.
 3. It waits until the last client connection closes, and for `shutdown.grace_period` at the longest.
 4. In a cluster, it waits until the nodes it is connected to hold the removal of its registrations and subscriptions. This wait ends when `shutdown.grace_period` ends. The node skips this wait when the period ended in step 3.
-5. It leaves the cluster, if [cluster.automatic_leave](/connect/reference/configuration/cluster#cluster.automatic_leave) is on.
+5. It leaves the cluster, if [cluster.automatic_leave](/connect/reference/configuration/cluster#cluster.automatic_leave) is on. Unless it is the last member, it first writes the file `left_cluster` in `platform_data_dir`, and refuses to start again with that data.
 6. It closes its client-facing listeners, which terminates every connection still open. As each connection closes, Bondy Connect removes its session along with the session's registrations and subscriptions.
 7. It closes the listeners that serve liveness, readiness and metrics.
 
