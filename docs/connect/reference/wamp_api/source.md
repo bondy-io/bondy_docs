@@ -5,16 +5,16 @@ outline: [2,3]
 Source is an access control rule used to restrict access based for a user based on the combination of the incoming IP address (CIDR masks) and the authentication method being used.
 
 ## Description
-While user management enables you to control authorization with regard to users, security sources provide you with an interface for managing means of authentication. If you create users and grant them access to some or all of Bondy's functionality, you will then need to define security sources required for authentication.
+While user management enables you to control authorization with regard to users, security sources provide you with an interface for managing means of authentication. If you create users and grant them access to some or all of Bondy Connect's functionality, you will then need to define security sources required for authentication.
 
-Sources are used to define authentication mechanisms. A user cannot be authenticated to Bondy until one or more sources are assigned to it.
+Sources are used to define authentication mechanisms. A user cannot be authenticated to Bondy Connect until one or more sources are assigned to it.
 
-Bondy security sources may be applied to a specific user, multiple users, or all users (using the keyword `all`).
+Bondy Connect security sources may be applied to a specific user, multiple users, or all users (using the keyword `all`).
 
 <RbacDiagram />
 
 ### Authentication Methods
-Bondy provides various methods of authentication (called `authmethods` in WAMP).
+Bondy Connect provides various methods of authentication (called `authmethods` in WAMP).
 
 #### anonymous
 Anonymous authentication allows establishing a session without prompting the user for a username or credentials.
@@ -47,14 +47,14 @@ With OAuth2-based authentication, the client needs to present the router an auth
 ::: warning Important
 A token request authenticates the resource owner, and the API client, with the `password` method. A user who obtains OAuth2 tokens therefore needs two sources: one for `password` and one for `oauth2`. See [Protecting an HTTP API with OAuth2](/connect/guides/security/protecting_an_http_api).
 
-Obtaining an OAuth2 token requires the use of HTTP (Bondy HTTP Gateway). If you are using WAMP mainly, just use [`ticket`](#ticket)
+Obtaining an OAuth2 token requires the use of HTTP (Bondy Connect HTTP Gateway). If you are using WAMP mainly, just use [`ticket`](#ticket)
 :::
 
 #### cookie
 With cookie-based authentication, the client presents the ticket cookie that the [OIDC](/connect/concepts/oidc_authentication) authorization code flow sets. No challenge is issued.
 
 ::: warning Important
-Sources apply to an OIDC user whether or not Bondy holds a user record for them. A user without a record, because the provider does not set `auto_provision`, is matched only by sources assigned to `all` and by the prototype realm's `all` sources. A source that names users requires those users to exist.
+Sources apply to an OIDC user whether or not Bondy Connect holds a user record for them. A user without a record, because the provider does not set `auto_provision`, is matched only by sources assigned to `all` and by the prototype realm's `all` sources. A source that names users requires those users to exist.
 :::
 
 
@@ -62,7 +62,7 @@ Sources apply to an OIDC user whether or not Bondy holds a user record for them.
 
 As mentioned before, when managing security sources you always have the option of applying a source to either a single user, multiple users, or all users. If specific users and `all` have no sources in common, this presents no difficulty.
 
-When several sources match a user connecting from an address, **every matching source counts**: a user-specific source does not hide a source assigned to `all`. Bondy takes the methods named by all matching sources, keeps those the realm allows, and drops any the user cannot satisfy (for example `cryptosign` for a user with no `authorized_keys`). The client may use any method left. Take this example, in which a `cryptosign` source is assigned to `all` and a `wampcra` source is assigned to `alice`:
+When several sources match a user connecting from an address, **every matching source counts**: a user-specific source does not hide a source assigned to `all`. Bondy Connect takes the methods named by all matching sources, keeps those the realm allows, and drops any the user cannot satisfy (for example `cryptosign` for a user with no `authorized_keys`). The client may use any method left. Take this example, in which a `cryptosign` source is assigned to `all` and a `wampcra` source is assigned to `alice`:
 
 ```json
 {
@@ -105,7 +105,7 @@ The representation of the source returned by the read or write operations e.g. `
 |[List all sources from a realm](#list-all-sources-from-a-realm)|`bondy.source.list`|
 |[Find sources from a realm](#find-sources-from-a-realm)|`bondy.source.match`|
 
-Bondy does not publish an event when a source is added or removed.
+Bondy Connect does not publish an event when a source is added or removed.
 
 ## Creating and removing
 
@@ -131,12 +131,12 @@ None.
 
 #### Errors
 
+* [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the realm does not exist.
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when any of the provided usernames doesn't exist. Bondy 1.0.0 returns this URI in place of [`bondy.error.no_such_users`](/connect/reference/wamp_api/errors/no_such_users).
-* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
+* [wamp.error.no_such_principal](/connect/reference/wamp_api/errors/wamp_no_such_principal): when a username in `usernames` does not exist. `details.usernames` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 
 #### Examples
 
@@ -231,14 +231,16 @@ call bondy.source.delete \
 #### bondy.source.get(realm_uri, username, cidr) -> source() {.wamp-procedure}
 
 ::: warning Deprecated
-Bondy does not serve this procedure. A call to it, or to its legacy alias `bondy.security.find_source`, fails with [`bondy.error.deprecated_procedure`](/connect/reference/wamp_api/errors/deprecated_procedure).
+Bondy Connect does not serve this procedure. A call to it, or to its legacy alias `bondy.security.find_source`, fails with [`bondy.error.deprecated_procedure`](/connect/reference/wamp_api/errors/deprecated_procedure).
 
 Use [bondy.source.match](#find-sources-from-a-realm) to get the sources that apply to a user, or [bondy.source.list](#list-all-sources-from-a-realm) to get every source of a realm.
 :::
 
 ### List all sources from a realm
-#### bondy.source.list(realm_uri()) -> [source()] {.wamp-procedure}
-Lists all sources of the provided realm uri.
+#### bondy.source.list(realm_uri()) -> page(source()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the sources of the realm. A client reads every source by calling again with the `cursor` of each page, until `has_more` is `false`.
+
+Sources are in the order of the storage shards. This order lets the walk read each source once.
 
 #### Call
 
@@ -255,13 +257,12 @@ Lists all sources of the provided realm uri.
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a list of sources.
-An empty list is returned when the provided realm uri doesn't exist.
+The call result is a single positional argument: the page. Before 1.3.0, the result was the list of every source.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -269,7 +270,7 @@ An empty list is returned when the provided realm uri doesn't exist.
 None.
 
 #### Errors
-None.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): `cursor` is not a cursor of this procedure for this realm. `details.reason` is `stale` or `malformed`. The client restarts from the first page.
 
 #### Examples
 
@@ -283,27 +284,32 @@ call bondy.source.list \
 ```
 - Response:
 ```json
-[
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {},
-    "type": "source",
-    "username": "user_1",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {},
+      "type": "source",
+      "username": "user_1",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
 ### Find sources from a realm
-#### bondy.source.match(realm_uri(), username()[, ip_address()]) -> [source()] {.wamp-procedure}
-Returns the sources that apply to `username` in the realm: the user's own sources, the realm's `all` sources, and those the realm inherits from its prototype.
+#### bondy.source.match(realm_uri(), username()[, ip_address()]) -> page(source()) {.wamp-procedure}
+Returns one [page](/connect/reference/wamp_api/pagination) of the sources that apply to `username` in the realm: the user's own sources, the realm's `all` sources, and those the realm inherits from its prototype.
+
+Each source appears once. Sources are ordered by realm, then in storage order. Before 1.3.0, the result listed the prototype realm's `all` sources twice for a named user.
 
 #### Call
 
 ##### Positional Args
-The procedure takes the realm URI, a username and an optional IP address. The realm URI is required. Bondy does not default it to the caller's realm, because the procedure also takes an optional trailing argument. A session outside the master realm can match only in its own realm.
+The procedure takes the realm URI, a username and an optional IP address. The realm URI is required. Bondy Connect does not default it to the caller's realm, because the procedure also takes an optional trailing argument. A session outside the master realm can match only in its own realm.
 
 <DataTreeView
 	:maxDepth="10"
@@ -331,12 +337,12 @@ The procedure accepts the connecting client's IP address only as an Erlang IP ad
 :::
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. A cursor is valid only for the realm and username that returned it.
 
 #### Result
 
 ##### Positional Results
-The call result is a single positional argument containing a sources:
+The call result is a single positional argument: the page.
 
 <DataTreeView :data="listResult" :maxDepth="10" />
 
@@ -344,7 +350,7 @@ The call result is a single positional argument containing a sources:
 None.
 
 #### Errors
-* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when the required parameters are not provided.
+* [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when the required parameters are not provided, or when `cursor` is not a cursor of this procedure for this realm and username. For a refused cursor, `details.reason` is `stale` or `malformed`, and the client restarts from the first page.
 
 #### Examples
 
@@ -357,38 +363,41 @@ call bondy.source.match "com.leapsight.test_creation_1" "all" | jq
 ```
 - Response
 ```json
-[
-  {
-    "authmethod": "cryptosign",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials."
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "cryptosign",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
     },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  },
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials. This should ideally be restricted to your local administrative or DMZ network."
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials. This should ideally be restricted to your local administrative or DMZ network."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
     },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  },
-  {
-    "authmethod": "wampcra",
-    "cidr": "0.0.0.0/0",
-    "meta": {
-      "description": "Allows all users from any network authenticate using password credentials."
-    },
-    "type": "source",
-    "username": "all",
-    "version": "1.1"
-  }
-]
+    {
+      "authmethod": "wampcra",
+      "cidr": "0.0.0.0/0",
+      "meta": {
+        "description": "Allows all users from any network authenticate using password credentials."
+      },
+      "type": "source",
+      "username": "all",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 ::: details Success Call realm and username matching
@@ -400,16 +409,19 @@ call bondy.source.match "com.leapsight.test_creation_1" "user_1" | jq
 ```
 - Response
 ```json
-[
-  {
-    "authmethod": "password",
-    "cidr": "0.0.0.0/0",
-    "meta": {},
-    "type": "source",
-    "username": "user_1",
-    "version": "1.1"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "authmethod": "password",
+      "cidr": "0.0.0.0/0",
+      "meta": {},
+      "type": "source",
+      "username": "user_1",
+      "version": "1.1"
+    }
+  ]
+}
 ```
 :::
 
@@ -480,12 +492,26 @@ export default {
             inputUpdateData: JSON.stringify(inputUpdateData),
 			listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The sources of the realm you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The source.",
-						"properties": source
+					"type": "object",
+					"description": "The page.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The sources of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The source.",
+								"properties": source
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more sources follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

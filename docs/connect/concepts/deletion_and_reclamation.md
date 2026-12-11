@@ -3,7 +3,7 @@ related:
     - text: Registry Routing (RIB)
       type: Concept
       link: /connect/concepts/registry_routing
-      description: How Bondy scales cross-node routing without replicating every registration to every node.
+      description: How Bondy Connect scales cross-node routing without replicating every registration to every node.
     - text: Reclamation Configuration Reference
       type: Configuration Reference
       link: /connect/reference/configuration/reclamation
@@ -19,7 +19,7 @@ other write, and it must leave a **tombstone** behind, because the tombstone
 is the only thing that can reject a concurrent, older write arriving later.
 Reclamation — physically removing the cell — is licensed only by **causal
 stability**: proof that no operation old enough to care about the tombstone
-can ever be delivered again. Bondy's storage layer, `bondy_db`, keeps these
+can ever be delivered again. Bondy Connect's storage layer, `bondy_db`, keeps these
 two acts separate on purpose, and this page explains the machinery that
 makes the second one safe.
 
@@ -62,7 +62,7 @@ ever still be delivered there is newer than it. Once a tombstone's HLC is
 causally stable, the concurrent write it exists to reject is impossible by
 construction, and the tombstone is pure overhead.
 
-Bondy derives stability from three ingredients, all of which run on the
+Bondy Connect derives stability from three ingredients, all of which run on the
 ordinary anti-entropy machinery (see [Clustering](/connect/concepts/clustering)):
 
 **Every member's durable frontier.** A node's applied frontier records, per
@@ -143,7 +143,7 @@ it. Nothing ages out on a timer — a
 node that is merely partitioned keeps its seat, and keeps reclamation
 honest, until an operator decides otherwise.
 
-Retirement has a second, subtler half. Bondy identifies a replica's
+Retirement has a second, subtler half. Bondy Connect identifies a replica's
 *history* by an **origin** — an opaque identity minted with the replica's
 storage and destroyed with it — precisely so that a node which loses its
 disk and rejoins under the same name cannot collide with its own past. The
@@ -200,7 +200,7 @@ frontier has moved since the last one, including on a tick that truncates
 nothing. A member whose compaction ticks do not run stops advancing the durable
 frontier its peers record. That member therefore holds compaction and
 reclamation on every replica. A checkpoint write that fails stops the shard,
-and Bondy starts it again after a backoff. See
+and Bondy Connect starts it again after a backoff. See
 [Convergence](/connect/concepts/convergence#the-compaction-witnesses-and-the-truncation-cap)
 for the members that count and the cap below events this node has not applied.
 

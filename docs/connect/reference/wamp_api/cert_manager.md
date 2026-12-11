@@ -3,25 +3,29 @@ outline: [2,3]
 ---
 # Certificate Manager
 
-The Certificate Manager provides WAMP procedures for managing TLS certificates at runtime without restarting Bondy.
+The Certificate Manager provides WAMP procedures for managing TLS certificates at runtime without restarting Bondy Connect.
 
 ## Description
 
-Bondy's certificate manager (`bondy_cert_manager`) centralises all TLS certificate operations:
+Bondy Connect's certificate manager (`bondy_cert_manager`) centralises all TLS certificate operations:
 
 - **CA trust store** -- merges CA certificates from the `certifi` Mozilla bundle, a user-configured PEM file (`cert_manager.cacertfile`), and the OS trust store. Used for all outbound TLS connections (OIDC providers, HTTP Connector backends, etc.).
-- **Server certificates** -- manages per-listener TLS certificates (cert + key). Enables live certificate rotation via an `sni_fun` callback so new connections use updated certificates without listener restarts.
+- **Server certificates** -- loads and checks the certificate and key of each TLS listener. The listener serves this certificate to every client, with or without SNI.
 - **mTLS** -- per-listener client CA pools, `verify` mode, and `fail_if_no_peer_cert` settings for mutual TLS authentication.
 
 ### Live Certificate Rotation
 
-When you rotate a server certificate, the change takes effect immediately for **new** TLS connections. Existing connections continue using the certificate that was active when the handshake occurred. This allows graceful rotation -- new connections get the new certificate, old connections finish naturally.
+When you rotate a server certificate or set client auth, the change applies to **new** TLS connections when the call returns. To apply it, the listener reopens its listening socket. Open connections are kept, and keep the certificate of their handshake. New connections are refused while the socket reopens.
 
-The typical workflow for certificate renewal:
+A listener does not read its certificate files again on its own. The typical workflow for certificate renewal:
 
 1. An external process (certbot, internal CA, cron job) writes new certificate files to disk.
-2. Call `bondy.cert_manager.rotate_listener` or `bondy.cert_manager.rotate_all` to reload them.
-3. New connections immediately use the updated certificates.
+2. Call `bondy.cert_manager.rotate_listener` or `bondy.cert_manager.rotate_all`.
+3. New connections use the new certificate.
+
+Bondy Connect checks the new settings before it changes anything: it opens a socket with them on a spare port. Settings the listener cannot open with are refused, and the listener keeps its previous settings. If the listener's socket then cannot reopen for another reason, such as its port taken by another process, the call answers [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable). The listener keeps the new settings and stays suspended until you call [`bondy.listener.resume`](/connect/reference/wamp_api/#listener-procedures).
+
+A change to a listener that is not running is stored, and the listener uses it when it starts. A change lasts until the node restarts, or until the listener's supervisor gives up and restarts it with its configured settings.
 
 ### Authority
 
@@ -82,9 +86,7 @@ None.
 
 #### bondy.cert_manager.rotate_listener(listener) -> result() {.wamp-procedure}
 
-Re-reads the certificate and key files from disk for the specified listener and updates the in-memory certificate store. New TLS handshakes on that listener will use the updated certificate.
-
-Also calls `ranch:set_transport_options/2` to update the static certificate for clients that do not send SNI (Server Name Indication).
+Re-reads the certificate and key files of the listener and applies them (see [Live Certificate Rotation](#live-certificate-rotation)). When the call returns, new connections get the new certificate, with or without SNI.
 
 #### Call
 
@@ -104,7 +106,9 @@ None.
 None.
 
 #### Errors
-- `wamp.error.invalid_argument` -- the listener reference is not a known TLS listener.
+- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- the name is not a listener of this node.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) -- the listener does not use TLS; or it has no certificate file or no key file; or its certificate or key file cannot be read or decoded, the key is encrypted or of a type Bondy Connect does not serve (RSA, RSA-PSS, EC and EdDSA are served), or the key does not belong to the certificate, or the key is RSA and the listener's `ciphers` include an RSA key-exchange suite (`details.key` is `ciphers`); or the listener cannot open a socket with the new settings (`details.key` is `socket_opts`). The listener keeps its previous certificate. `details.key` names the file (`certfile` or `keyfile`) and `details.value` its path.
+- [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable) -- the listener holds the new certificate but its socket could not reopen, so it is suspended. `details.listeners` names it with the reason. Resolve the reason and call `bondy.listener.resume`.
 
 
 ---
@@ -114,9 +118,9 @@ None.
 
 #### bondy.cert_manager.rotate_all() -> result() {.wamp-procedure}
 
-Re-reads certificate files from disk for every listener whose [`listeners.$name.transport`](/connect/reference/configuration/listeners) is `tls`, and updates the in-memory certificate store.
+Rotates the certificate of every enabled listener whose [`listeners.$name.transport`](/connect/reference/configuration/listeners) is `tls`, as `rotate_listener` does.
 
-When Bondy cannot rotate the certificate of a listener, it logs a warning and continues with the next listener. The call does not return an error.
+When Bondy Connect cannot rotate the certificate of a listener, it logs a warning and continues with the next listener. The call then answers an error that names every listener that failed.
 
 #### Call
 
@@ -133,6 +137,10 @@ None.
 
 ##### Keyword Results
 None.
+
+#### Errors
+- [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable) -- at least one listener holds its new certificate but could not reopen its socket, so it is suspended. `details.listeners` names those listeners with their reasons. Resolve each reason and call `bondy.listener.resume`.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) -- no listener was left suspended, and at least one listener's certificate was refused, for a reason `rotate_listener` gives. `details.listeners` names those listeners with their reasons. Each keeps its previous certificate.
 
 
 ---
@@ -163,7 +171,8 @@ None.
 None.
 
 #### Errors
-- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- no certificate is loaded for the given listener.
+- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- the name is not a listener of this node; or no certificate is loaded for the listener. Bondy Connect loads the certificate of an enabled listener at boot; a disabled listener has none until `rotate_listener` loads it.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) -- the listener does not use TLS.
 
 
 ---
@@ -175,9 +184,9 @@ None.
 
 Sets the client certificate verification configuration for a listener. This enables or disables mutual TLS (mTLS) at runtime.
 
-Updates take effect for new connections. Existing connections are not affected.
+When the call returns, new connections are checked with the new configuration (see [Live Certificate Rotation](#live-certificate-rotation)). Existing connections are not affected.
 
-The options replace the current mTLS configuration of the listener. They are not merged into it, so an option you omit is absent from the new configuration.
+The options replace the current mTLS configuration of the listener. They are not merged into it, so an option you omit takes its default. Bondy Connect checks the options before it stores them, and keeps the previous configuration when it refuses them.
 
 #### Call
 
@@ -195,6 +204,13 @@ None.
 
 ##### Keyword Results
 None.
+
+#### Errors
+- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- the name is not a listener of this node.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) -- the listener does not use TLS; the options are not a map, or hold a key or value other than the ones below (`details.key` and `details.value` name it); or `cacertfile` cannot be read, holds no certificate, or holds a certificate that cannot be decoded.
+- [`bondy.error.inconsistency_error`](/connect/reference/wamp_api/errors/inconsistency_error) -- `fail_if_no_peer_cert` is `true` and `verify` is not `verify_peer`; or `verify` is `verify_peer` and no `cacertfile` is given. `details.keys` names the options.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) with `details.key` `socket_opts` -- the listener cannot open a socket with the new configuration. Nothing changes.
+- [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable) -- the listener holds the new configuration but its socket could not reopen, so it is suspended. `details.listeners` names it with the reason. Resolve the reason and call `bondy.listener.resume`.
 
 
 ---
@@ -225,7 +241,8 @@ None.
 None.
 
 #### Errors
-- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- no mTLS configuration exists for the given listener.
+- [`bondy.error.not_found`](/connect/reference/wamp_api/errors/not_found) -- the name is not a listener of this node; or no mTLS configuration exists for the listener. Bondy Connect loads the configuration of an enabled listener that sets `tls.verify` at boot; a disabled listener has none until `set_client_auth` sets it.
+- [`bondy.error.invalid_value`](/connect/reference/wamp_api/errors/invalid_value) -- the listener does not use TLS.
 
 
 <script>
@@ -286,17 +303,17 @@ const set_client_auth_args_data = {
             verify: {
                 type: "string",
                 required: false,
-                description: "The verification mode. Either verify_peer (require client certificate) or verify_none (no client certificate required)."
+                description: "The verification mode: verify_peer (request and verify a client certificate) or verify_none. Defaults to verify_none."
             },
             fail_if_no_peer_cert: {
                 type: "boolean",
                 required: false,
-                description: "When verify is verify_peer, whether to reject connections where the client does not provide a certificate. Defaults to false."
+                description: "Whether to refuse a client that presents no certificate. Requires verify_peer. Defaults to true when verify is verify_peer, and to false otherwise."
             },
             cacertfile: {
                 type: "string",
                 required: false,
-                description: "Path to a PEM file containing trusted CA certificates for verifying client certificates."
+                description: "Path to a PEM file holding the CA certificates that client certificates are verified against. Required when verify is verify_peer."
             }
         }
     }
@@ -310,18 +327,18 @@ const mtls_config_data = {
         properties: {
             verify: {
                 type: "string",
-                required: false,
-                description: "The verification mode: verify_peer or verify_none. Absent when the last set_client_auth call did not set it."
+                required: true,
+                description: "The verification mode: verify_peer or verify_none."
             },
             fail_if_no_peer_cert: {
                 type: "boolean",
-                required: false,
-                description: "Whether connections without a client certificate are rejected. Absent when the last set_client_auth call did not set it."
+                required: true,
+                description: "Whether a client that presents no certificate is refused."
             },
             cacerts: {
                 type: "array",
-                required: false,
-                description: "The list of trusted client CA certificates (DER-encoded). Present only when a client CA pool has been configured.",
+                required: true,
+                description: "The trusted client CA certificates (DER-encoded). Empty when no client CA file is configured.",
                 items: {
                     type: "string"
                 }

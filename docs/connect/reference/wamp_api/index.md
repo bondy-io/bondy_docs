@@ -15,11 +15,11 @@ const { theme } = useData()
 
 
 # WAMP API
-Bondy can be configured, managed and monitored via WAMP Procedures and Events. These events and procedures include the ones defined by the WAMP Meta API specification.
+Bondy Connect can be configured, managed and monitored via WAMP Procedures and Events. These events and procedures include the ones defined by the WAMP Meta API specification.
 
-In Bondy, a Realm and all its entities are dynamically configured using the WAMP Admin API, these are procedures and events URIs that start with the reserved `bondy.` prefix e.g. `bondy.user.add`.
+In Bondy Connect, a Realm and all its entities are dynamically configured using the WAMP Admin API, these are procedures and events URIs that start with the reserved `bondy.` prefix e.g. `bondy.user.add`.
 
-Additionally, Bondy offers WAMP Meta procedures and events (as defined by the WAMP Specification) which start with the reserved `wamp.` prefix e.g. `wamp.session.get`.
+Additionally, Bondy Connect offers WAMP Meta procedures and events (as defined by the WAMP Specification) which start with the reserved `wamp.` prefix e.g. `wamp.session.get`.
 
 ::: details Context Diagram
 The following diagram shows how the WAMP APIs described in this reference fit within the overall configuration and management landscape:
@@ -28,7 +28,7 @@ The following diagram shows how the WAMP APIs described in this reference fit wi
 :::
 
 ::: tip HTTP/REST API
-Bondy also offers equivalent [HTTP APIs](/connect/reference/http_api/index) for most of the entities in the WAMP API. The `admin_api` service serves them.
+Bondy Connect also offers equivalent [HTTP APIs](/connect/reference/http_api/index) for most of the entities in the WAMP API. The `admin_api` service serves them.
 :::
 
 ## Services
@@ -65,15 +65,17 @@ Suspending `early` or `all` can also take down liveness and readiness. An orches
 Both procedures support `dry_run: true` as a keyword argument. A dry run changes nothing. Its result carries `dry_run` (`true`), `would`, `phase` and `listeners`, the names of the listeners in the phase. No other procedure reports listener state.
 
 ##### bondy.listener.suspend(phase) {.wamp-procedure}
-Stops the listeners of `phase` accepting new connections. The result carries no arguments. Bondy logs a notice for each call.
+Stops the listeners of `phase` accepting new connections. The result carries no arguments. Bondy Connect logs a notice for each call.
 
 ##### bondy.listener.resume(phase) {.wamp-procedure}
-Makes the listeners of `phase` accept new connections again. The result carries no arguments. Bondy logs a notice for each call.
+Makes the listeners of `phase` accept new connections again. The result carries no arguments. Bondy Connect logs a notice for each call.
+
+A listener whose listening socket cannot reopen, for example because another process holds its port, stays suspended. The other listeners of `phase` resume. The call then raises [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable), and `details.listeners` names each listener that stays suspended with its reason.
 
 Both procedures raise `wamp.error.invalid_argument` when `phase` is not `early`, `normal` or `all`.
 
 The [task catalogue](/connect/reference/wamp_api/task) grades both procedures. See [Network Listeners](/connect/reference/configuration/listeners) for the listener configuration.
 
 ::: tip Metrics are not part of the WAMP API
-Bondy exposes its metrics over the Prometheus protocol, not over WAMP. See the [Prometheus Metrics Reference](/connect/reference/metrics) for the catalogue and the `/metrics` endpoint.
+Bondy Connect exposes its metrics over the Prometheus protocol, not over WAMP. See the [Prometheus Metrics Reference](/connect/reference/metrics) for the catalogue and the `/metrics` endpoint.
 :::

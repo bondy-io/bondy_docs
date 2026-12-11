@@ -21,7 +21,7 @@ related:
 
 # Node Lifecycle and Durability
 
-A Bondy node opens its storage before it accepts a client, and it keeps every write in a write-ahead log until the state derived from that write is on disk. These two rules explain the boot order, the meaning of "ready", the shutdown sequence, and why an acknowledged write survives a crash.
+A Bondy Connect node opens its storage before it accepts a client, and it keeps every write in a write-ahead log until the state derived from that write is on disk. These two rules explain the boot order, the meaning of "ready", the shutdown sequence, and why an acknowledged write survives a crash.
 
 ## The problem
 
@@ -29,7 +29,7 @@ A node has two audiences with different needs. An orchestrator such as Kubernete
 
 Opening a large store can take minutes. A node that answered nothing for that long would be killed during its own recovery, restart, open the same store, and be killed again. A node that accepted clients before its stores opened would serve requests it cannot honour.
 
-Storage has the same tension in a different form. A write must be safe the moment it is acknowledged, but making every derived structure durable before each acknowledgement would bound throughput to the slowest of them. Bondy makes one structure durable at acknowledgement, the write-ahead log, and derives everything else from it.
+Storage has the same tension in a different form. A write must be safe the moment it is acknowledged, but making every derived structure durable before each acknowledgement would bound throughput to the slowest of them. Bondy Connect makes one structure durable at acknowledgement, the write-ahead log, and derives everything else from it.
 
 ## Boot
 
@@ -37,8 +37,8 @@ A node starts in a fixed order. Each step depends on the steps before it.
 
 1. **Configuration.** The node reads its configuration and applies it to the applications it starts next.
 2. **Early listeners.** Listeners with `start_phase = early` bind before anything else. Until the node's services are up they serve only the liveness probe (`/ping`) and the readiness probe (`/ready`). `/ready` answers `503` throughout boot. Every other route on an early listener, `/metrics` among them, answers `404` until the services behind it start. This is what keeps an orchestrator from killing a node that is still opening its stores. See [`listeners.$name.start_phase`](/connect/reference/configuration/listeners).
-3. **Partisan.** The cluster transport starts. A node with [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled) does not start it, and opens no cluster port.
-4. **The peer-plane gate.** If peer discovery is on (`cluster.peer_discovery.enabled`) and the peer plane is not TLS with `verify_peer` on both the server and the client side, the node refuses to start. Setting `cluster.tls.allow_insecure` turns the refusal into a logged warning. The gate runs before storage opens and before any listener for clients binds, so an insecure clustered node never holds or replicates state. Nodes without peer discovery, and nodes with clustering off, are not gated. See [Cluster Configuration Reference](/connect/reference/configuration/cluster#cluster.tls.allow_insecure).
+3. **The peer-plane gate.** A clustered node refuses to start when its peer listener admits peers that have not authenticated, whatever address the listener binds. The gate runs before the peer listener opens, before storage opens and before any normal listener for clients binds, so such a node never accepts a peer and never holds or replicates state. A node with clustering off is not gated. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+4. **Partisan.** The cluster transport starts and the peer listener opens. A node with [`cluster.enabled = off`](/connect/reference/configuration/cluster#cluster.enabled) does not start it, and opens no cluster port.
 5. **Anti-entropy wiring.** When clustering and oplog anti-entropy are both enabled, the node points its sync scheduler at Partisan's membership and transport. This happens before storage opens because the scheduler reads those settings once, when it starts.
 6. **Storage.** `bondy_db` opens. Each durable shard recovers its write-ahead log and resumes from it (see [Recovery](#recovery)).
 7. **Services.** The node configures the master realm and the realms in its configuration, initialises the registry indices, gives the early listeners their full route set, and starts the MCP gateway.
@@ -121,7 +121,7 @@ Recovery checks the head segment, which the writer is still appending to. Sealed
 
 In `head_only` mode leveled writes every projection write twice: the cell into its ledger, and the same data into a journal that exists only to recover the ledger after an unclean stop. Leveled never reclaims that journal in this mode, so without help it would hold every version of every cell ever written.
 
-Bondy trims each journal on a timer, [`db.leveled.journal.trim_interval`](/connect/reference/configuration/data_storage#db.leveled.journal.trim_interval). A trim drops only the journal files older than the one holding the ledger's highest persisted sequence number, which is history a clean restart would not replay. After each trim Bondy fsyncs the ledger's directories, because leveled does not fsync a directory after renaming a ledger file into it. That fsync is intended to finish before leveled deletes the dropped journal files, which it does after a poll of about ten seconds; nothing else orders the two.
+Bondy Connect trims each journal on a timer, [`db.leveled.journal.trim_interval`](/connect/reference/configuration/data_storage#db.leveled.journal.trim_interval). A trim drops only the journal files older than the one holding the ledger's highest persisted sequence number, which is history a clean restart would not replay. After each trim Bondy Connect fsyncs the ledger's directories, because leveled does not fsync a directory after renaming a ledger file into it. That fsync is intended to finish before leveled deletes the dropped journal files, which it does after a poll of about ten seconds; nothing else orders the two.
 
 Two windows remain inside leveled itself: a ledger merge can delete replaced files before the new names reach disk, and closing a store deletes its pending journal files at once.
 
@@ -133,7 +133,7 @@ A node shuts down in an order that lets clients leave cleanly while the orchestr
 2. It sends `GOODBYE` to every client session.
 3. It waits until the last client connection closes. [`shutdown.grace_period`](/connect/reference/configuration/startup_shutdown) is the longest it waits, so a node with no client left does not sit idle for the whole period.
 4. In a cluster, it waits within the same period until the nodes it is connected to hold the removal of its registrations and subscriptions. Those nodes then stop routing calls and events to it before it goes down.
-5. It leaves the cluster if [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) is on.
+5. It leaves the cluster if [`cluster.automatic_leave`](/connect/reference/configuration/cluster#cluster.automatic_leave) is on. Unless it is the last member, it first writes a file that makes it refuse to start again with its data. The other members reclaim history without it once it has left, so its old data cannot rejoin.
 6. It stops the normal listeners, which closes every remaining connection. When a connection ends, the node removes its session together with the session's registrations and subscriptions.
 7. Last, it stops the early listeners.
 

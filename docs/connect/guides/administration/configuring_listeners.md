@@ -21,7 +21,7 @@ related:
 
 # Configuring Network Listeners
 
-Every socket Bondy binds is a **listener**: a name of your choosing, a
+Every socket Bondy Connect binds is a **listener**: a name of your choosing, a
 transport (`tcp`, `tls` or `uds`), a protocol, and — for HTTP — the set of
 services multiplexed onto it. This guide walks through the tasks an
 operator actually performs with them: declaring an inventory, terminating
@@ -112,8 +112,9 @@ The same pattern serves WAMP raw socket and the bridge relay over TLS:
 
 ### Require client certificates (mTLS)
 
-`verify_peer` alone only *requests* a certificate — a client presenting
-none still connects. Requiring one takes the pair:
+`verify_peer` requires a client certificate issued by a CA in
+`cacertfile`; a client presenting none is refused unless
+`fail_if_no_peer_cert = off`:
 
 ```
 listeners.public_https.tls.cacertfile           = /etc/bondy/ssl/cacert.pem
@@ -182,7 +183,7 @@ race at bind time.
 
 A `uds` listener trades a port for a socket file, which makes the
 filesystem the perimeter — useful for a sidecar or a co-located proxy
-that should reach Bondy without the node opening a network port for it:
+that should reach Bondy Connect without the node opening a network port for it:
 
 ```
 listeners.sidecar.transport = uds
@@ -191,7 +192,7 @@ listeners.sidecar.path      = /var/run/bondy/sidecar.sock
 listeners.sidecar.services  = api_gateway
 ```
 
-A connection arriving over `uds` has no network peer; Bondy represents it
+A connection arriving over `uds` has no network peer; Bondy Connect represents it
 as loopback (`127.0.0.1`), so an RBAC Source rule scoped to
 `127.0.0.1/32` also admits it — consistent with what the rule expresses,
 since a Unix socket is reachable only by local processes. The one
@@ -307,7 +308,7 @@ refuses to start on a file that still sets them; a 1.0.x node loses those
 settings silently. The
 [migration table](/connect/reference/configuration/listeners#migrating-from-the-pre-1-0-keys)
 maps every removed key to its `listeners.$name.*` spelling, and
-`scripts/migrate_conf.escript` (shipped with the Bondy source) rewrites a
+`scripts/migrate_conf.escript` (shipped with the Bondy Connect source) rewrites a
 file and reports what it changed — including the two mistakes a hand
 migration tends to make: forgetting to restate a listener at all, and
 renaming option keys without giving the listener its `transport`,

@@ -21,11 +21,11 @@ related:
 
 # Linking an Edge Node to a Remote Router
 
-Link an edge node to a remote Bondy router with a bridge relay: accept bridges
+Link an edge node to a remote router with a bridge relay: accept bridges
 on the remote router, configure the bridge on the edge, verify the link, and
 take it down again.
 
-In this guide the **remote router** is the Bondy deployment the edge connects
+In this guide the **remote router** is the Bondy Connect deployment the edge connects
 to, and the **edge** is the node that runs the bridge.
 
 **Prerequisites:**
@@ -159,13 +159,13 @@ Then start the edge with the private seed from step 1 in the variable named by
 BONDY_EDGE_PRIVKEY=<private seed from step 1> bin/bondy-connect foreground
 ```
 
-How you set that variable depends on how you run Bondy: a systemd
+How you set that variable depends on how you run Bondy Connect: a systemd
 `EnvironmentFile`, a Kubernetes Secret mapped to an environment variable, or
 your secrets manager's injector.
 
 The settings that need a decision:
 
-- **Endpoint and certificate.** Bondy resolves the host in
+- **Endpoint and certificate.** Bondy Connect resolves the host in
   `bridge.$name.endpoint` to an IP address once, when it loads `bondy.conf`. A
   name that does not resolve stops the node from starting, and a DNS change
   takes effect only after a restart. With `tls.verify = verify_peer` the edge
@@ -216,7 +216,7 @@ These keys are accepted but have no effect in this release:
 
 - `bridge.$name.max_frame_size`: the bridge does not limit frame size.
 - `bridge.$name.parallelism`: the bridge opens one connection.
-- `bridge.forward.ack` and `bridge.forward.retransmission`: no part of Bondy
+- `bridge.forward.ack` and `bridge.forward.retransmission`: no part of Bondy Connect
   reads them.
 
 ## 5. Verify the link
@@ -263,11 +263,11 @@ procedures, and calls to them return `wamp.error.no_such_procedure`.
 
 To remove it:
 
-1. Call `bondy.router.bridge.remove` with the name. Bondy stops a running
+1. Call `bondy.router.bridge.remove` with the name. Bondy Connect stops a running
    bridge before it removes it. The call returns an empty result on success,
    and also for a name the edge does not know, so a typo is not reported.
 2. Delete the bridge's keys from the edge's `bondy.conf`, or set
-   `bridge.<name> = off`. Bondy reloads the bridges declared in `bondy.conf`
+   `bridge.<name> = off`. Bondy Connect reloads the bridges declared in `bondy.conf`
    every time the node starts, so a bridge removed only at runtime comes back
    on the next restart.
 

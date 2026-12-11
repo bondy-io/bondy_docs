@@ -23,9 +23,9 @@ related:
       description: Import a backup written by a release older than 1.0.0.
 ---
 
-# How to Back Up and Restore Bondy
+# How to Back Up and Restore Bondy Connect
 
-Bondy has two backup procedures. A **logical export** writes the records of the durable database to one file while the node keeps running, and imports them into any 1.0.0 deployment as new writes. A **cold copy** stops a `bondy_oplog` instance and copies its storage tree byte for byte with `bondy_mst_admin`. This guide covers both. See [Architecture](/connect/concepts/architecture) for the storage model — `bondy_db`, `bondy_oplog`, and the Merkle Search Tree (MST) — if you need it first.
+Bondy Connect has two backup procedures. A **logical export** writes the records of the durable database to one file while the node keeps running, and imports them into any 1.0.0 deployment as new writes. A **cold copy** stops a `bondy_oplog` instance and copies its storage tree byte for byte with `bondy_mst_admin`. This guide covers both. See [Architecture](/connect/concepts/architecture) for the storage model — `bondy_db`, `bondy_oplog`, and the Merkle Search Tree (MST) — if you need it first.
 
 ## Choose a procedure
 
@@ -50,17 +50,17 @@ It does not hold the registry: live registrations, subscriptions and sessions ar
 The file contains user credentials and the realms' key material. Store and transfer it with the same care as the node's data directory.
 :::
 
-The file is an Erlang `disk_log` (halt format), not JSON. Bondy names it `bondy_export.<unix_seconds>.bondy` and writes it into the directory you pass. Its header records the format (`bondy_db_export`), the format version (`2.0.0`), the node that wrote it and the start time; [`bondy.export.status`](/connect/reference/wamp_api/export#check-status) reads that header for you.
+The file is an Erlang `disk_log` (halt format), not JSON. Bondy Connect names it `bondy_export.<unix_seconds>.bondy` and writes it into the directory you pass. Its header records the format (`bondy_db_export`), the format version (`2.0.0`), the node that wrote it and the start time; [`bondy.export.status`](/connect/reference/wamp_api/export#check-status) reads that header for you.
 
 An export or import runs on **one node**: the node that serves the call. Over WAMP that is the node your session is attached to; over HTTP it is the node whose `admin` listener receives the request. An export reads that node's replica and writes the file to that node's filesystem. An import writes into that node's database, and the writes replicate to the rest of the cluster like any other write.
 
-Each node runs at most one export or import at a time. A second `create` or `import` call on a busy node fails, and the operation already running continues. The caller observes `bondy.error.internal_error` (over HTTP, status `500` with `code` set to `bondy.error.internal_error`); the error does not say which operation is running. Call `bondy.export.status` with an empty object to find out.
+Each node runs at most one export or import at a time. A second `create` or `import` call on a busy node fails with `bondy.error.conflict`, and the operation already running continues. The error message says which operation is running.
 
 ### Prerequisites
 
 * A WAMP session on the master realm (`com.leapsight.bondy`) allowed to call `bondy.export.*`, or HTTP access to the node's `admin` listener (port `18081` by default). The examples use [`wick`](/connect/reference/wamp_api/index) and `curl`. See the [Admin HTTP API](/connect/reference/http_api/index) for how the `/services/*` routes map onto the procedures, and keep that listener off public networks.
-* For an export: a directory on the node that already exists and that the Bondy OS user can write. Bondy does not create it.
-* For an import: the export file on the importing node, readable by the Bondy OS user.
+* For an export: a directory on the node that already exists and that the OS user that runs Bondy Connect can write. Bondy Connect does not create it.
+* For an import: the export file on the importing node, readable by the OS user that runs Bondy Connect.
 
 ### Export the database
 
@@ -117,7 +117,7 @@ curl 'http://localhost:18081/services/backup_status?filename=/var/backups/bondy/
 
 While the export runs, the result is `{"status": "export_in_progress", "elapsed_time_secs": N}`. After it stops, the result is the file's header with `status` set to `ok`, `invalid_format`, `corrupt` or `blocked`.
 
-`status: ok` means only that the file has a readable header. Bondy writes the header first, so an export that failed half-way leaves a file whose status is also `ok`. Confirm success from the `bondy.export.finished` topic, or from the node log line `Finished creating export`. A failure publishes `bondy.export.failed` and logs `Error creating export` with the reason.
+`status: ok` means only that the file has a readable header. Bondy Connect writes the header first, so an export that failed half-way leaves a file whose status is also `ok`. Confirm success from the `bondy.export.finished` topic, or from the node log line `Finished creating export`. A failure publishes `bondy.export.failed` and logs `Error creating export` with the reason.
 
 #### 4. Move the file off the node
 
@@ -133,7 +133,7 @@ An import applies every record in the file as a write. A record whose key alread
 
 #### 2. Copy the file to the importing node
 
-Place the file on the node you will call, at a path the Bondy OS user can read.
+Place the file on the node you will call, at a path the OS user that runs Bondy Connect can read.
 
 #### 3. Confirm the node is idle
 
@@ -195,7 +195,7 @@ You have an export file stored away from the node that wrote it, and you know ho
 This procedure copies one storage tree with `bondy_mst_admin` and restores it. It assumes you are comfortable attaching an Erlang shell to a running node and know which `bondy_oplog` instances back the data you care about.
 
 ::: warning The `leveled` projection store is not covered by this tool
-`bondy_mst_admin` backs up the **WAL**, the **MST pack store**, and the **compaction checkpoint** — the triple that `bondy_oplog` owns. It does **not** touch the `leveled` projection store: Bondy runs `leveled` in head-only mode and keeps it outside `storage_path` by design. If a node's disk is lost, the projection is not recovered from this backup — it is rebuilt from a peer through the catalogue-snapshot bootstrap protocol (see [Architecture](/connect/concepts/architecture)), or from a separate, `leveled`-specific backup of its own data directory. Treat a `bondy_mst_admin:backup/2,3` run as a backup of the **oplog**, never as a full backup of a node's data.
+`bondy_mst_admin` backs up the **WAL**, the **MST pack store**, and the **compaction checkpoint** — the triple that `bondy_oplog` owns. It does **not** touch the `leveled` projection store: Bondy Connect runs `leveled` in head-only mode and keeps it outside `storage_path` by design. If a node's disk is lost, the projection is not recovered from this backup — it is rebuilt from a peer through the catalogue-snapshot bootstrap protocol (see [Architecture](/connect/concepts/architecture)), or from a separate, `leveled`-specific backup of its own data directory. Treat a `bondy_mst_admin:backup/2,3` run as a backup of the **oplog**, never as a full backup of a node's data.
 :::
 
 ### Prerequisites

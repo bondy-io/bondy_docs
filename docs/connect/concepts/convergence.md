@@ -4,7 +4,7 @@ related:
     - text: Clustering
       type: Concept
       link: /connect/concepts/clustering
-      description: How a Bondy cluster forms, and what it replicates.
+      description: How a Bondy Connect cluster forms, and what it replicates.
     - text: Per-Origin Prefix Closure
       type: Concept
       link: /connect/concepts/prefix_closure
@@ -25,7 +25,7 @@ related:
 
 # Convergence
 
-A Bondy cluster replicates its control plane without consensus. Any node
+A Bondy Connect cluster replicates its control plane without consensus. Any node
 accepts a write, and the cluster reconciles afterwards. This page explains what
 "reconciled" means precisely, what a node does to get there, and why the
 observable signals are the ones they are — because the interesting question in
@@ -79,7 +79,7 @@ Replication is **pull-based anti-entropy**, not broadcast. On each tick — ever
    operations handed to the applier, which folds them into the projection.
 
 A round that pulled everything it set out to pull is a **complete round**. A
-round capped by a page budget is not, and Bondy draws that distinction
+round capped by a page budget is not, and Bondy Connect draws that distinction
 carefully: several decisions below are licensed only by a complete round,
 because a capped round has not seen enough to justify them.
 
@@ -175,7 +175,7 @@ is a **frontier gap verdict**, counted by
 A single verdict is still not enough to act on. When a peer accepts an operation
 through its own door, its frontier advances past what its truncated tree can
 serve, and a third replica syncing inside that window sees a legitimate deficit
-that the origin covers on the next round. So Bondy debounces: a gap must strike
+that the origin covers on the next round. So Bondy Connect debounces: a gap must strike
 **twice for the same instance and peer inside two minutes** before it triggers a
 remedy. A successful round clears the count.
 
@@ -260,7 +260,7 @@ for the recovery.
 
 ## How long convergence takes
 
-Convergence is not instantaneous and Bondy does not pretend otherwise. After a
+Convergence is not instantaneous and Bondy Connect does not pretend otherwise. After a
 node returns from a fault, the path back has a shape you can reason about:
 
 - Ordinary lag closes on the **next round that instance gets** — the scheduler

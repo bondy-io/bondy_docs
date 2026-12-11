@@ -4,7 +4,7 @@ related:
     - text: HTTP API Gateway Specification
       type: Reference
       link: /connect/reference/api_gateway/specification#security-object
-      description: The Security Object fields, which schemes Bondy enforces, and the verify route.
+      description: The Security Object fields, which schemes Bondy Connect enforces, and the verify route.
     - text: OAuth2 Administration
       type: WAMP API Reference
       link: /connect/reference/wamp_api/oauth2
@@ -25,9 +25,9 @@ related:
 
 # Protecting an HTTP API with OAuth2
 
-Make every route of an API Gateway specification require a Bondy OAuth2 access token, issue tokens to an application, and revoke them.
+Make every route of an API Gateway specification require a Bondy Connect OAuth2 access token, issue tokens to an application, and revoke them.
 
-The `oauth2` and `oidc` schemes protect a route; this guide covers `oauth2`. Bondy refuses every request to a route whose scheme is `basic` or `api_key`; see the [Security Object](/connect/reference/api_gateway/specification#security-object).
+The `oauth2` and `oidc` schemes protect a route; this guide covers `oauth2`. Bondy Connect refuses every request to a route whose scheme is `basic` or `api_key`; see the [Security Object](/connect/reference/api_gateway/specification#security-object).
 
 ## Before you start
 
@@ -91,7 +91,7 @@ Put the Security Object in the API's `defaults`, so every version and path inher
 }
 ```
 
-`type` and `flow` are required. `flow` takes one of `client_credentials`, `resource_owner_password_credentials`, `authorization_code` or `implicit`. Bondy validates the value but does not restrict the token path to that grant: the token path serves both the `password` and the `client_credentials` grant whatever `flow` says, and refuses `authorization_code`. `token_path` and `revoke_token_path` default to `/oauth/token` and `/oauth/revoke`.
+`type` and `flow` are required. `flow` takes one of `client_credentials`, `resource_owner_password_credentials`, `authorization_code` or `implicit`. Bondy Connect validates the value but does not restrict the token path to that grant: the token path serves both the `password` and the `client_credentials` grant whatever `flow` says, and refuses `authorization_code`. `token_path` and `revoke_token_path` default to `/oauth/token` and `/oauth/revoke`.
 
 The scheme adds four routes to the version, each under its `base_path`: the token path, the revoke path, `/oauth/jwks`, and the [verify route](/connect/reference/api_gateway/specification#verify-route) at `/oauth/verify`.
 
@@ -107,7 +107,7 @@ curl -X POST "http://localhost:18081/services/load_api_spec" \
   --data-binary "@orders_api.json"
 ```
 
-Loading a specification also creates the `api_clients` and `resource_owners` groups in the realm when they do not exist. The next step adds users to them, so load the specification first.
+The next step adds users to `api_clients` and `resource_owners`, which every realm has [built in](/connect/reference/wamp_api/group#built-in-groups).
 
 ## 3. Create the API client and the resource owner
 
@@ -121,11 +121,11 @@ curl -X POST "http://localhost:18081/realms/com.example.realm/resource_owners" \
   -d '{"username": "alice", "password": "Al1ce-Passw0rd"}'
 ```
 
-Bondy adds `orders-web` to `api_clients` and `alice` to `resource_owners`. The token path requires both memberships: it refuses a client outside `api_clients` and a resource owner outside `resource_owners`.
+Bondy Connect adds `orders-web` to `api_clients` and `alice` to `resource_owners`. The token path requires both memberships: it refuses a client outside `api_clients` and a resource owner outside `resource_owners`.
 
 ## 4. Allow the authentication methods
 
-Bondy authenticates the client and the resource owner at the token path with the `password` method, and the bearer of an access token with the `oauth2` method. Each identity needs a [source](/connect/reference/wamp_api/source) for the methods it uses:
+Bondy Connect authenticates the client and the resource owner at the token path with the `password` method, and the bearer of an access token with the `oauth2` method. Each identity needs a [source](/connect/reference/wamp_api/source) for the methods it uses:
 
 ```bash
 curl -X POST "http://localhost:18081/realms/com.example.realm/sources" \
@@ -189,7 +189,7 @@ curl "http://localhost:18080/orders/1234" \
   -H 'Authorization: Bearer <access_token>'
 ```
 
-A request without a token gets `401` and `WWW-Authenticate: Bearer realm="com.example.realm"`. A request with a token that Bondy refuses gets `401` and `WWW-Authenticate: Bearer realm="com.example.realm", error="invalid_token"`. The JSON body names the cause.
+A request without a token gets `401` and `WWW-Authenticate: Bearer realm="com.example.realm"`. A request with a token that Bondy Connect refuses gets `401` and `WWW-Authenticate: Bearer realm="com.example.realm", error="invalid_token"`. The JSON body names the cause.
 
 ## 8. Revoke the refresh token
 
@@ -201,7 +201,7 @@ curl -X POST "http://localhost:18080/oauth/revoke" \
   --data-urlencode 'token_type_hint=refresh_token'
 ```
 
-Bondy answers `200` whether or not the token existed, as RFC 7009 requires. Include `token_type_hint=refresh_token`; a request without the hint fails.
+Bondy Connect answers `200` whether or not the token existed, as RFC 7009 requires. Include `token_type_hint=refresh_token`; a request without the hint fails.
 
 Revocation applies to refresh tokens only. A request with `token_type_hint=access_token` answers `200` and changes nothing. Access tokens already issued stay valid until `expires_in` runs out; keep their lifetime short. To revoke every refresh token a user holds, call [`bondy.oauth2.token.revoke_all`](/connect/reference/wamp_api/oauth2).
 
@@ -222,17 +222,20 @@ location = /_bondy_verify {
     proxy_method GET;
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_pass http://bondy:18080/oauth/verify;
 }
 ```
 
 The verify route reads the token from the `Authorization: Bearer` header, which NGINX passes on to the subrequest. It accepts only `GET` and `HEAD`, hence `proxy_method GET`. A `200` carries the identity in `x-bondy-authid`, `x-bondy-authroles` and the other headers listed under [Verify route](/connect/reference/api_gateway/specification#verify-route); `auth_request_set` copies them for the upstream.
 
+NGINX calls the verify route once for every request to `/reports/`. When rate limiting is on, those calls spend the client's `http` budget, and a throttled call reaches the end user as a `500`. `X-Forwarded-For` gives Bondy Connect the client's address. Bondy Connect reads it only when the listener [trusts NGINX as a proxy](/connect/reference/configuration/listeners#trusted-proxies). Without that, every client behind NGINX shares one budget.
+
 The verify route answers *who* the caller is, not what the caller may do. Decide access to `/reports/` from those headers. If the specification's `host` is not `_`, set `proxy_set_header Host` in `/_bondy_verify` to a name it matches.
 
 ## Result
 
-Every route of the specification now requires a Bondy access token. To confirm:
+Every route of the specification now requires a Bondy Connect access token. To confirm:
 
 1. `curl -i http://localhost:18080/orders/1234` answers `401` with `WWW-Authenticate: Bearer realm="com.example.realm"`.
 2. The same request with `Authorization: Bearer <access_token>` reaches `com.example.order.get`.

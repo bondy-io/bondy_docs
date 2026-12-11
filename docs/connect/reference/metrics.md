@@ -2,14 +2,14 @@
 draft: false
 outline: [2,3]
 related:
-    - text: "Monitoring a Bondy Cluster"
+    - text: "Monitoring a Bondy Connect Cluster"
       type: "How-to Guide"
       link: "/connect/guides/administration/monitoring"
       description: "Bring up the bundled Prometheus + Grafana stack against a dev cluster."
     - text: "Clustering"
       type: "Concept"
       link: "/connect/concepts/clustering"
-      description: "How Bondy nodes form a cluster and converge replicated state."
+      description: "How Bondy Connect nodes form a cluster and converge replicated state."
     - text: "Registry Routing (RIB)"
       type: "Concept"
       link: "/connect/concepts/registry_routing"
@@ -18,7 +18,7 @@ related:
 
 # Prometheus Metrics Reference
 
-Every Bondy node exposes a Prometheus-format metrics endpoint at `/metrics` on the Admin API HTTP(S) listener (default port `18081`; see the [Network Listeners Reference](/connect/reference/configuration/listeners)). This page catalogues the metric families by subsystem &mdash; storage stack, cluster, router/WAMP, the MCP Gateway, the HTTP Connector, mail, and the BEAM VM.
+Every Bondy Connect node exposes a Prometheus-format metrics endpoint at `/metrics` on the Admin API HTTP(S) listener (default port `18081`; see the [Network Listeners Reference](/connect/reference/configuration/listeners)). This page catalogues the metric families by subsystem &mdash; storage stack, cluster, router/WAMP, the MCP Gateway, the HTTP Connector, mail, and the BEAM VM.
 
 ::: info Full detail lives on the endpoint
 Every family is self-documenting: `curl http://<host>:18081/metrics` returns, for each family, a `# HELP` line describing it, a `# TYPE` line giving its Prometheus type, and its exact label set. This page groups and explains those families; treat the live endpoint as the authority for an individual metric's precise labels and histogram bucket boundaries.
@@ -71,8 +71,8 @@ These families instrument the replicated storage layer described in [Architectur
 | `bondy_oplog_gc_scheduler_events_total` | Counter | Compaction and reclamation scheduler activity, by `scheduler` and `event`. `scheduler` is `bondy_oplog_gc_scheduler` (compaction) or `bondy_oplog_reclaim_scheduler` (reclamation). Each trigger run counts one `trigger_<outcome>` event, for example `trigger_ok`, `trigger_unconfirmed` or `trigger_no_members`. A query that selects by `event` alone returns one series per scheduler. |
 | `bondy_oplog_sync_scheduler_enabled`, `_interval_milliseconds` | Gauge | `1` when the sync scheduler runs, and its tick interval ([`db.oplog.aae.interval`](/connect/reference/configuration/data_storage#db.oplog.aae.interval)). |
 | `bondy_oplog_sync_scheduler_load` | Gauge | The smoothed node-load signal the scheduler compares with [`db.oplog.aae.load_run_queue_threshold`](/connect/reference/configuration/data_storage#db.oplog.aae.load_run_queue_threshold): ready processes queued per online scheduler. The scheduler samples the load on every tick, whether or not [`db.oplog.aae.load_adaptive`](/connect/reference/configuration/data_storage#db.oplog.aae.load_adaptive) is on. With it off, read this gauge under normal traffic to choose a threshold before you turn it on. |
-| `bondy_oplog_sync_scheduler_yielding` | Gauge | `1` while [`db.oplog.aae.load_adaptive`](/connect/reference/configuration/data_storage#db.oplog.aae.load_adaptive) is on and the load is at or above the threshold. Always `0` with the option off. At `1` the scheduler does not start the live syncs of instances that do not back the authentication fence. It starts bootstraps and fence-backing live syncs as usual. On a Bondy node every instance backs the fence, so the scheduler defers nothing at `1`. |
-| `bondy_oplog_sync_scheduler_inflight` | Gauge | Sync sessions running now, by `kind`: `total` (live syncs and bootstraps together) and `bootstrap`. [`db.oplog.aae.bootstrap.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.bootstrap.max_concurrency) limits `bootstrap`. A `bootstrap` value that stays at that limit means instances wait for a bootstrap slot. No setting limits `total` on a Bondy node; see the known limitation of [`db.oplog.aae.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.max_concurrency). |
+| `bondy_oplog_sync_scheduler_yielding` | Gauge | `1` while [`db.oplog.aae.load_adaptive`](/connect/reference/configuration/data_storage#db.oplog.aae.load_adaptive) is on and the load is at or above the threshold. Always `0` with the option off. At `1` the scheduler does not start the live syncs of instances that do not back the authentication fence. It starts bootstraps and fence-backing live syncs as usual. On a Bondy Connect node every instance backs the fence, so the scheduler defers nothing at `1`. |
+| `bondy_oplog_sync_scheduler_inflight` | Gauge | Sync sessions running now, by `kind`: `total` (live syncs and bootstraps together) and `bootstrap`. [`db.oplog.aae.bootstrap.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.bootstrap.max_concurrency) limits `bootstrap`. A `bootstrap` value that stays at that limit means instances wait for a bootstrap slot. No setting limits `total` on a Bondy Connect node; see the known limitation of [`db.oplog.aae.max_concurrency`](/connect/reference/configuration/data_storage#db.oplog.aae.max_concurrency). |
 | `bondy_oplog_aae_enabled` | Gauge | `1` when AAE is enabled on this node. |
 | `bondy_oplog_instance_frontier_hash`, `_frontier_origins`, `_frontier_seq_total` | Gauge | The per-instance applied-frontier version vector: a stable hash for cross-node convergence comparison (`count_values` in PromQL &mdash; no scrape-time cross-node calls), its origin count, and its summed sequence number (monotone; a cross-node gap shows replication lag). |
 | `bondy_oplog_instance_frontier_holes` | Gauge | Per-origin contiguity holes the instance carries now, by `instance_id`: sequence runs this replica never received, with later sequences of the same origin already folded above them. `0` on a healthy replica. A standing hole holds the applied frontier below it, so peers keep re-offering the origin and the MST cannot truncate past it; the `bondy_oplog_frontier_hole` alarm fires on the age of this condition. |
@@ -117,7 +117,7 @@ An instance is in one of two states, and each state has its own events. A **boot
 
 Read the events as a ratio. `bootstrap_capped` against `bootstrap_started` says how often a due bootstrap found no slot. `load_yield` against `tick` says on what share of ticks the load was at or above the threshold.
 
-An instance that backs the authentication fence is outside the cap, the live-sync throttle and load yielding. It counts `live_started` and `live_ended`, and never `live_capped`, `live_load_deferred`, `live_sync_poll` or `live_sync_skipped`. On a Bondy node every instance backs the fence, so a Bondy node does not count those four events.
+An instance that backs the authentication fence is outside the cap, the live-sync throttle and load yielding. It counts `live_started` and `live_ended`, and never `live_capped`, `live_load_deferred`, `live_sync_poll` or `live_sync_skipped`. On a Bondy Connect node every instance backs the fence, so a Bondy Connect node does not count those four events.
 
 ### MST & page store
 
@@ -202,10 +202,10 @@ These families track cluster membership and inter-node connectivity &mdash; the 
 |---|---|---|
 | `bondy_wamp_messages_total`, `_wamp_message_bytes` | Counter / Histogram | Total routed WAMP messages and their size distribution, by `frame_type`, `encoding`, `protocol`, `transport` and `realm_type`. |
 | `bondy_wamp_<type>_messages_total` | Counter | One counter per WAMP message type: `abort`, `authenticate`, `call`, `cancel`, `challenge`, `error`, `event`, `goodbye`, `hello`, `interrupt`, `invocation`, `publish`, `published`, `register`, `registered`, `result`, `subscribe`, `subscribed`, `unregister`, `unregistered`, `unsubscribe`, `unsubscribed`, `welcome`, `yield`. The `call` and `register` families additionally carry `procedure_uri`, `publish` and `subscribe` carry `topic_uri`, and `error` carries `error_uri`. |
-| `bondy_wamp_dropped_total` | Counter | Messages or events Bondy declined to deliver, by `reason` and `family` (the class of dropped work). `reason` is `shed` for load shedding, `admission` for a `HELLO` the session admission gate refused, or `payload_size_exceeded` for an `EVENT` longer than a RawSocket subscriber's [message length](/connect/reference/protocols/wamp#rawsocket-message-length). |
+| `bondy_wamp_dropped_total` | Counter | Messages or events Bondy Connect declined to deliver, by `reason` and `family` (the class of dropped work). `reason` is `shed` for load shedding, `admission` for a `HELLO` the session admission gate refused, `payload_size_exceeded` for an `EVENT`, `RESULT`, `ERROR` or `INVOCATION` longer than a RawSocket peer's [message length](/connect/reference/protocols/wamp#rawsocket-message-length), or `unencodable` for one that holds a value the peer's serializer [cannot write](/connect/reference/serialization#values-a-serializer-cannot-write). For these two reasons `family` is the message type: `event`, `result`, `error` or `invocation`. |
 | `bondy_wamp_call_latency_milliseconds`, `_invocation_latency_milliseconds` | Histogram | Routed RPC latency, by `procedure_uri`. The call family measures the full round trip (dealer receipt of `CALL` to first `RESULT`/`ERROR`); the invocation family measures only the `INVOCATION`&rarr;`YIELD`/`ERROR` leg. The difference between the two is router overhead. |
 | `bondy_rpc_promises_inflight`, `bondy_rpc_inflight_invocations` | Gauge | Pending RPC promises awaiting a yield or error, in aggregate and per `procedure_uri` &mdash; a rising value means callee saturation. |
-| `bondy_rpc_promise_timeouts_total` | Counter | Calls that Bondy ended with `wamp.error.timeout` because a pending wait expired, by `type`: `call` for the caller's side of a call, `invocation` for an `INVOCATION` a callee did not answer. An expiry that Bondy answers with a new attempt, for a call that set [`_retries`](/connect/reference/protocols/wamp_call_options#retries), is not counted, and neither is a wait of a call that found no callee. |
+| `bondy_rpc_promise_timeouts_total` | Counter | Calls that Bondy Connect ended with `wamp.error.timeout` because a pending wait expired, by `type`: `call` for the caller's side of a call, `invocation` for an `INVOCATION` a callee did not answer. An expiry that Bondy Connect answers with a new attempt, for a call that set [`_retries`](/connect/reference/protocols/wamp_call_options#retries), is not counted, and neither is a wait of a call that found no callee. |
 | `bondy_registry_events_total` | Counter | Registration and subscription lifecycle events, by `realm`, `type` and `action`. |
 | `bondy_registry_size`, `bondy_registry_memory` | Gauge | Registry substrate size (approximate entry count) and memory. |
 | `bondy_registry_ptrie_cas_retries_total` | Counter | Pattern-index (ptrie) write rounds that lost the root compare-and-swap to a concurrent writer and were retried, by `node`. All pattern writes of a realm contend on one root per (type, match policy), so a sustained rate means pattern registrations or subscriptions are contending. Zero when writes do not overlap. |
@@ -296,7 +296,7 @@ recorded as `other` rather than minting an attacker-chosen series.
 | `bondy_mcp_request_duration_microseconds` | Histogram | End-to-end handling of one MCP request, by `method`. |
 | `bondy_mcp_tool_calls_total`, `_tool_call_duration_microseconds` | Counter / Histogram | Tool calls, by `status` (`success` \| `input_required` \| `tool_error` \| `internal_error`). |
 | `bondy_mcp_resource_reads_total`, `_resource_read_duration_microseconds` | Counter / Histogram | Resource reads. |
-| `bondy_mcp_upstream_calls_total`, `_upstream_call_duration_microseconds` | Counter / Histogram | Calls Bondy makes to upstream MCP servers, by upstream. |
+| `bondy_mcp_upstream_calls_total`, `_upstream_call_duration_microseconds` | Counter / Histogram | Calls Bondy Connect makes to upstream MCP servers, by upstream. |
 | `bondy_mcp_upstream_drift_blocked_total` | Counter | Upstream tool definitions refused because their content drifted from the pinned hash. Anything counted here is blocked until approved. |
 | `bondy_mcp_manifest_rebuilds_total`, `_manifest_rebuild_duration_microseconds` | Counter / Histogram | Per-realm manifest compilations, by `trigger` (`demand` \| `db_event`). |
 | `bondy_mcp_manifest_entries` | Gauge | The census of compiled manifest entries per realm and kind, written absolutely at each rebuild. |
@@ -357,16 +357,16 @@ A relay marked down also raises an alarm, visible as `bondy_alarm_active{alarm_i
 
 | Metric family | Type | Covers |
 |---|---|---|
-| `erlang_vm_msacc_*_seconds_total` | Counter | Microstate-accounting scheduler time, one family per accounting state (`emulator`, `gc`, `gc_full`, `alloc`, `sleep`, `ets`, `nif`, `bif`, `send`, `check_io`, `port`, `aux`, `busy_wait`, `timers`, and so on), by scheduler. Requires `erlang:system_flag(microstate_accounting, true)`, which Bondy enables at boot. |
+| `erlang_vm_msacc_*_seconds_total` | Counter | Microstate-accounting scheduler time, one family per accounting state (`emulator`, `gc`, `gc_full`, `alloc`, `sleep`, `ets`, `nif`, `bif`, `send`, `check_io`, `port`, `aux`, `busy_wait`, `timers`, and so on), by scheduler. Requires `erlang:system_flag(microstate_accounting, true)`, which Bondy Connect enables at boot. |
 | `bondy_sysmon_events_total` | Counter | BEAM system-monitor events, by `type` (`long_gc`, `long_schedule`, `large_heap`, `busy_port`, `busy_dist_port`). |
-| `erlang_vm_memory_*`, `erlang_vm_statistics_*`, `erlang_vm_system_info_*` | Gauge / Counter | Standard Erlang VM metrics (memory by type, run queue, reductions, process/port/atom counts, scheduler counts) from the underlying `prometheus_erlang` VM collectors &mdash; not Bondy-specific, but exposed on the same endpoint. |
+| `erlang_vm_memory_*`, `erlang_vm_statistics_*`, `erlang_vm_system_info_*` | Gauge / Counter | Standard Erlang VM metrics (memory by type, run queue, reductions, process/port/atom counts, scheduler counts) from the underlying `prometheus_erlang` VM collectors &mdash; not Bondy Connect-specific, but exposed on the same endpoint. |
 
 ::: tip There is no WAMP metrics procedure
-Bondy registers no `bondy.telemetry.metrics` procedure, so a call to it answers `wamp.error.no_such_procedure`. Metrics are exposed only over this Prometheus endpoint.
+Bondy Connect registers no `bondy.telemetry.metrics` procedure, so a call to it answers `wamp.error.no_such_procedure`. Metrics are exposed only over this Prometheus endpoint.
 :::
 
 ## See also
 
-- [Monitoring a Bondy Cluster](/connect/guides/administration/monitoring) &mdash; bring up the bundled Prometheus + Grafana stack, pre-wired to these families.
+- [Monitoring a Bondy Connect Cluster](/connect/guides/administration/monitoring) &mdash; bring up the bundled Prometheus + Grafana stack, pre-wired to these families.
 - [Clustering](/connect/concepts/clustering) &mdash; the concepts behind the cluster and anti-entropy families.
 - [Deletion and Reclamation](/connect/concepts/deletion_and_reclamation) &mdash; the model behind the reclamation and retirement families.

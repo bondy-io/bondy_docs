@@ -21,7 +21,7 @@ related:
 
 # Watching an Alarm from Raise to Clear
 
-You will make a Bondy node raise a real alarm, follow it from "something is
+You will make a Bondy Connect node raise a real alarm, follow it from "something is
 wrong" to a sanctioned remedy, and watch it clear — using nothing but
 configuration and WAMP calls.
 
@@ -35,7 +35,7 @@ a log line.
 
 ## Prerequisites
 
-A single Bondy node you can restart, running with
+A single Bondy Connect node you can restart, running with
 [`cluster.enabled = off`](/connect/tutorials/getting_started/get_bondy#default-listeners),
 and a WAMP client that can call procedures
 on the **master realm** (`com.leapsight.bondy`). Any client will do; the
@@ -66,7 +66,7 @@ mail.relay.demo.health.success_threshold = 1
 Restart the node.
 
 Nothing is wrong yet. A relay that has never been used is not a relay that has
-failed, and Bondy does not probe it speculatively — the condition becomes true
+failed, and Bondy Connect does not probe it speculatively — the condition becomes true
 only when a send actually fails.
 
 ## 2. Make it fail
@@ -85,7 +85,7 @@ Call `bondy.alarm.list` on the master realm. You should see one alarm:
 
 ```json
 {
-  "alarms": [
+  "values": [
     {
       "id": ["mail_relay_down", "demo"],
       "catalogue_id": ["mail_relay_down", "_"],
@@ -99,6 +99,7 @@ Call `bondy.alarm.list` on the master realm. You should see one alarm:
       "updated_at": 1756640000000
     }
   ],
+  "has_more": false,
   "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}
 }
 ```
@@ -109,7 +110,7 @@ Three things to notice.
 cluster that is trivially true; on a real one it is the difference between "no
 alarms" and "nobody answered".
 
-`class` is `integration`, and `affects_ready` is `false`. Bondy is fine —
+`class` is `integration`, and `affects_ready` is `false`. Bondy Connect is fine —
 something it talks to is not. The node stays in the load balancer, because the
 WAMP data plane is unaffected by a broken mail relay.
 
@@ -185,7 +186,7 @@ bondy_alarm_active{alarm_id="{mail_relay_down,<<\"demo\">>}"} 1
 The same fact in three places, on purpose: the alarm for "is it true now", the
 metric for "what has it been doing", the procedure for the detail.
 
-Finally, look at `tasks`. It names `bondy.mail.test` — the one thing Bondy
+Finally, look at `tasks`. It names `bondy.mail.test` — the one thing Bondy Connect
 sanctions you to run against this condition. Before running a task, ask what it
 costs:
 
@@ -230,7 +231,7 @@ It succeeds, and the terminal running `aiosmtpd` prints the message.
 Call `bondy.alarm.list` again:
 
 ```json
-{"alarms": [], "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}}
+{"values": [], "has_more": false, "nodes": {"answered": ["bondy1@127.0.0.1"], "silent": []}}
 ```
 
 The alarm is gone. You did not clear it — there is no procedure that can. It
@@ -254,7 +255,7 @@ The alarm has gone, but the history has not. Call `bondy.alarm.history`:
 }
 ```
 
-That is a **page**, the same shape every paginated Bondy procedure answers.
+That is a **page**, the same shape every paginated Bondy Connect procedure answers.
 `has_more` is `false`, so this one holds everything — on a one-node cluster
 with two transitions it always will. On a real cluster the walk takes this
 node's ring first and reaches its peers only if the page is not full, and you
@@ -296,7 +297,7 @@ From here:
 - [Responding to an Alarm](/connect/guides/administration/responding_to_alarms)
   is this sequence as a working procedure, without the teaching.
 - [Alarms](/connect/concepts/alarms) explains why the API is read-only, why
-  alarm state is never replicated, and what Bondy deliberately refuses to do
+  alarm state is never replicated, and what Bondy Connect deliberately refuses to do
   about alarms.
 - [Giving an Agent Read-Only Access](/connect/guides/administration/giving_an_agent_read_only_access)
   puts everything you just did in front of an AI agent over MCP.

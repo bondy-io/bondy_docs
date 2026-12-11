@@ -11,11 +11,11 @@ related:
 ---
 # General
 
-Cross-cutting programming concerns that apply to both RPC and Pub/Sub: the URI syntax Bondy accepts, and the session lifecycle events every client can observe. For RPC- and PubSub-specific practical patterns, see [Remote Procedure Calls](/connect/guides/programming/wamp/rpc) and [Publish and Subscribe](/connect/guides/programming/wamp/pub_sub); for how to *design* good URIs rather than just valid ones, see [Naming Best Practices](/connect/concepts/wamp/naming).
+Cross-cutting programming concerns that apply to both RPC and Pub/Sub: the URI syntax Bondy Connect accepts, and the session lifecycle events every client can observe. For RPC- and PubSub-specific practical patterns, see [Remote Procedure Calls](/connect/guides/programming/wamp/rpc) and [Publish and Subscribe](/connect/guides/programming/wamp/pub_sub); for how to *design* good URIs rather than just valid ones, see [Naming Best Practices](/connect/concepts/wamp/naming).
 
 ## URI Format
 
-A procedure or topic URI is a sequence of dot-separated components, e.g. `com.example.orders.create`. Bondy validates every URI against one of two rule sets, set node-wide with [`wamp.uri.strictness`](/connect/reference/configuration/wamp#wamp-uris):
+A procedure or topic URI is a sequence of dot-separated components, e.g. `com.example.orders.create`. Bondy Connect validates every URI against one of two rule sets, set node-wide with [`wamp.uri.strictness`](/connect/reference/configuration/wamp#wamp-uris):
 
 - **`loose`** (the default) — a component may contain any character except whitespace, `.`, `#`, and control characters.
 - **`strict`** — a component is restricted to lowercase letters, digits, and underscore (`[0-9a-z_]`).
@@ -79,4 +79,4 @@ end,
 
 :::
 
-`bondy.session.self` is the cheaper call when you only need your own session — it never leaves the node, unlike `wamp.session.get`, which Bondy routes to whichever node the target session actually lives on.
+`bondy.session.self` is the cheaper call when you only need your own session — it never leaves the node, unlike `wamp.session.get`, which Bondy Connect routes to whichever node the target session actually lives on.

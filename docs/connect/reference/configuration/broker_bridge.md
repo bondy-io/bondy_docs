@@ -16,7 +16,7 @@ related:
 # Broker Bridge Configuration Reference
 The Broker Bridge subsystem runs a set of supervised, embedded WAMP subscribers that re-publish matching events to an external system — a message broker, an SMS gateway, or an email service — using the [Mops](/connect/reference/api_gateway/expressions) expression language to map a WAMP event onto that system's own action shape. See [Broker Bridge](/connect/concepts/broker_bridge) for the concepts behind the specification file and how a bridge module plugs into it.
 
-Five bridges ship with Bondy: [Kafka](#kafka), [AWS SNS](#aws-sns-sms) (SMS), [SMTP](#smtp) (email), [Mailgun](#mailgun) (email) and [SendGrid](#sendgrid) (email). Each is enabled independently and can be mixed within the same specification file — one subscription might forward to Kafka while another sends an SMS, both driven by the same running bridge.
+Five bridges ship with Bondy Connect: [Kafka](#kafka), [AWS SNS](#aws-sns-sms) (SMS), [SMTP](#smtp) (email), [Mailgun](#mailgun) (email) and [SendGrid](#sendgrid) (email). Each is enabled independently and can be mixed within the same specification file — one subscription might forward to Kafka while another sends an SMS, both driven by the same running bridge.
 
 ::: tip Use the SMTP bridge for email
 [SMTP](#smtp) is the supported path: it sends through a [mail relay](/connect/concepts/mail) whose credentials, TLS settings and sender policy live in `bondy.conf`, on a bounded worker pool off the routing path. Mailgun and SendGrid predate it, configure the same underlying HTTP client through global application settings — so **enabling both at once is mutually destructive** — and support neither attachments nor custom headers.

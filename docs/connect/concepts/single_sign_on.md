@@ -4,7 +4,7 @@ related:
     - text: Realms
       type: concepts
       link: /connect/concepts/realms
-      description: Understanding realms and multi-tenancy in Bondy.
+      description: Understanding realms and multi-tenancy in Bondy Connect.
     - text: Same Sign-on Tutorial
       type: tutorial
       link: /connect/tutorials/security/same_sign_on
@@ -19,7 +19,7 @@ related:
 Bondy Single Sign-On (SSO) is a feature that enables users to authenticate once and gain access to multiple realms without re-entering credentials. This reduces authentication friction while maintaining security boundaries between realms.
 
 ::: warning Terminology: SSO vs Same Sign-On
-Bondy uses SSO for two related features. With **Same Sign-On**, users still authenticate when opening a session to each realm, but they use the same shared credentials. Bondy **Single Sign-On** combines Same Sign-On with the [Ticket](/connect/concepts/realms#ticket) authentication method, so a ticket lets the user open sessions on linked realms without re-entering credentials. Most of this page describes Same Sign-On, which both features build on.
+Bondy Connect uses SSO for two related features. With **Same Sign-On**, users still authenticate when opening a session to each realm, but they use the same shared credentials. Bondy Connect **Single Sign-On** combines Same Sign-On with the [Ticket](/connect/concepts/realms#ticket) authentication method, so a ticket lets the user open sessions on linked realms without re-entering credentials. Most of this page describes Same Sign-On, which both features build on.
 :::
 
 ## The Problem: Credential Sprawl
@@ -221,7 +221,7 @@ bondy_connect_client:call(Conn, <<"bondy.user.add">>, [
 
 :::
 
-If the user doesn't exist in the SSO realm, Bondy creates them there automatically. If they already exist, the credentials in the SSO realm are used.
+If the user doesn't exist in the SSO realm, Bondy Connect creates them there automatically. If they already exist, the credentials in the SSO realm are used.
 
 ### Result: Linked Users
 
@@ -442,7 +442,7 @@ Same Sign-On shares credentials, not sessions:
 
 ### Password Policy
 
-Since passwords are centralized, one password policy governs every linked realm. Bondy enforces a minimum and a maximum password length, set for the whole node by `security.password.min_length` and `security.password.max_length` (see the [Security Configuration Reference](/connect/reference/configuration/security)). Bondy has no complexity, rotation or lockout rules. An application that needs them enforces them where it sets passwords.
+Since passwords are centralized, one password policy governs every linked realm. Bondy Connect enforces a minimum and a maximum password length, set for the whole node by `security.password.min_length` and `security.password.max_length` (see the [Security Configuration Reference](/connect/reference/configuration/security)). Bondy Connect has no complexity, rotation or lockout rules. An application that needs them enforces them where it sets passwords.
 
 ## Comparison: Same Sign-On vs Single Sign-On
 
@@ -455,7 +455,7 @@ Since passwords are centralized, one password policy governs every linked realm.
 | **Security Boundary** | Each realm isolated | Relies on token/session propagation |
 | **Use Case** | Multi-tenant platforms | Enterprise SSO (SAML, OAuth) |
 
-Bondy's approach prioritizes security isolation while reducing credential management overhead.
+Bondy Connect's approach prioritizes security isolation while reducing credential management overhead.
 
 ## Best Practices
 
@@ -471,7 +471,7 @@ Bondy's approach prioritizes security isolation while reducing credential manage
 1. **Consistent usernames** - Use email addresses as usernames for clarity
 2. **Document SSO links** - Track which realms share which SSO realm
 3. **Test credential updates** - Verify password changes propagate correctly
-4. **Handle user deletion** - Delete a user from each linked realm before you delete it from the SSO realm. Bondy refuses to delete an SSO user while other realms link to it.
+4. **Handle user deletion** - Delete a user from each linked realm before you delete it from the SSO realm. Bondy Connect refuses to delete an SSO user while other realms link to it.
 
 ### Operations
 

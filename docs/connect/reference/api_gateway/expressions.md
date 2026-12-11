@@ -1,5 +1,5 @@
 # API Gateway Expressions Reference
-Bondy API Specification use a logic-less, dynamically-typed interpolation domain-specific language embedded in Erlang (internally called _"Mops"_) for data transformation and dynamic configuration.
+Bondy Connect API Specification use a logic-less, dynamically-typed interpolation domain-specific language embedded in Erlang (internally called _"Mops"_) for data transformation and dynamic configuration.
 
 The expression language operates on the [API Context](/connect/reference/api_gateway/specification#api-context) and it works by expanding keys (or key paths) provided in a context and adding or updating keys in the same context object.
 
@@ -303,6 +303,20 @@ Returns the map with `Value` stored under `Key`, replacing any existing value. A
 ```text
 {{variables.headers |> put(x-sku, {{request.body.sku}})}}
     →  {"x-tenant": "acme", "x-trace": "on", "x-sku": "ZPK1972"}
+```
+
+### `rename`
+
+`Map |> rename(Old, New)`
+
+Returns the map with the value stored under `Old` moved to the key `New`, replacing any value that `New` held. A map with no `Old` is returned unchanged. Each key is a bare word or a quoted literal, never a tag: which entry moves does not depend on the request. **Fails** when a key is a tag, when the call does not have exactly two keys, and when the input is not a map, including the string `"$map"`. Available from 1.3.0.
+
+Together with [`with`](#with), it forwards optional query parameters under other names. A request without `_limit` gets an empty map, so the procedure receives no `limit`.
+
+```text
+{{request.query_params |> with([_limit]) |> rename(_limit, limit)}}
+    →  {"limit": "50"}    (for ?_limit=50)
+    →  {}                 (for a request without _limit)
 ```
 
 ### `merge`

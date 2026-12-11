@@ -6,15 +6,15 @@ For the shape of the payload that accompanies any of them &mdash; and for the
 complete catalogue of error URIs across the router, the HTTP API Gateway and the
 cluster &mdash; see the [Error Reference](/connect/reference/errors).
 
-## Bondy Error URIs
+## Bondy Connect Error URIs
 
 * [bondy.error.already_exists](/connect/reference/wamp_api/errors/already_exists): when the provided resource identifier already exists.
-* [bondy.error.bad_gateway](/connect/reference/wamp_api/errors/bad_gateway): when an upstream service that Bondy forwards to gives no usable answer.
+* [bondy.error.bad_gateway](/connect/reference/wamp_api/errors/bad_gateway): when an upstream service that Bondy Connect forwards to gives no usable answer.
 * [bondy.error.conflict](/connect/reference/wamp_api/errors/conflict): when the request conflicts with the current state of the resource, for example deleting a realm other realms depend on.
 * [bondy.error.deprecated_procedure](/connect/reference/wamp_api/errors/deprecated_procedure): when the called procedure has been deprecated.
 * [bondy.error.http_gateway.invalid_expression](/connect/reference/wamp_api/errors/invalid_expression): when a Mops expression in an API Gateway Specification fails to evaluate.
 * [bondy.error.inconsistency_error](/connect/reference/wamp_api/errors/inconsistency_error): when the values of two or more properties in a request contradict each other.
-* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when Bondy fails for a reason that it cannot describe safely to the caller.
+* [bondy.error.internal_error](/connect/reference/wamp_api/errors/internal_error): when Bondy Connect fails for a reason that it cannot describe safely to the caller.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when a request fails validation on more than one property.
 * [bondy.error.invalid_recipient](/connect/reference/wamp_api/errors/invalid_recipient): when an address in a mail request is not a valid address.
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid.
@@ -42,9 +42,9 @@ cluster &mdash; see the [Error Reference](/connect/reference/errors).
 * [wamp.error.no_such_subscription](/connect/reference/wamp_api/errors/wamp_no_such_subscription): when no subscription exists for the given subscription id.
 * [wamp.error.timeout](/connect/reference/wamp_api/errors/wamp_timeout): when an operation did not finish within its timeout.
 
-## URIs that Bondy 1.0.0 does not return
+## URIs that Bondy Connect 1.0.0 does not return
 
-These pages name a condition and the error that Bondy 1.0.0 returns for it.
+These pages name a condition and the error that Bondy Connect 1.0.0 returns for it.
 
 * [bondy.error.bad_signature](/connect/reference/wamp_api/errors/bad_signature): the old password given to `bondy.user.change_password` does not match.
 * [bondy.error.export_in_progress](/connect/reference/wamp_api/errors/export_in_progress): an export or import is requested while an export runs.

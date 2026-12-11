@@ -29,8 +29,8 @@ default) — see the
 
 @[config](tracing.otlp.enabled,on|off,off,v1.0.0)
 
-Whether Bondy exports trace spans over OTLP. When off (the default) the
-OpenTelemetry SDK inside Bondy runs inert: no spans are recorded or
+Whether Bondy Connect exports trace spans over OTLP. When off (the default) the
+OpenTelemetry SDK inside Bondy Connect runs inert: no spans are recorded or
 exported and no connections are attempted. Enable it on every node whose
 spans you want — each node exports its own.
 
@@ -49,20 +49,20 @@ environment variable, which the SDK reads natively.
 
 ## Minting
 
-By default Bondy only ever joins a caller's trace context. These two keys
+By default Bondy Connect only ever joins a caller's trace context. These two keys
 make it the trace boundary — see
-[Minting](/connect/concepts/telemetry#minting-bondy-as-the-trace-boundary).
+[Minting](/connect/concepts/telemetry#minting-bondy-connect-as-the-trace-boundary).
 
 @[config](tracing.mint.enabled,on|off,off,v1.0.0)
 
-Whether Bondy mints a W3C trace context for a CALL that arrives without
+Whether Bondy Connect mints a W3C trace context for a CALL that arrives without
 one — the trace-boundary behaviour API gateways implement. Off, an
 untraced call produces no spans anywhere. On, an untraced call gets a
-fresh sampled context at the caller's node, which then rides Bondy's own
+fresh sampled context at the caller's node, which then rides Bondy Connect's own
 propagation — call and invocation legs, cross-node hops, the MCP upstream
 `_meta` — and reaches callees, so their instrumentation can join too.
 Calls that already carry a context are never re-minted. Publish/subscribe
-is deliberately excluded: like a message broker, Bondy carries publisher
+is deliberately excluded: like a message broker, Bondy Connect carries publisher
 context verbatim and mints nothing on that plane.
 
 @[config](tracing.mint.ratio,float,1.0,v1.0.0)

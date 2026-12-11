@@ -16,14 +16,14 @@ related:
     - text: WAMP Features Configuration Reference
       type: Reference
       link: /connect/reference/configuration/wamp#dealer
-      description: How Bondy negotiates progressive_call_results and progressive_call_invocations with each session.
+      description: How Bondy Connect negotiates progressive_call_results and progressive_call_invocations with each session.
 ---
 
 # Bondy Connect SDK for Erlang
 
-Bondy's Erlang-based WAMP client for the BEAM (Bondy, Erlang, Elixir, Gleam). One connection is one WAMP session on one realm; a process opens as many connections as it needs, each running its own supervised process tree. 
+Bondy Connect's Erlang-based WAMP client for the BEAM (Bondy Connect, Erlang, Elixir, Gleam). One connection is one WAMP session on one realm; a process opens as many connections as it needs, each running its own supervised process tree. 
 
-The `bondy_connect_sdk` application has no dependency on the Bondy router application, so it embeds in any BEAM service. It supports all four WAMP client roles (Caller, Callee, Publisher, Subscriber), the transports listed under [Opening a connection](#opening-a-connection), and the four WAMP authentication methods listed under [Authenticating](#authenticating).
+The `bondy_connect_sdk` application has no dependency on the router application, so it embeds in any BEAM service. It supports all four WAMP client roles (Caller, Callee, Publisher, Subscriber), the transports listed under [Opening a connection](#opening-a-connection), and the four WAMP authentication methods listed under [Authenticating](#authenticating).
 
 This page documents the complete public API, grouped by what you use it to do. For a guided first run, see the [tutorial](/connect/sdk/erlang/tutorial).
 
@@ -47,7 +47,7 @@ connect(Name, Spec) -> {ok, conn()} | {error, term()}.
 | Key | Default | Meaning |
 |---|---|---|
 | `realm` | — (**required**) | The WAMP realm URI, as a binary. |
-| `transport` | `tcp` | `tcp` \| `tls` \| `uds` \| `ws` \| `wss` \| `longpoll` \| `longpolls` \| `sse` \| `sses` \| `local`. The `longpoll` and `sse` transports use Bondy's [HTTP transports](/connect/concepts/http_transports), with JSON only; the `s` forms use TLS. |
+| `transport` | `tcp` | `tcp` \| `tls` \| `uds` \| `ws` \| `wss` \| `longpoll` \| `longpolls` \| `sse` \| `sses` \| `local`. The `longpoll` and `sse` transports use Bondy Connect's [HTTP transports](/connect/concepts/http_transports), with JSON only; the `s` forms use TLS. |
 | `endpoint` | `undefined` | Transport-specific; see below. |
 | `auth` | `#{method => <<"anonymous">>}` | Authentication method and credentials — see [Authenticating](#authenticating). |
 | `serializers` | `[json]` | Preferred order of `json` \| `msgpack` \| `cbor`. |
@@ -300,7 +300,7 @@ Registers `Handler` (see [Handlers](#handlers)) against `Uri`. On success return
 | `invoke` | Invocation policy for a shared registration: `single` (the default), `roundrobin`, `random`, `first`, or `last`. |
 | `concurrency` | For a shared registration, how many concurrent invocations this specific registration accepts. |
 | `disclose_caller` | Request that the router disclose the caller's identity in `Details`. |
-| `_idempotent` | Bondy extension. `true` tells the router that running an invocation twice is safe, so it can retry a call that set `_retries`. See [Call Retries](/connect/concepts/wamp/advanced/rpc#call-retries). |
+| `_idempotent` | Bondy Connect extension. `true` tells the router that running an invocation twice is safe, so it can retry a call that set `_retries`. See [Call Retries](/connect/concepts/wamp/advanced/rpc#call-retries). |
 | `force_reregister` | Accepted and passed to the router, which ignores it. A second `single` registration of the same URI still fails with `wamp.error.procedure_already_exists`. |
 
 **Fails** with `{error, #{kind := client, reason := {invalid_handler, _}}}` for a malformed handler (see [Handlers](#handlers)), or with the router's `ERROR` response — most commonly `{error, #{kind := wamp, uri := <<"wamp.error.procedure_already_exists">>}}`.
@@ -336,10 +336,10 @@ publish_ack(Conn, Topic, Args, KWArgs, Opts) -> {ok, pos_integer()} | {error, te
 | Key | Meaning |
 |---|---|
 | `exclude` | Exclude the listed session ids from receiving this event. |
-| `exclude_me` | Whether to exclude this connection's own session, if it is also subscribed. Bondy's default is `true`. |
+| `exclude_me` | Whether to exclude this connection's own session, if it is also subscribed. Bondy Connect's default is `true`. |
 | `eligible` | Restrict delivery to the listed session ids. |
 | `exclude_authid` / `exclude_authrole` / `eligible_authid` / `eligible_authrole` | Exclude, or restrict delivery to, the sessions authenticated with the listed `authid`s or holding the listed roles. See [WAMP Compliance](/connect/reference/protocols/wamp#publish-subscribe-1). |
-| `disclose_me` | Whether the router discloses this publisher's identity to subscribers. Bondy's default is `true`. |
+| `disclose_me` | Whether the router discloses this publisher's identity to subscribers. Bondy Connect's default is `true`. |
 | `retain` | Ask the router to retain this event for delivery to future subscribers, if the realm's broker supports event retention. |
 
 ## Subscribing to topics
@@ -380,7 +380,7 @@ WAMP's Advanced Profile lets a call stream in either direction instead of moving
 
 Both features are **strict opt-in** at two independent levels:
 
-1. **The session must announce the feature in `HELLO`.** Bondy always offers both features, and has no setting to turn them off, but it grants each one only to a session that announces it. See [how Bondy negotiates them](/connect/reference/configuration/wamp#dealer).
+1. **The session must announce the feature in `HELLO`.** Bondy Connect always offers both features, and has no setting to turn them off, but it grants each one only to a session that announces it. See [how Bondy Connect negotiates them](/connect/reference/configuration/wamp#dealer).
 2. **The API you call decides whether a given call uses them** — nothing streams silently. Ordinary `call/5` and `call_async/5` behave exactly as before unless you opt in per call, as described below.
 
 Both features are advertised by `bondy_connect`'s default `roles` spec (for both the caller and callee side), paired with `call_canceling` as the WAMP specification requires — a progressive exchange must be cancellable. If you supply your own `roles` map in the connect spec, keep both flags to preserve this.
@@ -482,7 +482,7 @@ A callee can bound how much concurrent work its registered handlers accept, via 
 }).
 ```
 
-`max_concurrency` is a hard in-flight cap; `rate` is an optional token-bucket rate limit. **Both must admit an invocation** for it to be dispatched. When either rejects one, the caller receives `{error, #{uri := <<"wamp.error.unavailable">>}}` — the connection itself stays healthy and continues serving already-admitted work. Load regulation applies only to callee invocations; events delivered to subscriptions are never rate-limited or capped.
+`max_concurrency` is a hard in-flight cap; `rate` is an optional token-bucket rate limit. In `rate`, the key `rate` is invocations per second, an integer from 1 to 1,000,000, and `capacity` is the burst. A key you leave out takes its default: `rate` 5 and `capacity` 20. An invalid `rate` map stops the connection from starting. **Both must admit an invocation** for it to be dispatched. When either rejects one, the caller receives `{error, #{uri := <<"wamp.error.unavailable">>}}` — the connection itself stays healthy and continues serving already-admitted work. Load regulation applies only to callee invocations; events delivered to subscriptions are never rate-limited or capped.
 
 ## Resilience
 
@@ -557,7 +557,7 @@ Disabling verification (`verify => verify_none`) removes protection against man-
 
 ## The in-VM (local) transport
 
-On a node that **is** running the Bondy router itself, `transport => local` opens a session in-process — no socket, no serialization, no handshake — while behaving exactly like a remote client to the rest of your code:
+On a node that **is** running the router itself, `transport => local` opens a session in-process — no socket, no serialization, no handshake — while behaving exactly like a remote client to the rest of your code:
 
 ```erlang
 {ok, Conn} = bondy_connect_client:connect(#{

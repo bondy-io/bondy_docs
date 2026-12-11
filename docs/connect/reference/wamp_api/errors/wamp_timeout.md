@@ -2,7 +2,7 @@
 When an operation did not finish within its timeout.
 
 ## Description
-Bondy raises this error in these cases:
+Bondy Connect raises this error in these cases:
 
 - The dealer's call timeout elapses before the callee answers. The `ERROR` message's `Details` hold `procedure_uri` and `timeout`, the timeout in milliseconds. `Args[0]` states the timeout. The message has no keyword arguments. See [`wamp.call_timeout`](/connect/reference/configuration/wamp#call-timeout).
 - A `bondy.*` procedure runs out of the time budget that the call set.

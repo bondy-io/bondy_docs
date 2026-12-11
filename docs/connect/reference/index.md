@@ -8,7 +8,7 @@ const featured = (section) => section.items.filter((item) => item.isFeature)
 
 # Reference
 
-Material to consult while working, not to read start to end. If you are new to Bondy, start with [Concepts](/connect/concepts/index): this section assumes you already know what you are looking for.
+Material to consult while working, not to read start to end. If you are new to Bondy Connect, start with [Concepts](/connect/concepts/index): this section assumes you already know what you are looking for.
 
 <div v-for="section in theme.sidebar['/connect/reference'].filter((s) => featured(s).length > 0)">
     <h2 v-bind:id="slugify(section.text)" tab-index="-1">

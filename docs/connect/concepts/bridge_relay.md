@@ -16,10 +16,10 @@ related:
 ---
 
 # Bondy Edge (Bridge Relay)
-A bridge relay connects one Bondy node, as a client, to a remote Bondy router — sharing a subset of a realm's procedures and topics over a single dedicated connection, without the two joining the same cluster. Running in this mode is what Bondy calls **Bondy Edge**: a node placed at a network boundary (an office, a factory floor, a home) that extends a subset of a core deployment's routing to wherever it sits, while remaining administratively and operationally its own node.
+A bridge relay connects one Bondy Connect node, as a client, to a remote router — sharing a subset of a realm's procedures and topics over a single dedicated connection, without the two joining the same cluster. Running in this mode is what Bondy Connect calls **Bondy Edge**: a node placed at a network boundary (an office, a factory floor, a home) that extends a subset of a core deployment's routing to wherever it sits, while remaining administratively and operationally its own node.
 
 ## Why not just join the cluster?
-[Clustering](/connect/concepts/clustering) and a bridge relay solve different problems, and Bondy keeps them as two entirely separate mechanisms rather than variations on one:
+[Clustering](/connect/concepts/clustering) and a bridge relay solve different problems, and Bondy Connect keeps them as two entirely separate mechanisms rather than variations on one:
 
 - **Cluster peers** are equals. Every node in a Partisan cluster holds (a share of) the same realms, replicates the same state, and is expected to stay reachable on a trusted network.
 - **A bridge relay** connects two *independent* deployments — often across an untrusted network, and often with the edge side having no fixed address or public port at all. It shares only what's explicitly configured, in one connection, rather than merging the two into one routing domain.
@@ -29,7 +29,7 @@ The bridge is always the one that dials out. An edge node behind a NAT, a home r
 A node can run several named bridges to several remote routers at once, each configured and reconnected independently — see the [Configuration Reference](/connect/reference/configuration/bridge_relay) for the connection, TLS, and reconnection-backoff settings.
 
 ## Authenticating without shipping a private key
-The edge authenticates to the remote router as a normal WAMP client, using `cryptosign` — a public-key challenge, not a shared secret sent over the wire. What's distinctive is where the corresponding private key lives: rather than embedding it in the edge's `bondy.conf` (an option that exists, but is explicitly documented as testing-only), signing can be delegated to a callee registered locally on the edge, or to an external executable invoked with the public key and challenge as arguments. Either way, the private key stays wherever it was provisioned — a Secure Element, an HSM, a secrets manager — and never has to pass through, or be stored by, Bondy's own configuration. See [Delegated signing](/connect/reference/configuration/bridge_relay#delegated-signing) for the exact keys.
+The edge authenticates to the remote router as a normal WAMP client, using `cryptosign` — a public-key challenge, not a shared secret sent over the wire. What's distinctive is where the corresponding private key lives: rather than embedding it in the edge's `bondy.conf` (an option that exists, but is explicitly documented as testing-only), signing can be delegated to a callee registered locally on the edge, or to an external executable invoked with the public key and challenge as arguments. Either way, the private key stays wherever it was provisioned — a Secure Element, an HSM, a secrets manager — and never has to pass through, or be stored by, Bondy Connect's own configuration. See [Delegated signing](/connect/reference/configuration/bridge_relay#delegated-signing) for the exact keys.
 
 ## What happens when a realm mapping connects
 Each `bridge.$name.realm.$id` mapping opens its own WAMP session on the shared connection, and that session's opening triggers two things:
@@ -55,7 +55,7 @@ The manager process that reads `bondy.conf` and starts the configured bridges do
 To run one bridge per cluster, an operator creates it at runtime instead of in `bondy.conf`. [`bondy.router.bridge.add`](/connect/reference/wamp_api/bridge_relay#add-a-bridge) starts the bridge only on the node that receives the call, so the choice of node decides where the single bridge runs.
 
 ## The other side: accepting bridges
-A remote router doesn't need to be told about each edge that bridges to it — it just needs its [bridge relay listener](/connect/reference/configuration/bridge_relay#accepting-bridges) enabled, and it accepts any edge that authenticates successfully for a realm it hosts. Managing bridges at runtime — adding, removing, starting, stopping, checking status — is a [WAMP API](/connect/reference/wamp_api/bridge_relay), so either side of a bridge can be operated the same way you operate anything else in Bondy.
+A remote router doesn't need to be told about each edge that bridges to it — it just needs its [bridge relay listener](/connect/reference/configuration/bridge_relay#accepting-bridges) enabled, and it accepts any edge that authenticates successfully for a realm it hosts. Managing bridges at runtime — adding, removing, starting, stopping, checking status — is a [WAMP API](/connect/reference/wamp_api/bridge_relay), so either side of a bridge can be operated the same way you operate anything else in Bondy Connect.
 
 ## See also
 - [Bridge Relay Configuration Reference](/connect/reference/configuration/bridge_relay) — every `bridge.*` key, including TLS, reconnection, and delegated signing.

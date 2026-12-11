@@ -40,14 +40,14 @@ Each entry names one tool, resource or resource template:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `realm` | yes | The realm the entry belongs to. Bondy rejects the document if the realm does not exist at load time. |
+| `realm` | yes | The realm the entry belongs to. Bondy Connect rejects the document if the realm does not exist at load time. |
 | `kind` | yes | `tool`, `resource` or `resource_template`. |
 | `name` | yes | The MCP-facing name: 1–256 bytes, printable ASCII, no whitespace. |
 | `wamp_procedure` | tools & templates | The exact-match WAMP procedure the entry fronts. |
 | `wamp_topic` | resources | The exact-match WAMP topic a `resource` entry fronts; its payload schemas from the interface layer become the resource's output shape. |
 | `description`, `annotations`, `wamp_options`, `args_schema`, `kwargs_schema`, `result_args_schema`, `result_kwargs_schema`, `version` | no | MCP-facing detail; an absent field falls through to the interface entry of the WAMP binding (the tool's procedure, or the resource's topic). |
 | `redaction` | no | `{"fields": [...]}` — fields removed before audit digests are computed. |
-| `uri_template`, `uri_vars_schema`, `wamp_args`, `wamp_kwargs`, `update_topic` | resource templates | The RFC 6570 template contract. Bondy rejects the entry unless the variables of `uri_template` and the keys of `uri_vars_schema` are the same set. Each `{{var}}` reference in `wamp_args`, `wamp_kwargs` and `update_topic` names a template variable. A template entry also declares `result_args_schema`, `result_kwargs_schema`, or both. |
+| `uri_template`, `uri_vars_schema`, `wamp_args`, `wamp_kwargs`, `update_topic` | resource templates | The RFC 6570 template contract. Bondy Connect rejects the entry unless the variables of `uri_template` and the keys of `uri_vars_schema` are the same set. Each `{{var}}` reference in `wamp_args`, `wamp_kwargs` and `update_topic` names a template variable. A template entry also declares `result_args_schema`, `result_kwargs_schema`, or both. |
 
 Under the default `curated`
 [manifest mode](/connect/reference/configuration/mcp#mcp.manifest.mode)
@@ -78,9 +78,9 @@ the real call and writes nothing. Its result carries `dry_run` (`true`),
 
 The source document as originally loaded.
 
-#### bondy.mcp.overlay.list() -> [documents] {.wamp-procedure}
+#### bondy.mcp.overlay.list() -> [page] {.wamp-procedure}
 
-The sources of every loaded overlay document.
+A [page](/connect/reference/wamp_api/pagination) of the sources of the loaded overlay documents, ordered by `id`. Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000) that [Pagination](/connect/reference/wamp_api/pagination) describes. Before 1.3.0, this procedure returned every source in one list. The list is now `values`.
 
 #### bondy.mcp.overlay.delete(id) -> [] {.wamp-procedure}
 
@@ -91,7 +91,7 @@ procedure reverts to its URI-named form.
 
 #### bondy.mcp.overlay.suggested() -> [result] {.wamp-procedure}
 
-The overlay documents Bondy ships, as `{"documents": [...]}`, in the shape
+The overlay documents Bondy Connect ships, as `{"documents": [...]}`, in the shape
 `bondy.mcp.overlay.load` accepts.
 
 Returning a document is not loading it. This procedure writes nothing; it
@@ -100,7 +100,7 @@ the document outside the build. Load one by passing it to
 `bondy.mcp.overlay.load` unchanged, or edit it first — it is an ordinary
 document once you hold it.
 
-Bondy ships one document, `bondy_sre_read`: the four
+Bondy Connect ships one document, `bondy_sre_read`: the four
 [alarm](/connect/reference/wamp_api/alarm) and two
 [task](/connect/reference/wamp_api/task) read procedures as tools, and the three
 alarm event topics as resources, all naming the master realm. See

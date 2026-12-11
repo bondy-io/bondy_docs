@@ -16,12 +16,12 @@ related:
     - text: Telemetry
       type: Concepts
       link: /connect/concepts/telemetry
-      description: Metrics, trace-context propagation, and the spans Bondy reports.
+      description: Metrics, trace-context propagation, and the spans Bondy Connect reports.
 ---
 
 # The Bondy Connect SDK for Erlang
 
-`bondy_connect_sdk` is Bondy's own WAMP client for the BEAM. Its design follows from one decision: **a connection is a supervised process that owns one WAMP session and keeps it alive**. Your code holds a handle to that process. The process does the rest: it speaks the transport, runs the handshake, correlates requests with replies, runs your handlers in workers of their own, and re-establishes the session when the link drops.
+`bondy_connect_sdk` is Bondy Connect's own WAMP client for the BEAM. Its design follows from one decision: **a connection is a supervised process that owns one WAMP session and keeps it alive**. Your code holds a handle to that process. The process does the rest: it speaks the transport, runs the handshake, correlates requests with replies, runs your handlers in workers of their own, and re-establishes the session when the link drops.
 
 This page explains that model and the choices that follow from it. For the functions and options, see the [reference](/connect/sdk/erlang/reference). For a first run, see the [tutorial](/connect/sdk/erlang/tutorial).
 
@@ -53,8 +53,8 @@ A connection selects its transport with the `transport` option. The rest of the 
 |:---|:---|
 | `tcp`, `tls`, `uds` | WAMP raw socket over TCP, TLS, or a Unix domain socket. The three are identical on the wire and share one implementation; they differ only in how they open the socket. |
 | `ws`, `wss` | WAMP over WebSocket. Each WebSocket message carries one WAMP message, and the serializer is negotiated as a WebSocket subprotocol. |
-| `longpoll`, `longpolls` | WAMP over HTTP long-poll, against Bondy's `/wamp/longpoll` endpoints. |
-| `sse`, `sses` | WAMP over Server-Sent Events, against Bondy's `/wamp/sse` endpoints. |
+| `longpoll`, `longpolls` | WAMP over HTTP long-poll, against Bondy Connect's `/wamp/longpoll` endpoints. |
+| `sse`, `sses` | WAMP over Server-Sent Events, against Bondy Connect's `/wamp/sse` endpoints. |
 | `local` | An in-VM session with the router running on the same node. |
 
 This works because the transport boundary is **record-oriented**. A transport owns the socket, the framing and the serializer. The connection process and the session state machine see only decoded WAMP records. A malformed frame or payload comes back from the transport as a protocol error, not as a crash.
@@ -157,7 +157,7 @@ A synchronous `call` returns one result. Progressive results are a sequence, so 
 
 Every operation that can fail returns `{error, Error}`, and `Error` has one of two kinds:
 
-- `kind => wamp` — the router sent an `ERROR`. The value is Bondy's structured error, the same shape the router uses internally, extended with the message's raw `args` and `kwargs`.
+- `kind => wamp` — the router sent an `ERROR`. The value is Bondy Connect's structured error, the same shape the router uses internally, extended with the message's raw `args` and `kwargs`.
 - `kind => client` — the failure happened locally, and `reason` holds the Erlang term: `timeout`, `disconnected`, `not_established`, and so on.
 
 A structured error has three identifiers. The `uri` is the normative identity; use it to tell errors apart. The `code` exists only for compatibility with older error payloads. The `handle` (for example `C010`) is for people to quote in support requests, not for software.
@@ -177,7 +177,7 @@ The SDK propagates trace context, but it creates no spans.
 
 The event carries the duration, the procedure URI, the outcome (`success` or `error`), the call's trace context and a `peer_service`.
 
-**Spans.** An exporter attached to this event, such as Bondy's own, builds a span after the fact: it ends when the event is emitted and starts `duration` earlier, parented to the carried trace context. An untraced call produces no span. The SDK's `call` leg is a CLIENT span and its `invocation` leg is a SERVER span — the reverse of the router's legs, because the router sees the same exchange from the other side.
+**Spans.** An exporter attached to this event, such as Bondy Connect's own, builds a span after the fact: it ends when the event is emitted and starts `duration` earlier, parented to the carried trace context. An untraced call produces no span. The SDK's `call` leg is a CLIENT span and its `invocation` leg is a SERVER span — the reverse of the router's legs, because the router sees the same exchange from the other side.
 
 **`peer_service`.** A trace backend draws the edges of its service graph from CLIENT spans, using their `peer.service` attribute. When the router's own spans are not exported, that attribute is the only thing that names the other end of the edge. The SDK sets it on the `call` leg to the connection's `peer_service` option, default `bondy-connect`. Set it to the router's service name so the graph joins the two. On the `invocation` leg it is unset, because a SERVER span's peer attribute has no effect in trace backends.
 

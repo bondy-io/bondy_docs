@@ -5,7 +5,7 @@ Configure the nodename, platform paths and Erlang VM parameters.
 
 ## Node Identity
 
-A distributed Bondy system consists of a number of Bondy router instances communicating with each other. Each such instance is called a `node`, and each node has a name.
+A distributed Bondy Connect system consists of a number of Bondy Connect router instances communicating with each other. Each such instance is called a `node`, and each node has a name.
 
 
 @[configRemoved](nodename,Set the BONDY_ERL_NODENAME environment variable instead,v1.0.0)
@@ -14,10 +14,23 @@ The nodename is the node's unique identifier within a cluster (`name@host`), and
 
 @[configRemoved](distributed_cookie,Set the BONDY_ERL_DISTRIBUTED_COOKIE environment variable instead,v1.0.0)
 
-This is the [Distributed Erlang magic cookie](https://www.erlang.org/doc/reference_manual/distributed.html#security). Bondy doesn't use distributed Erlang for clustering (Partisan carries cluster traffic instead — see [Clustering](/connect/concepts/clustering)), so this is only needed to connect via an Erlang remote shell, e.g. `bondy-connect remote_console`. Like the nodename above, it's read from the `BONDY_ERL_DISTRIBUTED_COOKIE` environment variable before `bondy.conf` is parsed, not from `bondy.conf` itself.
+This is the [Distributed Erlang magic cookie](https://www.erlang.org/doc/reference_manual/distributed.html#security). Bondy Connect nodes do not use distributed Erlang to talk to each other (Partisan carries cluster traffic instead, see [Clustering](/connect/concepts/clustering)), so a cluster needs no shared cookie. Bondy Connect uses the cookie for one thing only: the `bondy-connect` commands that attach to the running node. These are `remote_console`, and `ping` and `stop`, which connect the same way.
 
-::: warning Security
-Change this from its default: an unchanged, publicly-known cookie lets anyone who can reach the node's distribution port attach an Erlang remote shell with full VM access.
+A node reads its cookie from the file `$HOME/.erlang.cookie` of the user that runs Bondy Connect (`/bondy/.erlang.cookie` in the Docker images). At each start:
+
+* A node that sets `BONDY_ERL_DISTRIBUTED_COOKIE` writes that value to the file. The value replaces what the file held.
+* A node that does not set it writes a random cookie when the file is missing or empty. Otherwise it leaves the file as it is.
+
+The commands read the same file. They work with no setting when the same user runs them on the node's host or inside its container. To attach a tool from elsewhere, set `BONDY_ERL_DISTRIBUTED_COOKIE` on the node to a secret value of your own and use that value in the tool. Use a long random value, for example the output of `openssl rand -hex 32`.
+
+The home directory of the user that runs Bondy Connect must be writable at the first start, or already hold a cookie file that only that user can read. A container with a read-only root filesystem needs one of the two for `/bondy`.
+
+On a host, other Erlang nodes of the same user account read the same file. Set `BONDY_ERL_DISTRIBUTED_COOKIE` only where the account runs Bondy Connect alone, or leave it unset and let Bondy Connect use the cookie the account already has.
+
+*Changed in 1.3.0.* Before, the Docker images and the `prod_named` release set the cookie to the fixed value `bondy`.
+
+::: warning Do not publish the distribution port
+The cookie is the only credential of the Erlang distribution port (`ERL_DIST_PORT`, `27780` in the Docker images), and whoever holds it can run commands on the node. The port listens on every interface. Do not publish it (`docker run -p`), and do not route it to a network that other tenants or the internet can reach. To attach a tool from another host, use an SSH tunnel.
 :::
 
 
@@ -49,7 +62,7 @@ A shard of the durable database that re-bootstraps from a peer stages the peer's
 
 @[config](platform_log_dir,path,'./log',v0.1.0)
 
-The directory Bondy writes its log files to. The default is `./log` relative to the release root, and `/bondy/log` in the Docker image.
+The directory Bondy Connect writes its log files to. The default is `./log` relative to the release root, and `/bondy/log` in the Docker image.
 
 ::: info The configuration directory is not a setting
 The directory holding `bondy.conf` and the other configuration files is fixed when the release is built: `./etc` relative to the release root, and `/bondy/etc` in the Docker image. Default paths shown on these pages as `platform_etc_dir` refer to that directory.
@@ -113,11 +126,11 @@ Number of those dirty CPU scheduler threads to keep online at boot (`erl +SDcpu 
 
 @[config](vm.cpu.dirty_scheduler.busy_wait_threshold,none&#124;very_short&#124;short&#124;medium&#124;long&#124;very_long,none,v1.0.0-rc.40)
 
-As [vm.cpu.scheduler.busy_wait_threshold](#vm.cpu.scheduler.busy_wait_threshold), for dirty CPU schedulers (`erl +sbwtdcpu`). Bondy sets `none`, so idle dirty CPU schedulers sleep at once instead of spending CPU on a busy wait; the VM's own default is `short`.
+As [vm.cpu.scheduler.busy_wait_threshold](#vm.cpu.scheduler.busy_wait_threshold), for dirty CPU schedulers (`erl +sbwtdcpu`). Bondy Connect sets `none`, so idle dirty CPU schedulers sleep at once instead of spending CPU on a busy wait; the VM's own default is `short`.
 
 @[config](vm.io.dirty_scheduler.number,integer,128,v1.0.0-rc.40)
 
-Number of dirty I/O scheduler threads (`erl +SDio`), from 1 to 1024. Bondy raises it from the VM default of 10 to 128. Unlike dirty CPU schedulers, the count is not capped by the number of normal schedulers, because dirty I/O threads are expected to spend their time blocked rather than on the CPU. Use microstate accounting (`msacc`) to see their load before changing it.
+Number of dirty I/O scheduler threads (`erl +SDio`), from 1 to 1024. Bondy Connect raises it from the VM default of 10 to 128. Unlike dirty CPU schedulers, the count is not capped by the number of normal schedulers, because dirty I/O threads are expected to spend their time blocked rather than on the CPU. Use microstate accounting (`msacc`) to see their load before changing it.
 
 @[config](vm.io.dirty_scheduler.stack_size,integer,N/A,v1.0.0-rc.40)
 
@@ -125,17 +138,17 @@ Suggested stack size for dirty I/O scheduler threads, in kilowords (`erl +sssdio
 
 @[config](vm.io.dirty_scheduler.busy_wait_threshold,none&#124;very_short&#124;short&#124;medium&#124;long&#124;very_long,none,v1.0.0-rc.40)
 
-As [vm.cpu.scheduler.busy_wait_threshold](#vm.cpu.scheduler.busy_wait_threshold), for dirty I/O schedulers (`erl +sbwtdio`). Bondy sets `none`; the VM's own default is `short`.
+As [vm.cpu.scheduler.busy_wait_threshold](#vm.cpu.scheduler.busy_wait_threshold), for dirty I/O schedulers (`erl +sbwtdio`). Bondy Connect sets `none`; the VM's own default is `short`.
 
 ### Asynchronous I/O
 
 @[config](vm.async_thread.number,integer,1,v1.0.0-rc.40)
 
-Number of threads in the async thread pool (`erl +A`), used by linked-in drivers for work that could otherwise block a scheduler for a long time. Since OTP 21 few of Erlang/OTP's own linked-in drivers still use this pool — most have moved to dirty I/O schedulers — so this mainly matters if a NIF or driver dependency of Bondy's still relies on it.
+Number of threads in the async thread pool (`erl +A`), used by linked-in drivers for work that could otherwise block a scheduler for a long time. Since OTP 21 few of Erlang/OTP's own linked-in drivers still use this pool — most have moved to dirty I/O schedulers — so this mainly matters if a NIF or driver dependency of Bondy Connect's still relies on it.
 
 @[config](vm.async_thread.stack_size,bytesize,N/A,v1.0.0-rc.40)
 
-Suggested stack size for each async pool thread (`erl +a`). You give a byte size such as `128KB`; Bondy converts it to the kilowords the flag expects. The value has to be divisible by the word size and lie between 16 and 8192 kilowords (128KB to 64MB on a 64-bit VM). Unset, the VM default of 16 kilowords applies. The VM treats it as a suggestion and may ignore it on some platforms. Raise it only for a linked-in driver that needs a deeper stack than Erlang/OTP's own drivers.
+Suggested stack size for each async pool thread (`erl +a`). You give a byte size such as `128KB`; Bondy Connect converts it to the kilowords the flag expects. The value has to be divisible by the word size and lie between 16 and 8192 kilowords (128KB to 64MB on a 64-bit VM). Unset, the VM default of 16 kilowords applies. The VM treats it as a suggestion and may ignore it on some platforms. Raise it only for a linked-in driver that needs a deeper stack than Erlang/OTP's own drivers.
 
 ### I/O polling
 
@@ -161,7 +174,7 @@ Number of I/O poll threads as a percentage of the number of schedulers (`erl +IO
 
 @[config](vm.port.limit,integer,2097152,v1.0.0-rc.40)
 
-Maximum number of simultaneously open ports (`erl +Q`) — every listener socket, outbound TCP/TLS connection, and file handle the VM holds counts against this limit. The emulator may round the configured value up. Raise it before you raise your OS file-descriptor limit for the Bondy process, since this is the VM-level ceiling underneath that OS one.
+Maximum number of simultaneously open ports (`erl +Q`) — every listener socket, outbound TCP/TLS connection, and file handle the VM holds counts against this limit. The emulator may round the configured value up. Raise it before you raise your OS file-descriptor limit for the Bondy Connect process, since this is the VM-level ceiling underneath that OS one.
 
 ### Processes
 
@@ -173,7 +186,7 @@ Maximum number of Erlang processes that can exist at once (`erl +P`), from 1024 
 
 @[config](vm.memory_allocators.allocation_tagging,on&#124;off,on,v1.0.0-rc.40)
 
-Tags allocations with the code that made them (`erl +Muatags`), so that memory used by NIFs and drivers can be attributed when you inspect the node's allocators. Bondy turns it on.
+Tags allocations with the code that made them (`erl +Muatags`), so that memory used by NIFs and drivers can be attributed when you inspect the node's allocators. Bondy Connect turns it on.
 
 @[config](vm.memory_allocators.super_carrier_size,bytesize,0MB,v1.0.0-rc.2)
 
@@ -181,7 +194,7 @@ Size of the super carrier (`erl +MMscs`), given as a byte size and passed to the
 
 @[config](vm.memory_allocators.super_carrier_only,on&#124;off,off,v1.0.0-rc.2)
 
-When on, the segment allocator creates carriers only inside the super carrier (`erl +MMsco`); when off, it creates carriers outside it once it is full. Bondy sets `off`; the VM's own default is `true`. It has no effect unless [vm.memory_allocators.super_carrier_size](#vm.memory_allocators.super_carrier_size) is non-zero.
+When on, the segment allocator creates carriers only inside the super carrier (`erl +MMsco`); when off, it creates carriers outside it once it is full. Bondy Connect sets `off`; the VM's own default is `true`. It has no effect unless [vm.memory_allocators.super_carrier_size](#vm.memory_allocators.super_carrier_size) is non-zero.
 
 ### Time
 
@@ -191,11 +204,11 @@ Enables time correction (`erl +c`), which lets the VM adjust Erlang monotonic ti
 
 @[config](vm.time_correction.warp_mode,no_time_warp&#124;single_time_warp&#124;multi_time_warp,multi_time_warp,v1.0.0-rc.2)
 
-The time warp mode (`erl +C`): how Erlang system time may move when the operating system clock changes. Bondy sets `multi_time_warp`, which lets Erlang system time follow changes to the OS clock at any moment while Erlang monotonic time keeps advancing steadily; the VM's own default is `no_time_warp`.
+The time warp mode (`erl +C`): how Erlang system time may move when the operating system clock changes. Bondy Connect sets `multi_time_warp`, which lets Erlang system time follow changes to the OS clock at any moment while Erlang monotonic time keeps advancing steadily; the VM's own default is `no_time_warp`.
 
 ### Distribution
 
-Bondy carries cluster traffic over Partisan, not distributed Erlang. Distributed Erlang is only used to attach a remote shell, for example with `bondy-connect remote_console`.
+Bondy Connect carries cluster traffic over Partisan, not distributed Erlang. Distributed Erlang is only used to attach a remote shell, for example with `bondy-connect remote_console`.
 
 @[config](vm.distribution.interface,string,N/A,v1.0.0-rc.2)
 
@@ -205,15 +218,15 @@ The IPv4 or IPv6 address that distributed Erlang listens on. This is not an emul
 
 @[config](vm.crash_dump,path,N/A,v1.0.0-rc.2)
 
-The file the VM writes a crash dump to when it terminates abnormally. Bondy passes it as the `ERL_CRASH_DUMP` environment variable (`erl -env ERL_CRASH_DUMP <file>`). Unset, the VM writes `erl_crash.dump` in its working directory. The Docker image sets the `ERL_CRASH_DUMP` environment variable to `/dev/null`, which discards dumps. To keep dumps for analysis, point this at a volume that survives a container restart.
+The file the VM writes a crash dump to when it terminates abnormally. Bondy Connect passes it as the `ERL_CRASH_DUMP` environment variable (`erl -env ERL_CRASH_DUMP <file>`). Unset, the VM writes `erl_crash.dump` in its working directory. The Docker image sets the `ERL_CRASH_DUMP` environment variable to `/dev/null`, which discards dumps. To keep dumps for analysis, point this at a volume that survives a container restart.
 
 ### Logging
 
 @[config](vm.W,w&#124;i&#124;e,w,v1.0.0-rc.2)
 
-How the VM's built-in `error_logger` classifies messages sent to its warning routines: as warnings (`w`, the default), errors (`e`), or info reports (`i`). This governs only the emulator's own warning-classification convention, not Bondy's application-level [logging configuration](/connect/reference/logging).
+How the VM's built-in `error_logger` classifies messages sent to its warning routines: as warnings (`w`, the default), errors (`e`), or info reports (`i`). This governs only the emulator's own warning-classification convention, not Bondy Connect's application-level [logging configuration](/connect/reference/logging).
 
 ## See also
 
-- [Logging Configuration Reference](/connect/reference/logging) — Bondy's own application-level log levels and handlers, distinct from the VM-level `vm.W` mapping above.
+- [Logging Configuration Reference](/connect/reference/logging) — Bondy Connect's own application-level log levels and handlers, distinct from the VM-level `vm.W` mapping above.
 - [Clustering](/connect/concepts/clustering) — why cluster formation doesn't depend on `distributed_cookie` or Distributed Erlang.

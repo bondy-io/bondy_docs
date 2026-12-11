@@ -1,7 +1,7 @@
 # Configuration Basics
 
 ## The `bondy.conf` file
-Bondy configuration file is used to set a wide variety of *static configuration options*. The file location depends on the installation method you've used as shown in the following table.
+Bondy Connect configuration file is used to set a wide variety of *static configuration options*. The file location depends on the installation method you've used as shown in the following table.
 
 |Installation method|Location|
 |:---|:---|
@@ -20,13 +20,13 @@ cluster.enabled = off
 The node name and the distribution cookie are not `bondy.conf` keys. Set them with the `BONDY_ERL_NODENAME` and `BONDY_ERL_DISTRIBUTED_COOKIE` environment variables.
 
 ::: warning Notice
-Notice that for every option not provided by your configuration, Bondy will define a default value (also specified in the following sections).
+Notice that for every option not provided by your configuration, Bondy Connect will define a default value (also specified in the following sections).
 :::
 
 
 ### Variable replacement
 
-A value in `bondy.conf` can contain `$(key)`, where `key` is another key of the file. Bondy replaces `$(key)` with the value of that key, or with its default when the file does not set it. The directory keys `platform_data_dir`, `platform_log_dir`, `platform_tmp_dir`, `platform_lib_dir` and `platform_runtime_dir` are the usual choices.
+A value in `bondy.conf` can contain `$(key)`, where `key` is another key of the file. Bondy Connect replaces `$(key)` with the value of that key, or with its default when the file does not set it. The directory keys `platform_data_dir`, `platform_log_dir`, `platform_tmp_dir`, `platform_lib_dir` and `platform_runtime_dir` are the usual choices.
 
 ```
 broker_bridge.config_file = $(platform_data_dir)/broker_bridge_config.json
@@ -40,9 +40,9 @@ broker_bridge.config_file = $(platform_data_dir)/broker_bridge_config.json
 
 ### Feature-specific configuration files
 
-Some features and/or subsystems in Bondy allow providing an additional JSON configuration file e.g. the Security subsystem.
+Some features and/or subsystems in Bondy Connect allow providing an additional JSON configuration file e.g. the Security subsystem.
 
-In those cases, we need to let Bondy know where to find those specific files. This is done in the `bondy.conf` under the desired section e.g. the following configuration file adds the location for the `security_conf.json` file.
+In those cases, we need to let Bondy Connect know where to find those specific files. This is done in the `bondy.conf` under the desired section e.g. the following configuration file adds the location for the `security_conf.json` file.
 
 ```
 security.allow_anonymous_user = off
@@ -55,7 +55,7 @@ security.config_file = /bondy/etc/security_conf.json
 
 ### Configuring Open File Limits
 
-Bondy can accumulate a large number of open file handles during operation. The creation of numerous data files is normal, and the storage backend performs periodic merges of data file collections to avoid accumulating file handles.
+Bondy Connect can accumulate a large number of open file handles during operation. The creation of numerous data files is normal, and the storage backend performs periodic merges of data file collections to avoid accumulating file handles.
 
 Increase the open files limit on your system. We recommend setting a soft limit of `65536` and a hard limit of `200000`.
 
@@ -79,7 +79,7 @@ This configuration persists only for the duration of your shell session. To chan
 ::: details Open file limits on Linux
 On most Linux distributions, the total limit for open files is controlled by `sysctl`.
 
-If Bondy runs as the `bondy` user, add the following settings to the `/etc/security/limits.conf` file:
+If Bondy Connect runs as the `bondy` user, add the following settings to the `/etc/security/limits.conf` file:
 
 ```bash
 bondy soft nofile 65536
@@ -110,7 +110,7 @@ hard nofile 200000
 
 Save and close the file.
 
-(Optional) If you will be accessing the Bondy nodes via secure shell (SSH), you should also edit `/etc/ssh/sshd_config` and set the following line:
+(Optional) If you will be accessing the Bondy Connect nodes via secure shell (SSH), you should also edit `/etc/ssh/sshd_config` and set the following line:
 
 ```
 UseLogin yes
@@ -128,7 +128,7 @@ ulimit -a
 ::: details Open file limits on Docker running on K8s
 Docker ulimits limit a program's resource utilization to prevent a run-away bug or security breach from bringing the whole system down.
 
-The instructions below describe how to check what your current value is, and then increase it to allow Bondy to run.
+The instructions below describe how to check what your current value is, and then increase it to allow Bondy Connect to run.
 
 **To increase the ulimit value:**
 

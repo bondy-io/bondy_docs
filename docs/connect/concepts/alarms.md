@@ -38,7 +38,7 @@ happened at a moment; an alarm answers "what is wrong with this node right
 now", which is the question an operator asks first and the question a
 dashboard cannot answer from counters alone.
 
-Bondy replaces OTP's default `alarm_handler` with its own. Existing producers
+Bondy Connect replaces OTP's default `alarm_handler` with its own. Existing producers
 keep calling `alarm_handler:set_alarm({Id, Description})` — the raw OTP
 spelling — and gain severity, class and a runbook from the catalogue without
 changing a line.
@@ -110,7 +110,7 @@ tribal knowledge:
   looking.
 
   The field is deliberately not called `signals`. `signal` names a first-class
-  Bondy Lang module member — a push-based stream — and Bondy itself has an OS
+  Bondy Lang module member — a push-based stream — and Bondy Connect itself has an OS
   signal handler; these references are pulled, not pushed. The
   [task catalogue](/connect/reference/wamp_api/task) already used `observe_with`
   for the same kind of thing, and both now carry the same `{kind, ref}` shape.
@@ -134,7 +134,7 @@ have to re-implement the matching.
 ## The cluster view is a fan-out, not a replicated store
 
 Alarm state is node-local and never replicated. That is deliberate: one of the
-conditions Bondy raises is that the durable store is unavailable, so a
+conditions Bondy Connect raises is that the durable store is unavailable, so a
 subsystem that needed that store in order to report on it would have a hole
 exactly where it matters most.
 
@@ -183,8 +183,8 @@ the occurrence that *raised* the condition. It survives restatement exactly as
 `raised_at` does — a later occurrence's trace is discarded rather than
 overwriting the first.
 
-Most alarms will not have one, and that is a property of what Bondy raises
-rather than an omission. Bondy has no ambient trace context: a trace rides in a
+Most alarms will not have one, and that is a property of what Bondy Connect raises
+rather than an omission. Bondy Connect has no ambient trace context: a trace rides in a
 message's options, and only the two retained-message ceilings are raised on a
 request path. The other twelve entries are raised by background probes,
 appliers and sweepers with no request to inherit from. The field is absent
@@ -194,18 +194,18 @@ nothing.
 See [Telemetry](/connect/concepts/telemetry) for how a trace gets into a request
 in the first place.
 
-## What Bondy deliberately does not do
+## What Bondy Connect deliberately does not do
 
 **No notification, escalation, on-call schedule or silencing UI.** Alertmanager
 and PagerDuty do that better, and every broker that built its own regrets it.
-Bondy owns detection, state and a queryable surface, because only Bondy knows
+Bondy Connect owns detection, state and a queryable surface, because only Bondy Connect knows
 its own invariants — a dangling storage root, anti-entropy divergence, a
 frontier stall, peer clock skew. The operator owns what to do about being told.
 
 **No alarm ever sheds load.** RabbitMQ blocks publishers on its memory alarm,
-and Bondy's regulator could do the same with better machinery. It will not. The
+and Bondy Connect's regulator could do the same with better machinery. It will not. The
 subsystem observes and reports; acting on what it observes stays an operator
-decision taken outside the router. This is the one place Bondy knowingly
+decision taken outside the router. This is the one place Bondy Connect knowingly
 declines a capability the prior art has, and the reason is that RabbitMQ's
 blocking behaviour is as famous for confusing operators as it is for saving
 nodes.

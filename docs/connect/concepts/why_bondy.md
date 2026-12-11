@@ -1,7 +1,7 @@
 ---
 draft: false
 ---
-# Why Bondy
+# Why Bondy Connect
 
 ## Distributed applications are the default, not the exception
 
@@ -49,7 +49,7 @@ Most of these protocols were designed as vertical solutions for one use case —
 
 WAMP unifies RPC and Pub/Sub in one protocol with a peer-to-peer programming model, transport-agnostic and with multiple serialization formats, plus built-in multi-tenancy through realms — see [What is WAMP](/connect/concepts/wamp/what_is_wamp). Because every kind of client uses the same protocol and the same semantics over the same connection, a browser can expose a procedure for a server to call, not only call procedures itself: the architecture can be genuinely peer-to-peer rather than client-server with an extra channel bolted on.
 
-Bondy is a WAMP router that additionally:
+Bondy Connect is a WAMP router that additionally:
 
 - **Scales horizontally** with a masterless distributed architecture — see [Architecture](/connect/concepts/architecture).
 - **Maintains availability under partition** through active anti-entropy — see [Clustering](/connect/concepts/clustering).
@@ -67,7 +67,7 @@ Instead of:
 
 <StackBeforeDiagram />
 
-Every component connects directly to Bondy:
+Every component connects directly to Bondy Connect:
 
 <StackAfterDiagram />
 
@@ -75,5 +75,5 @@ Every component uses the same protocol and gets RPC, Pub/Sub, authentication, au
 
 ## See also
 
-- [What is Bondy](/connect/concepts/what_is_bondy) — what Bondy provides.
+- [What is Bondy Connect](/connect/concepts/what_is_bondy) — what Bondy Connect provides.
 - [Architecture](/connect/concepts/architecture) — how it's built.

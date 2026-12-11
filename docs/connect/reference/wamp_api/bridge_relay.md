@@ -22,7 +22,7 @@ The following WAMP procedures add, start, stop, inspect and remove bridge relays
 Only a session attached to the master realm (`com.leapsight.bondy`) can call these procedures. A session in any other realm gets `wamp.error.not_authorized`.
 :::
 
-Bondy also reserves `bondy.router.bridge.update`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. To change a bridge, remove it and add it again.
+Bondy Connect also reserves `bondy.router.bridge.update`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. To change a bridge, remove it and add it again.
 
 |Name|URI|
 |:---|:---|
@@ -51,12 +51,12 @@ Adds a Bridge Relay specification and optionally starts the bridge.
 		'autostart':{
 			'type': 'boolean',
 			'required': false,
-			'description' : 'If true, Bondy starts the bridge at once. If false, start the bridge with bondy.router.bridge.start. Defaults to false.'
+			'description' : 'If true, Bondy Connect starts the bridge at once. If false, start the bridge with bondy.router.bridge.start. Defaults to false.'
 		},
 		'dry_run':{
 			'type': 'boolean',
 			'required': false,
-			'description' : 'If true, Bondy validates the specification and checks that the name is free, but does not add or start the bridge. The result is an object with dry_run (true), would (a sentence that names the action) and bridge (the parsed specification). Defaults to false.'
+			'description' : 'If true, Bondy Connect validates the specification and checks that the name is free, but does not add or start the bridge. The result is an object with dry_run (true), would (a sentence that names the action) and bridge (the parsed specification). Defaults to false.'
 		}
 	})"
 />
@@ -153,7 +153,7 @@ call bondy.router.bridge.add \
 
 ### Remove a bridge
 ##### bondy.router.bridge.remove(name) {.wamp-procedure}
-Stops the bridge if it runs, and removes its definition from the bridge manager. For a `permanent` bridge, Bondy also deletes the stored definition.
+Stops the bridge if it runs, and removes its definition from the bridge manager. For a `permanent` bridge, Bondy Connect also deletes the stored definition.
 
 The call succeeds when the bridge does not exist.
 
@@ -389,8 +389,8 @@ call bondy.router.bridge.get "edge_test" | jq
 :::
 
 ### List all bridges
-##### bondy.router.bridge.list() -> [bridge()] {.wamp-procedure}
-Returns a list of all installed bridges in the system.
+##### bondy.router.bridge.list() -> page(bridge()) {.wamp-procedure}
+Returns a [page](/connect/reference/wamp_api/pagination) of the installed bridges, ordered by name. A client reads every bridge by calling again with the `cursor` of each page, until `has_more` is `false`.
 
 #### Call
 
@@ -398,7 +398,7 @@ Returns a list of all installed bridges in the system.
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
@@ -409,6 +409,7 @@ None.
 None.
 
 #### Errors
+* `wamp.error.invalid_argument` with `details.reason` set to `stale` or `malformed`: `cursor` is not a cursor of this procedure. The client restarts from the first page.
 
 #### Examples
 
@@ -421,55 +422,58 @@ call bondy.router.bridge.list | jq
 ```
 - Response:
 ```json
-[
-    {
-        "connect_timeout": 5000,
-        "enabled": false,
-        "endpoint": "127.0.0.1:18093",
-        "hibernate": "idle",
-        "idle_timeout": 86400000,
-        "max_frame_size": 4194304,
-        "name": "edge_test",
-        "network_timeout": 30000,
-        "parallelism": 1,
-        "ping": {
-            "enabled": true,
-            "idle_timeout": 20000,
-            "max_attempts": 3,
-            "timeout": 10000
-        },
-        "realms": [
-            {
-                "authid": "device1",
-                "cryptosign": {
-                    "privkey": "4ffddd896a530ce5ee8c86b83b0d31835490a97a9cd718cb2f09c9fd31c4a7d71766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd",
-                    "pubkey": "1766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd"
-                },
-                "procedures": [],
-                "topics": [],
-                "uri": "com.leapsight.test"
-            }
-        ],
-        "reconnect": {
-            "backoff_max": 60000,
-            "backoff_min": 5000,
-            "backoff_type": "jitter",
-            "enabled": true,
-            "max_retries": 100
-        },
-        "restart": "transient",
-        "socket_opts": {
-            "keepalive": true,
-            "nodelay": true
-        },
-        "tls_opts": {
-            "verify": "verify_none"
-        },
-        "transport": "tls",
-        "type": "bridge_relay",
-        "version": "1.0"
-    }
-]
+{
+  "has_more": false,
+  "values": [
+      {
+          "connect_timeout": 5000,
+          "enabled": false,
+          "endpoint": "127.0.0.1:18093",
+          "hibernate": "idle",
+          "idle_timeout": 86400000,
+          "max_frame_size": 4194304,
+          "name": "edge_test",
+          "network_timeout": 30000,
+          "parallelism": 1,
+          "ping": {
+              "enabled": true,
+              "idle_timeout": 20000,
+              "max_attempts": 3,
+              "timeout": 10000
+          },
+          "realms": [
+              {
+                  "authid": "device1",
+                  "cryptosign": {
+                      "privkey": "4ffddd896a530ce5ee8c86b83b0d31835490a97a9cd718cb2f09c9fd31c4a7d71766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd",
+                      "pubkey": "1766c9e6ec7d7b354fd7a2e4542753a23cae0b901228305621e5b8713299ccdd"
+                  },
+                  "procedures": [],
+                  "topics": [],
+                  "uri": "com.leapsight.test"
+              }
+          ],
+          "reconnect": {
+              "backoff_max": 60000,
+              "backoff_min": 5000,
+              "backoff_type": "jitter",
+              "enabled": true,
+              "max_retries": 100
+          },
+          "restart": "transient",
+          "socket_opts": {
+              "keepalive": true,
+              "nodelay": true
+          },
+          "tls_opts": {
+              "verify": "verify_none"
+          },
+          "transport": "tls",
+          "type": "bridge_relay",
+          "version": "1.0"
+      }
+  ]
+}
 ```
 :::
 
@@ -480,7 +484,7 @@ Returns an object where the key is an installed bridge name and the value is the
 The status object has the following properties:
 
 - **status** — The status of the bridge it can be:
-    - `not_started`: The bridge was added but never started since the Bondy node started
+    - `not_started`: The bridge was added but never started since the Bondy Connect node started
     - `stopped`: The bridge was stopped
     - `restarting`: The bridge crashes and the supervisor is restarting it
     - `running`: The bridge is running
@@ -545,7 +549,7 @@ None.
 #### Errors
 
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided.
-* `bondy.error.unknown_error`, with `code` `invalid_datatype`: when the data type is invalid.
+* `bondy.error.invalid_value`, with `code` `invalid_datatype`: when the data type is invalid.
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid.
 
@@ -774,14 +778,14 @@ const bridgeData = {
         "type": "string",
         "required": true,
 		"mutable": false,
-		"description": "Defines when the supervisor restarts a terminated bridge. The allowed values are: `permanent` and `transient`. \n* A `permanent` bridge is always restarted, even after recovering from a Bondy node crash or when the node is manually stopped and re-started. Bondy persists the configuration of permanent bridges in the database and reads them during startup.\n* A `transient` bridge is restarted only if it terminated abnormally. A node crash, or a manual stop and restart of the node, does not restart it.",
+		"description": "Defines when the supervisor restarts a terminated bridge. The allowed values are: `permanent` and `transient`. \n* A `permanent` bridge is always restarted, even after recovering from a Bondy Connect node crash or when the node is manually stopped and re-started. Bondy Connect persists the configuration of permanent bridges in the database and reads them during startup.\n* A `transient` bridge is restarted only if it terminated abnormally. A node crash, or a manual stop and restart of the node, does not restart it.",
         "default": "transient"
     },
     "idle_timeout": {
         "type": "integer | infinity",
         "required": true,
 		"mutable": false,
-		"description": "Time in milliseconds that Bondy will allow for a connection with no activity to be kept alive. Bondy will close the connection after this time.",
+		"description": "Time in milliseconds that Bondy Connect will allow for a connection with no activity to be kept alive. Bondy Connect will close the connection after this time.",
         "default": "86400000 (24 hs)"
     },
     "hibernate": {
@@ -802,7 +806,7 @@ const bridgeData = {
         "type": "integer | infinity",
         "required": true,
 		"mutable": false,
-		"description": "Time in milliseconds that Bondy will wait for a network connected event. When a connection is dropped, Bondy Bridge Relay connection will wait for the host to have at least one non-loopback network interface address to be available before starting a connection retry. \n\nThis is mainly to avoid logging failed connection attempts when Bondy knows there is no network interface address available.",
+		"description": "Time in milliseconds that Bondy Connect will wait for a network connected event. When a connection is dropped, Bondy Connect Bridge Relay connection will wait for the host to have at least one non-loopback network interface address to be available before starting a connection retry. \n\nThis is mainly to avoid logging failed connection attempts when Bondy Connect knows there is no network interface address available.",
         "default": "30000"
     },
     "max_frame_size": {
@@ -816,7 +820,7 @@ const bridgeData = {
         "type": "object",
         "required": true,
 		"mutable": false,
-		"description": "Enables or disables the reconnect feature. Once a connection is established but fails due to an unknown error or by the connecting being aborted by the remote with an error that is recoverable, we might want to ask Bondy to retry the connection e.g. when connecting with realm A the remote aborts the connection with reason `no_such_realm`, in this case maybe the realm has not yet been provisioned, so we want the connection to retry indefinitely. When reconnect is disabled, or when Bondy does not retry the connect error, the bridge stops and stays stopped until a call to `bondy.router.bridge.start`.",
+		"description": "Enables or disables the reconnect feature. Once a connection is established but fails due to an unknown error or by the connecting being aborted by the remote with an error that is recoverable, we might want to ask Bondy Connect to retry the connection e.g. when connecting with realm A the remote aborts the connection with reason `no_such_realm`, in this case maybe the realm has not yet been provisioned, so we want the connection to retry indefinitely. When reconnect is disabled, or when Bondy Connect does not retry the connect error, the bridge stops and stays stopped until a call to `bondy.router.bridge.start`.",
         "properties": {
             "enabled": {
                 "type": "boolean",
@@ -872,7 +876,7 @@ const bridgeData = {
                 "type": "integer | infinity",
                 "required": true,
                 "mutable": false,
-                "description": "Time in milliseconds that Bondy will allow for a connection with no activity to be kept alive.",
+                "description": "Time in milliseconds that Bondy Connect will allow for a connection with no activity to be kept alive.",
                 "default": "20000"
             },
             "timeout": {
@@ -886,7 +890,7 @@ const bridgeData = {
                 "type": "integer",
                 "required": true,
                 "mutable": false,
-                "description": "The max retries after which Bondy deems the connection dead and closes the socket.",
+                "description": "The max retries after which Bondy Connect deems the connection dead and closes the socket.",
                 "default": "3"
             }
         },
@@ -933,7 +937,7 @@ const bridgeData = {
                             "type": "string",
                             "required": false,
                             "mutable": false,
-                            "description": "The name of the environment variable Bondy will use to get the value of the private key."
+                            "description": "The name of the environment variable Bondy Connect will use to get the value of the private key."
                         },
                         "procedure": {
                             "type": "string",
@@ -956,7 +960,7 @@ const bridgeData = {
                         "type": "object",
                         "properties": procedureActionSpec
                     },
-                    "description": "Bondy accepts and validates this list, but the running bridge does not act on it. See Bondy Edge.",
+                    "description": "Bondy Connect accepts and validates this list, but the running bridge does not act on it. See Bondy Edge.",
                     "default": "[]"
                 },
                 "topics": {
@@ -1002,12 +1006,26 @@ export default {
 			}),
             listResult: JSON.stringify({
 				0: {
-					"type": "array",
-					"description": "The all bridges you want to retrieve.",
-					"items" : {
-						"type": "object",
-						"description": "The bridge relay object.",
-						"properties": bridge
+					"type": "object",
+					"description": "The page. Before 1.3.0, the result was the list of every bridge.",
+					"properties": {
+						"values": {
+							"type": "array",
+							"description": "The bridges of this page.",
+							"items" : {
+								"type": "object",
+								"description": "The bridge relay object.",
+								"properties": bridge
+							}
+						},
+						"has_more": {
+							"type": "boolean",
+							"description": "Whether more bridges follow this page."
+						},
+						"cursor": {
+							"type": "string",
+							"description": "The cursor of the next page. Present only when `has_more` is `true`."
+						}
 					}
 				}
 			})

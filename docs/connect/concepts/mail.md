@@ -25,7 +25,7 @@ related:
 
 # Mail
 
-Bondy sends outbound email through **relays** an operator declares in
+Bondy Connect sends outbound email through **relays** an operator declares in
 `bondy.conf`. Two surfaces sit on top of one send path: a [WAMP
 API](/connect/reference/wamp_api/mail) a client calls directly, and an [SMTP broker
 bridge](/connect/concepts/broker_bridge) that turns a published event into a message.
@@ -78,7 +78,7 @@ line — see [Simplifying Realm Management Using
 Prototypes](/connect/guides/administration/simplifying_realm_management_using_prototypes).
 
 Credentials never appear in a bridge specification, an RPC argument, a log line
-or an error payload. Inside Bondy a credential is held as an opaque term whose
+or an error payload. Inside Bondy Connect a credential is held as an opaque term whose
 printed form is a function reference, so leaking one takes a deliberate act
 rather than an oversight.
 
@@ -104,7 +104,7 @@ envelope always carries the bare address.
 
 ## The realm is never an argument
 
-Every mail procedure takes the calling realm as its first argument, and Bondy
+Every mail procedure takes the calling realm as its first argument, and Bondy Connect
 supplies it from the session when it is absent. Supplying a *different* realm
 is refused. The master realm is the single exception — that is how an operator
 acts on another realm's behalf — and it comes from the shared administrative
@@ -118,7 +118,7 @@ say so.
 **`bondy.mail.send`** waits until the relay has taken responsibility for the
 message, then answers with a receipt. A receipt is not a delivery guarantee: it
 means the relay accepted the message, and what happens after that is between
-the relay and the recipient. Bondy does not process bounces.
+the relay and the recipient. Bondy Connect does not process bounces.
 
 **`bondy.mail.send_async`** returns as soon as the message is queued. It is
 worth being precise about what a successful return does **not** mean:
@@ -129,7 +129,7 @@ worth being precise about what a successful return does **not** mean:
   loses whatever it was holding.
 
 What it does mean is that the message passed validation and authority and was
-accepted into a bounded queue on this node. Bondy is not a mail spool, and
+accepted into a bounded queue on this node. Bondy Connect is not a mail spool, and
 building one would put per-message writes into the replicated state plane for
 data that is ephemeral by nature.
 
@@ -147,13 +147,13 @@ silently under-deliver the guarantee the field implies, because a client
 retrying a timed-out request against a different node would send a second
 email — which is exactly the situation an idempotency key exists for.
 
-Bondy locates the check by hashing the key onto a node and routing there, so a
+Bondy Connect locates the check by hashing the key onto a node and routing there, so a
 keyed request may make one extra hop inside the cluster. Without a key there is
 nothing to deduplicate and no hop to pay.
 
 A key is spent once a relay has been **shown** the message, which is not the
 same as the message having been delivered. Retrying a key whose message failed
-reports the failure and sends nothing, because Bondy cannot tell a relay that
+reports the failure and sends nothing, because Bondy Connect cannot tell a relay that
 never saw a message from one that accepted it and then dropped the connection;
 a caller who genuinely wants another attempt uses another key. But a message
 that no relay ever saw — refused by a full queue, or shed from the queue after
@@ -180,7 +180,7 @@ Retries use a jittered exponential backoff bounded by **both** the relay's
 attempt count and the request's own deadline, whichever runs out first.
 
 A failure that runs out of attempts is still reported as transient — the
-distinction is about the nature of the failure, not about whether Bondy has
+distinction is about the nature of the failure, not about whether Bondy Connect has
 given up on it.
 
 ## What a caller is never told
@@ -190,7 +190,7 @@ URIs](/connect/reference/wamp_api/errors/) carrying the relay's configured **nam
 nothing else about it. A relay's hostname, its username, its credential and the
 text of its SMTP replies stay in the log.
 
-A relay banner is written by someone other than Bondy and may say anything at
+A relay banner is written by someone other than Bondy Connect and may say anything at
 all, so only the three-digit reply code survives translation into an error a
 caller sees. That code is the part a caller can act on.
 
@@ -223,7 +223,7 @@ being read. See the [Metrics Reference](/connect/reference/metrics#mail).
 
 ## Not included
 
-- **Inbound mail.** Bondy is not an MTA.
+- **Inbound mail.** Bondy Connect is not an MTA.
 - **Bounce and complaint processing.**
 - **Provider HTTP APIs.** Only SMTP is implemented. The older
   [Mailgun and SendGrid broker bridges](/connect/reference/configuration/broker_bridge)

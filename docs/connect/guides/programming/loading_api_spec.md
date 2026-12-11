@@ -3,7 +3,7 @@ related:
     - text: HTTP API Gateway Specification Reference
       type: Reference
       link: /connect/reference/api_gateway/specification#api-object
-      description: Bondy HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
+      description: Bondy Connect HTTP API Gateway acts as a reverse proxy by accepting incoming REST API actions and translating them into WAMP actions over a Realm's procedures and topics.
     - text: HTTP API Gateway
       type: HTTP API Reference
       link: /connect/reference/http_api/api_gateway
@@ -25,7 +25,7 @@ The following instructions assume the following:
 
 * Your API Specification file is called `my_api.json`
 * Your API Specification `id` property has the value `com.example.my_api`
-* Bondy is running at `localhost` on port `18081`
+* Bondy Connect is running at `localhost` on port `18081`
 
 ::: info Host and Port
 Port `18081` is where the reserved `admin` listener serves the Admin API by
@@ -48,7 +48,7 @@ curl -X "POST" "http://localhost:18081/services/load_api_spec" \
 :::
 
 ::: warning Cluster deployments
-If this node is part of a Bondy cluster, the API will be automatically replicated and activated in all nodes.
+If this node is part of a Bondy Connect cluster, the API will be automatically replicated and activated in all nodes.
 :::
 
 ## Verifying the API Specification has been loaded

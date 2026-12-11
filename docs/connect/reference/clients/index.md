@@ -2,13 +2,13 @@
 outline: [2,3]
 ---
 # WAMP Client Libraries
-A component reaches Bondy through a WAMP client library. This page lists the libraries known to work with Bondy, by language.
+A component reaches Bondy Connect through a WAMP client library. This page lists the libraries known to work with Bondy Connect, by language.
 
-Any library that implements the WAMP specification can connect to Bondy, as long as it supports a transport, a serializer and an authentication method that Bondy offers. [WAMP Compliance](/connect/reference/protocols/wamp) lists those. The WAMP project keeps a [list of implementations](https://wamp-proto.org/implementations.html#libraries) for languages not listed here.
+Any library that implements the WAMP specification can connect to Bondy Connect, as long as it supports a transport, a serializer and an authentication method that Bondy Connect offers. [WAMP Compliance](/connect/reference/protocols/wamp) lists those. The WAMP project keeps a [list of implementations](https://wamp-proto.org/implementations.html#libraries) for languages not listed here.
 
 ## Bondy Connect SDK
 
-The Bondy Connect SDK is Bondy's own client library, with one SDK for each language. [Bondy Connect SDKs](/connect/sdk/index) lists them.
+The Bondy Connect SDK is Bondy Connect's own client library, with one SDK for each language. [Bondy Connect SDKs](/connect/sdk/index) lists them.
 
 ## Community libraries
 

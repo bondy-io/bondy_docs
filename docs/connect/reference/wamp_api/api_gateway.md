@@ -12,7 +12,7 @@ related:
 # API Gateway
 The WAMP procedures that load, inspect and remove [API Gateway specifications](/connect/reference/api_gateway/specification) at runtime.
 
-An API specification describes an HTTP API: its paths, and the WAMP action each path performs. Bondy stores each specification under its `id` in the cluster's replicated storage, and builds HTTP routes from every stored specification. These procedures change the stored set. The same operations are available over HTTP; see [API Gateway HTTP API](/connect/reference/http_api/api_gateway).
+An API specification describes an HTTP API: its paths, and the WAMP action each path performs. Bondy Connect stores each specification under its `id` in the cluster's replicated storage, and builds HTTP routes from every stored specification. These procedures change the stored set. The same operations are available over HTTP; see [API Gateway HTTP API](/connect/reference/http_api/api_gateway).
 
 ::: warning AUTHORIZATION
 Only a session attached to the master realm (`com.leapsight.bondy`) can call these procedures. A session in any other realm gets `wamp.error.not_authorized`.
@@ -28,7 +28,7 @@ Only a session attached to the master realm (`com.leapsight.bondy`) can call the
 |[Get the status of the API specs](#get-the-status-of-the-api-specs)|`bondy.http_gateway.api.status`|
 |[Delete an API spec](#delete-an-api-spec)|`bondy.http_gateway.api.delete`|
 
-Bondy also reserves `bondy.http_gateway.api.add`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. Use `bondy.http_gateway.api.load`.
+Bondy Connect also reserves `bondy.http_gateway.api.add`, but does not implement it. A call to it fails with `wamp.error.no_such_procedure`. Use `bondy.http_gateway.api.load`.
 
 ## Adding and replacing specifications
 
@@ -38,11 +38,11 @@ bondy.http_gateway.api.load(api_spec){.wamp-procedure}
 
 Validates an API specification, stores it, and rebuilds the HTTP routes so that its paths are served.
 
-Bondy validates the specification by parsing it and compiling its routes. If either step fails, Bondy stores nothing and the routes do not change.
+Bondy Connect validates the specification by parsing it and compiling its routes. If either step fails, Bondy Connect stores nothing and the routes do not change.
 
-A specification is identified by its `id`. Loading a specification whose `id` is already stored replaces the stored one. Bondy stores the specification as submitted.
+A specification is identified by its `id`. Loading a specification whose `id` is already stored replaces the stored one. Bondy Connect stores the specification as submitted.
 
-Loading a specification also creates two groups in the specification's realm, `resource_owners` and `api_clients`, if they do not exist. [OAuth2 clients and resource owners](/connect/reference/wamp_api/oauth2) are users in these groups. The token endpoint checks that a client is in `api_clients` and a resource owner is in `resource_owners`.
+Every realm has the [built-in groups](/connect/reference/wamp_api/group#built-in-groups) `resource_owners` and `api_clients`. [OAuth2 clients and resource owners](/connect/reference/wamp_api/oauth2) are users in these groups. The token endpoint checks that a client is in `api_clients` and a resource owner is in `resource_owners`.
 
 #### Call
 
@@ -188,9 +188,9 @@ call bondy.http_gateway.api.get \
 
 ### List all API specs
 
-bondy.http_gateway.api.list() -> result([api_spec]){.wamp-procedure}
+bondy.http_gateway.api.list() -> page(api_spec){.wamp-procedure}
 
-Returns every stored specification, in the same form as `bondy.http_gateway.api.get`.
+Returns a [page](/connect/reference/wamp_api/pagination) of the stored specifications, ordered by `id`, in the same form as `bondy.http_gateway.api.get`. A client reads every specification by calling again with the `cursor` of each page, until `has_more` is `false`.
 
 #### Call
 
@@ -198,12 +198,20 @@ Returns every stored specification, in the same form as `bondy.http_gateway.api.
 None.
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000.
 
 #### Result
 
 ##### Positional Results
-<DataTreeView :data="apiListRes" :maxDepth="10" />
+<DataTreeView
+    :maxDepth="10"
+    :data="JSON.stringify({
+        '0':{
+            'type': 'page(api_spec)',
+            'description' : 'The page. `values` holds the specifications of this page, `has_more` tells whether more follow, and `cursor`, present only when `has_more` is `true`, is the cursor of the next page. Before 1.3.0, the result was the list of every specification.'
+        }
+    })"
+/>
 
 ##### Keyword Results
 None.
@@ -211,6 +219,7 @@ None.
 #### Errors
 
 * `wamp.error.invalid_argument`: the call has positional arguments.
+* `wamp.error.invalid_argument` with `details.reason` set to `stale` or `malformed`: `cursor` is not a cursor of this procedure. The client restarts from the first page.
 * `wamp.error.not_authorized`: the session is not attached to the master realm.
 
 #### Examples
@@ -224,15 +233,18 @@ call bondy.http_gateway.api.list
 ```
 
 ```json [Response]
-[
-  {
-    "host": "_",
-    "id": "com.market.demo",
-    "name": "Marketplace Demo API",
-    "realm_uri": "com.market.demo",
-    "...": "the remaining properties, as for bondy.http_gateway.api.get"
-  }
-]
+{
+  "has_more": false,
+  "values": [
+    {
+      "host": "_",
+      "id": "com.market.demo",
+      "name": "Marketplace Demo API",
+      "realm_uri": "com.market.demo",
+      "...": "the remaining properties, as for bondy.http_gateway.api.get"
+    }
+  ]
+}
 ```
 :::
 

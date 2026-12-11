@@ -21,7 +21,7 @@ The HTTP Connector bridges WAMP RPC procedures to upstream HTTP/REST services, a
 ## Overview
 
 ::: definition HTTP Connector
-The HTTP Connector is a Bondy subsystem that registers WAMP procedures and, when called, translates the call arguments into an outgoing HTTP request to an upstream service. The HTTP response is then mapped back to a WAMP result or error. It enables WAMP clients to interact with external REST APIs without any HTTP-specific code.
+The HTTP Connector is a Bondy Connect subsystem that registers WAMP procedures and, when called, translates the call arguments into an outgoing HTTP request to an upstream service. The HTTP response is then mapped back to a WAMP result or error. It enables WAMP clients to interact with external REST APIs without any HTTP-specific code.
 :::
 
 The HTTP Connector is the **inverse** of the [HTTP API Gateway](/connect/reference/api_gateway/specification):
@@ -57,13 +57,13 @@ The HTTP Connector is the **inverse** of the [HTTP API Gateway](/connect/referen
 
 ## Architecture
 
-The HTTP Connector runs as a separate OTP application (`bondy_http_connector`) started automatically by Bondy after the public listeners are ready. If no services are configured, the subsystem remains idle with no resource overhead.
+The HTTP Connector runs as a separate OTP application (`bondy_http_connector`) started automatically by Bondy Connect after the public listeners are ready. If no services are configured, the subsystem remains idle with no resource overhead.
 
 Each configured service gets:
 
 - **A dedicated connection pool** — A [hackney](https://github.com/benoitc/hackney) HTTP connection pool with configurable size, timeouts, and health checks.
 - **A token cache** — Per-service token caching with preemptive refresh and thundering herd protection. The cache uses a lock-free ETS read path for the hot path and serializes fetches through a gen_server to prevent concurrent duplicate token requests.
-- **One or more WAMP callees** — Each service/realm pair spawns a process that registers the configured procedures with the Bondy Dealer.
+- **One or more WAMP callees** — Each service/realm pair spawns a process that registers the configured procedures with the Bondy Connect Dealer.
 
 ::: info Lazy Startup
 The HTTP Connector only starts supervision tree children when services are configured. An empty configuration results in zero overhead.
@@ -230,11 +230,11 @@ The WAMP error kwargs contain the HTTP status and response body:
 
 ### Retries
 
-Bondy retries a request when it fails at the transport level, for example a refused connection. After an HTTP response, it retries only a 401 or 403, once, with a fresh token (see [Auth Rejection Auto-Retry](#auth-rejection-auto-retry)). It does not retry while the service's connection pool is marked down.
+Bondy Connect retries a request when it fails at the transport level, for example a refused connection. After an HTTP response, it retries only a 401 or 403, once, with a fresh token (see [Auth Rejection Auto-Retry](#auth-rejection-auto-retry)). It does not retry while the service's connection pool is marked down.
 
-The procedure's `timeout` is one deadline for the whole call, measured from its start. Each attempt gets only the time left before the deadline. Bondy skips a retry whose wait would end past the deadline, and the retry after a token refresh shares the same deadline. So a request that timed out is not retried.
+The procedure's `timeout` is one deadline for the whole call, measured from its start. Each attempt gets only the time left before the deadline. Bondy Connect skips a retry whose wait would end past the deadline, and the retry after a token refresh shares the same deadline. So a request that timed out is not retried.
 
-Before each retry Bondy waits a random time with jittered exponential backoff. The first wait is between 50 ms and 150 ms. Each later wait is drawn from the previous one, and no wait exceeds 200 ms. The wait is kept short because the connector runs inside the caller's dispatch path, so a long sleep would delay other calls queued behind it.
+Before each retry Bondy Connect waits a random time with jittered exponential backoff. The first wait is between 50 ms and 150 ms. Each later wait is drawn from the previous one, and no wait exceeds 200 ms. The wait is kept short because the connector runs inside the caller's dispatch path, so a long sleep would delay other calls queued behind it.
 
 Default: 3 retries, 30 second timeout. Both are configurable per service.
 

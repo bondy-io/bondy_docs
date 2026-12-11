@@ -25,7 +25,7 @@ related:
 
 # Network Listeners Configuration Reference
 
-A **listener** is one socket Bondy binds — a TCP port, a TLS port, or a Unix
+A **listener** is one socket Bondy Connect binds — a TCP port, a TLS port, or a Unix
 domain socket — together with the protocol it speaks and, for HTTP, the set
 of services it exposes on that socket. Every listener an operator declares
 lives under `listeners.$name.*` in `bondy.conf`, where `$name` is a name of
@@ -47,7 +47,7 @@ template being converted needs every listener it wants restated here, not
 just the one being changed.
 
 ::: warning The pre-1.0 keys are gone
-The per-scheme keys that configured Bondy's fixed listeners —
+The per-scheme keys that configured Bondy Connect's fixed listeners —
 `admin_api.{http,https}.*`, `api_gateway.{http,https}.*`, `wamp.{tcp,tls}.*`,
 `bridge.listener.{tcp,tls}.*` and the global `wamp.{websocket,sse,longpoll}.*`
 carrier keys — have been **removed**. Nothing reads them. From 1.1.0, a node
@@ -83,7 +83,7 @@ is `protocol = http` with `transport = tls`, not a distinct HTTP variant.
 What frames the wire: `http` (multiplexing several services by path), or a
 raw-socket protocol carrying exactly one thing — `wamp_rawsocket` for WAMP
 clients, `bridge_relay` for the socket a peer router's bridge connects to.
-A protocol Bondy has no handler for is refused at boot, naming the
+A protocol Bondy Connect has no handler for is refused at boot, naming the
 listener, rather than accepted and crashing at start.
 
 @[config](listeners.$name.port,integer,,v1.0.0)
@@ -114,7 +114,7 @@ API Gateway, WAMP-over-WebSocket, SSE and long-poll all on port 18080.
 | `admin`        | —          | —        | Liveness/readiness endpoints (`/ping`, `/ready`). |
 | `metrics`      | —          | —        | Prometheus scrape endpoint. |
 | `wamp_ws`      | WebSocket  | WAMP     | |
-| `bamp_ws`      | WebSocket  | BAMP     | Mounts `/ws` restricted to the `bamp` subprotocol. Bondy 1.0.0 has no BAMP wire implementation, so no session can be carried over it. |
+| `bamp_ws`      | WebSocket  | BAMP     | Mounts `/ws` restricted to the `bamp` subprotocol. Bondy Connect 1.0.0 has no BAMP wire implementation, so no session can be carried over it. |
 | `wamp_sse`     | SSE        | WAMP     | |
 | `wamp_longpoll`| Long-poll  | WAMP     | |
 | `mcp`          | MCP        | MCP      | The [MCP Gateway](/connect/concepts/mcp_gateway) endpoint. Mounts `/mcp/realm/:realm` and `/.well-known/oauth-protected-resource/mcp/realm/:realm`. Cannot share a listener with `admin_api`. |
@@ -134,7 +134,7 @@ client offering `wamp.2.json` to a `bamp_ws`-only listener is refused with
 400.
 
 `admin_api` and `api_gateway` deliberately never share a listener in
-Bondy's own defaults: mounting a customer's stored API specification on the
+Bondy Connect's own defaults: mounting a customer's stored API specification on the
 same socket that administers realms and grants would put it one
 misconfiguration away from being reachable by the wrong audience. Keep that
 split when declaring your own listeners. Declaring `mcp` and `admin_api`
@@ -147,7 +147,7 @@ side comes from an API Gateway specification it cannot: a specification
 arrives by replication after boot, so refusing it would take this node's
 dispatch table down over a document another node accepted. There the first
 route assembled answers the path, the other becomes unreachable on that
-listener, and a warning naming the path and host is logged. Bondy's own
+listener, and a warning naming the path and host is logged. Bondy Connect's own
 route sets are assembled first, so a specification cannot take over `/ws`,
 `/ping`, `/ready` or `/metrics`.
 
@@ -186,15 +186,15 @@ declaring `"host": "api.example.com"` answers only requests carrying that
 `Host` header, and `"host": "_"` answers on every host. Two specifications
 may declare the same path for different hosts.
 
-Bondy's own paths — `/ws`, the SSE and long-poll endpoints, `/ping`,
+Bondy Connect's own paths — `/ws`, the SSE and long-poll endpoints, `/ping`,
 `/ready`, `/cluster/topology`, `/metrics` — are served on *every* host,
 including one a specification names. That is not automatic in Cowboy: its
 router commits to the first host entry whose host matches and never falls
 through to a later one, so a route mounted only on the wildcard host would
-be unreachable on any named host. Bondy copies its listener-wide routes
+be unreachable on any named host. Bondy Connect copies its listener-wide routes
 into each named host to prevent that. If a specification declares one of
 those paths for its own host, the specification's route answers there and a
-warning is logged, because one of Bondy's endpoints is then not reachable
+warning is logged, because one of Bondy Connect's endpoints is then not reachable
 on that host.
 
 ### Taking a node out of rotation
@@ -248,7 +248,7 @@ A second, internal listener — a Unix domain socket at
 is not configurable through `bondy.conf` at all. It exists so the node
 stays administrable even if every TCP listener fails to bind. Its socket
 file is the only access control it has — there is no peer address to filter
-on — so Bondy narrows that one file to mode `0600` after binding it, and
+on — so Bondy Connect narrows that one file to mode `0600` after binding it, and
 refuses to serve on it if that fails. This applies to the internal socket
 alone: a `uds` listener an operator declares keeps the mode the process
 umask gives it, so a sidecar running under a different uid can reach it.
@@ -328,7 +328,7 @@ already expresses: a Unix socket is reachable only by local processes, a
 subset of what a loopback TCP listener admits.
 
 `bridge_relay` is not available over `uds`: a bridge relay is a network
-link between Bondy nodes, and there is no driver for one over a local
+link between Bondy Connect nodes, and there is no driver for one over a local
 socket. `listeners.$name.transport = uds` combined with
 `listeners.$name.protocol = bridge_relay` is refused at boot, naming the
 listener.
@@ -349,7 +349,7 @@ any listener.
 @[config](listeners.$name.ip_version,string,,v1.0.0)
 
 `4` or `6`; selects the socket family — the thing that decides whether
-Bondy opens an IPv4 or an IPv6 socket.
+Bondy Connect opens an IPv4 or an IPv6 socket.
 
 Apart from that loopback rule, neither key has a default, so a
 disagreement between them is always two explicit statements rather than one
@@ -365,16 +365,16 @@ wins and `ip_version` has no effect: `ip = 127.0.0.1` with
 
 **Two listeners may share a port when they bind different addresses.** A
 socket is identified by its address and port together, so `10.0.0.1:443`
-and `10.0.0.2:443` are two sockets and Bondy starts both — one certificate
+and `10.0.0.2:443` are two sockets and Bondy Connect starts both — one certificate
 per interface on a single port is the case this exists for. A listener that
 configures no `ip` binds the wildcard, which covers every address on its
-port and so excludes every other listener there; Bondy refuses that at
+port and so excludes every other listener there; Bondy Connect refuses that at
 startup, naming both listeners, rather than letting the second one fail its
 bind.
 
 Addresses of different families count as overlapping whenever either is a
 wildcard, so `::` and `127.0.0.1` on one port are refused together. Whether
-they truly collide depends on the host's `bindv6only` setting, and Bondy
+they truly collide depends on the host's `bindv6only` setting, and Bondy Connect
 does not consult it — the refusal is deliberately the conservative answer.
 
 ## Connection and socket tuning
@@ -433,14 +433,107 @@ When a raw-socket connection process hibernates to reclaim memory.
 
 Overrides the value of the `server` header an HTTP listener sends.
 
-@[config](listeners.$name.auth_timeout,duration|infinity,5s,v1.0.0)
+@[config](listeners.$name.auth_timeout,duration|infinity,,v1.0.0)
 
-`bridge_relay` listeners only: how long a connected peer router has to
-authenticate before the connection is dropped. Other protocols ignore it.
+How long a connection may stay without a session. For a WAMP client the time
+starts when a RawSocket connection is ready (after the TLS handshake and the
+PROXY header, which have their own limits), when a WebSocket is upgraded,
+or when an HTTP SSE or long-poll transport is opened, and ends when the
+session opens.
+
+- A WAMP client, over WebSocket, RawSocket, HTTP SSE or long-poll, that has no
+  session when the time runs out gets `ABORT` with reason
+  `wamp.error.timeout`, and Bondy Connect closes the connection. This covers a client
+  that never sends `HELLO` and one that never answers the `CHALLENGE`. The
+  default is `30s`. A listener that serves only machines can set a few
+  seconds; a client that waits for a person, such as one that asks for a
+  password after the `CHALLENGE`, needs the default or more.
+- A `bridge_relay` listener drops a peer router that has not authenticated.
+  The default is `5s`.
+
+A RawSocket client that has not sent its 4-octet handshake when the time runs
+out gets no `ABORT`, because no serializer is agreed yet: Bondy Connect closes the
+connection. `infinity` sets no limit.
+
+### The authentication fence of a listener {#authentication-fence}
+
+Each listener states whether the
+[authentication freshness fence](/connect/concepts/authentication_freshness_fence)
+applies to the authentications that arrive on it. A listener has no policy and
+no freshness bound of its own. Where the fence applies, the node settings
+decide: [`db.oplog.aae.fence.on_isolation`](/connect/reference/configuration/data_storage#db.oplog.aae.fence.on_isolation)
+and [`db.oplog.aae.fence.max_lag`](/connect/reference/configuration/data_storage#db.oplog.aae.fence.max_lag).
+
+@[config](listeners.$name.auth_fence,on|off,,v1.3.0)
+
+Whether the fence applies to authentications that arrive on this listener.
+
+- **`on`**: the fence applies to every authentication on the listener.
+- **`off`**: the fence applies to none. The node accepts every authentication
+  on the listener and does not consult its policy.
+- **Not set**: the fence applies to every authentication. A listener whose
+  services include `admin_api` has one exception: the fence does not apply to
+  an authentication into the master realm. The API reports this case as mode
+  `master_realm`.
+
+The built-in `admin` listener serves `admin_api` and `wamp_ws` and sets no
+value. An operator can therefore obtain a master-realm token on it, or open a
+master-realm WAMP session, while the fence refuses. A user of any other realm
+on the same listener stays fenced.
+
+Where the fence does not apply, the node authenticates against a copy of users
+and grants that can miss a change made on another node. An administrator whose
+access was revoked on another node can log in there until the nodes
+synchronise. `listeners.admin.auth_fence = on` fences operators too. The
+internal admin socket needs no credentials, so it still gives access to the
+node.
+
+#### Reading and changing the setting at runtime
+
+Two WAMP procedures read and change the setting of one listener on the node
+that answers. Both are callable only from the master realm.
+
+```
+bondy.listener.auth_fence.get("wamp_tcp")
+bondy.listener.auth_fence.set("wamp_tcp", false)
+```
+
+Both procedures return the state of the listener after the call.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `listener` | string | The listener name. |
+| `mode` | string | `on`, `off` or `master_realm`. |
+| `admits` | boolean | Whether the node now accepts an authentication that the fence applies to. With mode `off` the value is `true`. |
+
+The second argument of `set` is one of three values.
+
+| Value | Effect |
+|---|---|
+| `true` | Sets mode `on`. |
+| `false` | Sets mode `off`. |
+| `null` | Returns the listener to its configured setting. |
+
+- The next authentication on the listener reads the new setting.
+- The change applies only to the node that answers.
+- The node does not write the change to `bondy.conf`. A restart returns the
+  listener to its configured setting.
+- The node logs the change at `notice` level.
+
+| Error | When |
+|---|---|
+| `wamp.error.not_authorized` | The caller is not in the master realm. |
+| `bondy.error.not_found` | The name is not a listener of the node. |
+| `bondy.error.invalid_value` | The second argument of `set` is not `true`, `false` or `null`. The node changes nothing. |
+
+The same calls are `GET` and `PUT /listeners/:name/auth_fence` on the
+[Admin HTTP API](/connect/reference/http_api/index#listeners).
+[`bondy.cluster.auth_fence.get`](/connect/reference/wamp_api/cluster#read-the-authentication-fence)
+returns the state of every listener of a node in one call.
 
 ### Proxy protocol and forwarded headers {#trusted-proxies}
 
-These keys decide the source IP that Bondy logs, rate-limits by and matches
+These keys decide the source IP that Bondy Connect logs, rate-limits by and matches
 against RBAC Source rules. When `proxy_protocol` is off, the source IP is
 the socket peer.
 
@@ -454,17 +547,17 @@ listeners.public_http.proxy_protocol.trusted_proxies = 10.0.0.0/8, 192.168.1.10/
 
 The meaning depends on the listener's protocol:
 
-- On a `wamp_rawsocket` or `bridge_relay` listener, Bondy reads a PROXY
+- On a `wamp_rawsocket` or `bridge_relay` listener, Bondy Connect reads a PROXY
   protocol header from each connection and takes the source address from
-  it. Bondy waits up to 15 seconds for the header. `trusted_proxies` is not
+  it. Bondy Connect waits up to 15 seconds for the header. `trusted_proxies` is not
   consulted.
-- On an `http` listener, Bondy reads the forwarding headers instead, and
+- On an `http` listener, Bondy Connect reads the forwarding headers instead, and
   believes them only when the socket peer is inside one of the
   `trusted_proxies` ranges.
 
 @[config](listeners.$name.proxy_protocol.mode,strict|relaxed,relaxed,v1.0.0)
 
-The mode decides what Bondy does when it cannot establish a source
+The mode decides what Bondy Connect does when it cannot establish a source
 address. On an HTTP listener, that happens when the headers of a trusted
 peer yield no address. On a raw socket, it happens when the PROXY header is
 missing or malformed. `relaxed` falls back to the socket peer. `strict`
@@ -479,22 +572,22 @@ A comma-separated list of CIDR ranges, e.g. `10.0.0.0/8, 172.16.0.0/12`.
 It applies to `http` listeners only. The default is **empty**: no proxy is trusted, so
 with `proxy_protocol = on` and no `trusted_proxies` every peer is untrusted
 and the source IP is the socket peer. When an untrusted peer sends
-forwarding headers, Bondy ignores them and logs a warning. An IPv4 range
+forwarding headers, Bondy Connect ignores them and logs a warning. An IPv4 range
 never matches an IPv6 peer. When an entry is not a valid CIDR range, the
 node does not start and reports `{invalid_trusted_proxies, Entries}`, so a
 typo cannot leave a proxy untrusted without notice.
 
-From a trusted peer, Bondy tries the headers in this order, and the first
+From a trusted peer, Bondy Connect tries the headers in this order, and the first
 that yields an address wins:
 
 1. `Forwarded` — the `for=` values.
 2. `X-Forwarded-For`.
 3. `X-Real-IP`.
 
-For the first two, Bondy reads the chain from the right and takes the first
+For the first two, Bondy Connect reads the chain from the right and takes the first
 address that is *not* inside a trusted range. A client behind a trusted
 proxy therefore cannot shift its apparent source IP by prepending hops of
-its own. Bondy skips a chain entry that is not an IP address.
+its own. Bondy Connect skips a chain entry that is not an IP address.
 
 ### Keepalive and idle timeouts (raw-socket protocols)
 
@@ -506,19 +599,19 @@ a plain request.
 
 @[config](listeners.$name.idle_timeout,duration|infinity,8h,v1.0.0)
 
-The reap deadline: how long a connection may be silent before Bondy closes
+The reap deadline: how long a connection may be silent before Bondy Connect closes
 it. Only data from the peer restarts this timer, and a pong counts as data,
-so Bondy never reaps a peer that answers probes.
+so Bondy Connect never reaps a peer that answers probes.
 
 @[config](listeners.$name.ping.enabled,on|off,on,v1.0.0)
 
-Whether Bondy probes a silent connection with protocol-level PING messages.
-This affects server-initiated pings only; Bondy always answers a client's
+Whether Bondy Connect probes a silent connection with protocol-level PING messages.
+This affects server-initiated pings only; Bondy Connect always answers a client's
 pings regardless.
 
 @[config](listeners.$name.ping.idle_timeout,duration,20s,v1.0.0)
 
-How long a connection may be silent before Bondy *probes* it. This is a
+How long a connection may be silent before Bondy Connect *probes* it. This is a
 different and much shorter thing than the listener's `idle_timeout`, and
 keeping them apart is the point: a probe is only useful if it comes due
 well before the reap, and a keepalive whose interval equalled the reap
@@ -581,6 +674,14 @@ is listed. On a plaintext listener, listing `2` enables the HTTP/2
 prior-knowledge and Upgrade paths. Set `1.1` alone to switch HTTP/2 off for
 a listener.
 
+A listener that lists `2` and has a WebSocket service serves WebSocket on
+HTTP/2 too, with no further setting. One HTTP/2 connection then carries up
+to [`max_concurrent_streams`](#listeners.$name.http.max_concurrent_streams)
+WebSockets, each a WAMP session of its own. On such a listener
+`max_connections` limits connections and not sessions. A request to open a
+WebSocket on a path that is not a WebSocket path gets `405`. *Since 1.3.0.*
+Before, such a listener served WebSocket on HTTP/1.1 only.
+
 @[config](listeners.$name.http.idle_timeout,duration,15s,v1.0.0)
 
 How long a connection with no incoming traffic is kept before Cowboy closes
@@ -608,7 +709,7 @@ The number of packets requested from the socket at once.
 @[config](listeners.$name.http.buffer.max,bytesize,,v1.0.0)
 
 The bounds between which Cowboy resizes a connection's socket receive
-buffer. Bondy checks these rules at boot:
+buffer. Bondy Connect checks these rules at boot:
 
 - Set both keys or neither. One without the other refuses the boot.
 - Each value is within 1KB..128KB, and `min` is at most `max`.
@@ -629,8 +730,9 @@ raw-socket [`linger.timeout`](#listeners.$name.linger.timeout).
 @[config](listeners.$name.http.max_concurrent_streams,integer,,v1.0.0)
 
 Maximum number of concurrent streams (in-flight requests) a single HTTP/2
-client connection may have open. Bondy sets no default: unset, Cowboy
-advertises `100`.
+client connection may have open. Bondy Connect sets no default: unset, Cowboy
+advertises `100`. A WebSocket on an HTTP/2 connection is one stream, so this
+is also the number of WAMP sessions one HTTP/2 connection can carry.
 
 One HTTP/2 connection carries many requests. Anything that counts
 connections — `max_connections`, a connection-count alarm, a load
@@ -638,7 +740,7 @@ balancer's connection metric — therefore undercounts the request load of an
 HTTP/2 client by up to a factor of `max_concurrent_streams`.
 
 Cowboy also caps, per connection, the rate of received frames, of stream
-resets and of cancelled streams. Bondy neither sets nor exposes these caps,
+resets and of cancelled streams. Bondy Connect neither sets nor exposes these caps,
 so Cowboy's defaults apply:
 
 | Cap | Cowboy default |
@@ -689,6 +791,19 @@ unauthenticated rather than rejected.
 
 @[config](listeners.$name.http.max_empty_lines,integer,,v1.0.0)
 
+@[config](listeners.$name.http.max_header_list_size,integer,32768,v1.3.0)
+
+Maximum size, in bytes, of a request's header list on HTTP/2. Each field
+counts as its name length plus its value length plus 32 (RFC 9113 §6.5.2),
+so the limit covers the pseudo-headers too. Bondy Connect advertises the
+value to the client in `SETTINGS_MAX_HEADER_LIST_SIZE`. Over the limit, Cowboy
+resets the stream with `ENHANCE_YOUR_CALM`, and the client gets no HTTP
+response. The value is an integer from 1 to 4294967295.
+
+Raise it on a listener whose clients send large bearer tokens or cookies over
+HTTP/2. The per-header limits above apply only to HTTP/1.1, so this is the
+one size limit an HTTP/2 request meets.
+
 @[config](listeners.$name.http.max_header_name_length,integer,,v1.0.0)
 
 @[config](listeners.$name.http.max_header_value_length,integer,,v1.0.0)
@@ -721,9 +836,9 @@ Whether the `sendfile` syscall may be used.
 
 A query string or an `application/x-www-form-urlencoded` body carries at
 most 100 fields. A request with more is refused. The limit is Cowboy's
-default and Bondy does not expose it.
+default and Bondy Connect does not expose it.
 
-Bondy inherits these checks from Cowboy. They are not configurable:
+Bondy Connect inherits these checks from Cowboy. They are not configurable:
 
 - **Fragments.** An HTTP/1.1 request-target that contains a fragment
   (`#…`) is rejected with `400` (RFC 9110 §4.1).
@@ -753,7 +868,7 @@ and HTTP/2.
 
 The `cors.*` block is per-listener and meaningful only for
 `protocol = http`. A listener that sets none of it does **not** come up
-closed: the settings it did not state are taken from Bondy's own defaults —
+closed: the settings it did not state are taken from Bondy Connect's own defaults —
 `enabled = on`, `allowed_origins = *` — so declaring a listener with no
 `cors.*` emits **wildcard CORS**, not none. The defaults fill in per key:
 restricting `allowed_origins` leaves `allowed_methods` and
@@ -817,7 +932,11 @@ model is described in
 These keys have **no defaults**: a class block's presence enables that
 class's budget on this listener (independently of the node-scope master
 switch), and each budget requires both its `rate` (tokens per second) and
-`capacity` (burst size). The `enabled` key exists to park a configured
+`capacity` (burst size). A `rate` is an integer from 1 to 1,000,000 and a
+`capacity` an integer from 1 to 4,611,686,018. A node refuses to start when
+a block in force sets one number or none; a block with `enabled = off` needs
+no numbers. A node also refuses to start when a value is outside its range,
+even in a block with `enabled = off`. The `enabled` key exists to park a configured
 budget without deleting its numbers. The checks are cheap enough to leave
 enabled everywhere — one lock-free atomic operation per configured scope
 per message, with no measurable effect on throughput or latency; see
@@ -870,8 +989,11 @@ requests per second (requests, not connections). Throttled requests answer
 @[config](listeners.$name.rate_limit.message.rate,integer,,v1.0.0)
 
 Maximum sustained WAMP message rate (`CALL`/`PUBLISH`/`SUBSCRIBE`/`REGISTER`)
-per session established through this listener, in messages per second. The
-budget is resolved once at session open, like the node-scope message class.
+per session established through this listener, in messages per second. A
+session reads this budget when it opens and again at most every 5 seconds, on
+its next message after that time, so a change reaches a live session within
+about 5 seconds. See
+[Rate limiting inbound traffic](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic).
 
 @[config](listeners.$name.rate_limit.message.capacity,integer,,v1.0.0)
 
@@ -893,14 +1015,14 @@ The `mcp.*` carrier keys are documented in the
 
 @[config](listeners.$name.websocket.ping.enabled,on|off,on,v1.0.0)
 
-Whether Bondy probes a silent WebSocket connection with PING control
-frames. Server-initiated pings only; Bondy always answers a client's pings
+Whether Bondy Connect probes a silent WebSocket connection with PING control
+frames. Server-initiated pings only; Bondy Connect always answers a client's pings
 regardless. Note that web browsers typically do not initiate WebSocket
 pings and kill quiet connections, which is why this is on by default.
 
 @[config](listeners.$name.websocket.ping.idle_timeout,duration,20s,v1.0.0)
 
-How long the connection may be silent before Bondy probes it.
+How long the connection may be silent before Bondy Connect probes it.
 
 @[config](listeners.$name.websocket.ping.timeout,duration,10s,v1.0.0)
 
@@ -1005,13 +1127,32 @@ then. That refusal fails the **whole** boot, not just that listener: the
 inventory is resolved as a unit, so one unusable entry stops every other
 listener starting too.
 
+A node also refuses to start when an enabled TLS listener has certificate
+material it cannot serve:
+
+- a certificate and key that do not belong together;
+- a key of a type other than RSA, RSA-PSS, EC or EdDSA, for example DSA,
+  ML-DSA or SLH-DSA;
+- an encrypted key, such as one with a passphrase given through
+  `advanced.config`;
+- with `tls.verify` set, a `cacertfile` that holds a certificate that cannot
+  be decoded.
+
+The node logs `Refused a TLS listener's certificate material` with the
+listener, the key (`certfile`, `keyfile`, `cacertfile` or `ciphers`), the
+file and the reason.
+
 The `tls.*` block is the only place a listener's certificate is read from —
 the reserved `admin` listener can be given one here directly, like any
 other.
 
 @[config](listeners.$name.tls.certfile,file,,v1.0.0)
 
-The PEM certificate (or chain) file.
+The PEM certificate file: the certificate first, then its intermediates.
+Bondy Connect sends clients the chain this file holds.
+Bondy Connect reads this file and `keyfile` when the node starts and on
+[`bondy.cert_manager.rotate_listener`](/connect/reference/wamp_api/cert_manager#rotate-listener-certificate),
+and at no other time. After you replace them, call `rotate_listener`.
 
 @[config](listeners.$name.tls.keyfile,file,,v1.0.0)
 
@@ -1019,17 +1160,21 @@ The PEM private key file.
 
 @[config](listeners.$name.tls.cacertfile,file,,v1.0.0)
 
-The CA certificate file, needed when requesting client certificates.
+The CA certificate file, needed when requesting client certificates. These
+CAs are the only trust store for client certificates, with or without a
+server name (SNI) in the handshake.
 
 @[config](listeners.$name.tls.versions,string,,v1.0.0)
 
-Comma-separated TLS protocol versions, of `1.2` and `1.3`.
+Comma-separated TLS protocol versions, of `1.2` and `1.3`. New deployments
+should use `1.3`. A listener that allows only `1.2` and has an Ed25519 key
+does not start: allow `1.3` or use another key type.
 
 @[config](listeners.$name.tls.verify,verify_peer|verify_none,,v1.0.0)
 
-For mTLS, `verify_peer` on its own only *requests* a client certificate — a
-client presenting none still connects. Requiring one takes
-`fail_if_no_peer_cert` too:
+For mTLS, `verify_peer` requires a client certificate issued by a CA in
+`cacertfile`; a client presenting none is refused unless
+`fail_if_no_peer_cert = off`:
 
 ```
 listeners.public_wamp_tls.tls.verify               = verify_peer
@@ -1037,15 +1182,26 @@ listeners.public_wamp_tls.tls.cacertfile           = /path/to/cacert.pem
 listeners.public_wamp_tls.tls.fail_if_no_peer_cert = on
 ```
 
-@[config](listeners.$name.tls.fail_if_no_peer_cert,on|off,off,v1.0.0)
+@[config](listeners.$name.tls.fail_if_no_peer_cert,on|off,,v1.0.0)
 
-Bondy sets neither `supported_groups` nor `signature_algs` on a listener, so
+Defaults to `on` with `verify = verify_peer` and `off` with `verify_none`.
+
+Bondy Connect sets neither `supported_groups` nor `signature_algs` on a listener, so
 the key-exchange groups and signature algorithms on offer are the OTP `ssl`
 defaults for the negotiated TLS version.
 
+Bondy Connect does not serve TLS 1.2 RSA key exchange: the suites named
+`TLS_RSA_WITH_*` (for example `AES128-SHA`), where the client encrypts the
+session secret to the server's RSA key. Bondy Connect holds the private key
+as a signing function, which keeps the key out of logs and reports, and OTP's
+`ssl` cannot decrypt with one. TLS 1.3, and the TLS 1.2 ECDHE suites in the
+`ssl` defaults, only sign with the key and are not affected. A node refuses
+to start, and `bondy.cert_manager.rotate_listener` refuses, when a listener
+with an RSA key lists such suites in its `ciphers` socket option.
+
 ## Boot-time validation
 
-Bondy resolves the listener inventory as a unit at boot. It logs the first
+Bondy Connect resolves the listener inventory as a unit at boot. It logs the first
 invalid entry as `Invalid listener configuration`, with reason
 `{invalid_listener, Name, Reason}`, and the node does not start: one bad
 listener refuses the whole node, not just itself. `Reason` is one of:
@@ -1078,7 +1234,7 @@ disabled listener too.
 
 ## Migrating from the pre-1.0 keys
 
-The per-scheme keys that configured Bondy's fixed listeners **have been
+The per-scheme keys that configured Bondy Connect's fixed listeners **have been
 removed**. Nothing reads them. From 1.1.0, a node refuses to start on a file
 that still sets them, and names each one. A 1.0.x node drops an unknown key
 rather than refusing it, so it loses every one of those settings silently. The
@@ -1115,7 +1271,7 @@ Only the first rename is forced: `admin` is the reserved name for the
 administrable listener — the manager always provides one, so declaring the
 same listener under any other name gives you two listeners competing for
 one port. The other names are the ones
-`scripts/migrate_conf.escript` (shipped with the Bondy source) rewrites to;
+`scripts/migrate_conf.escript` (shipped with the Bondy Connect source) rewrites to;
 it reports every affected key and listener, and also catches the two
 mistakes a hand migration makes:
 

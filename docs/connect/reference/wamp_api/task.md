@@ -33,17 +33,25 @@ master realm.
 
 ## Procedures
 
-#### bondy.task.catalogue() -> [catalogue] {.wamp-procedure}
+#### bondy.task.catalogue() -> [page] {.wamp-procedure}
 
-Every declared task, with the vocabularies its grades are drawn from and the
-procedure families deliberately left out.
+The declared tasks, one [page](/connect/reference/wamp_api/pagination) at a
+time, with the vocabularies their grades are drawn from and the procedure
+families deliberately left out.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `tasks` | list | Every entry, in id order. |
+| `values` | list | The [task entries](#task-entry) of this page, in id order. |
+| `has_more` | boolean | Whether more entries follow this page. |
+| `cursor` | string | The cursor of the next page. Present only when `has_more` is `true`. |
 | `vocabularies.impact` | list of string | The `impact` values, **weakest first**. |
 | `vocabularies.blast_radius` | list of string | The `blast_radius` values, **narrowest first**. |
 | `out_of_scope` | map | Procedure family → the reason it carries no tasks. |
+
+Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000)
+that [Pagination](/connect/reference/wamp_api/pagination) describes.
+`vocabularies` and `out_of_scope` are on every page. Before 1.3.0, this
+procedure returned every entry in `tasks`. The list is now `values`.
 
 The vocabularies are returned alongside the entries because an agent policy is
 a bound on `impact` ("never above `recoverable` without a human"), and a bound
@@ -82,7 +90,7 @@ an unpinned `true` would be exactly the sanction nobody checked.
 `observe_with` says *where to look*, not what to expect. It does not state a
 condition to test.
 
-`args` describes the call for a caller building it. Bondy does not validate a
+`args` describes the call for a caller building it. Bondy Connect does not validate a
 call against these schemas; what is verified is that each list has one entry
 per positional argument the procedure actually accepts.
 

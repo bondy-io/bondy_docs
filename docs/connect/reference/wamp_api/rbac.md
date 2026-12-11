@@ -8,7 +8,7 @@ related:
 ---
 
 # RBAC
-Bondy's access control (who may register, call, subscribe, or publish to what) is enforced continuously as part of routing every WAMP request — a `CALL` you're not authorized to make never reaches its procedure. `bondy.rbac.authorize` lets a session ask that same question directly, ahead of time, without attempting the action itself.
+Bondy Connect's access control (who may register, call, subscribe, or publish to what) is enforced continuously as part of routing every WAMP request — a `CALL` you're not authorized to make never reaches its procedure. `bondy.rbac.authorize` lets a session ask that same question directly, ahead of time, without attempting the action itself.
 
 ## Procedures
 
@@ -18,7 +18,7 @@ Bondy's access control (who may register, call, subscribe, or publish to what) i
 
 ### Check an authorization
 ##### bondy.rbac.authorize([realm_uri, ]authid, permission, resource) -> boolean {.wamp-procedure}
-Evaluates whether `authid` currently holds `permission` on `resource` in a realm, using exactly the same grant-matching rules (exact match, then pattern match, with `any`-resource grants always merged in) that routing itself uses.
+Evaluates whether `authid` currently holds `permission` on `resource` in a realm, using exactly the same grant-matching rules (exact match, then pattern match) that routing itself uses.
 
 `realm_uri` is optional and defaults to the caller's own realm, so the three-argument call asks about the realm you are in.
 
@@ -53,7 +53,7 @@ Either way the caller still needs `wamp.call` on this procedure.
         },
         '3':{
             'type': 'uri',
-            'description' : 'The concrete procedure or topic URI to check the permission against. There is no way to pass the `any` resource wildcard over this procedure — a grant made on `any` is still automatically included in the check regardless of which concrete URI you pass here.'
+            'description' : 'The concrete procedure or topic URI to check the permission against. A grant on the empty URI with `match` set to `prefix` covers every URI.'
         }
     })"
 />

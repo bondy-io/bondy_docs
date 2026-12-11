@@ -3,7 +3,7 @@ related:
     - type: concepts
       text: Realms
       link: /connect/concepts/realms
-      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy belong to a Realm.
+      description: Realms are routing and administrative domains that act as namespaces. All resources in Bondy Connect belong to a Realm.
     - text: Realm
       type: WAMP API Reference
       link: /connect/reference/wamp_api/realm
@@ -104,17 +104,17 @@ wampy.call('bondy.realm.create', [{
 
 Line 7 tells the `com.example.realm.1` realm to delegate the management of credentials and authentication to the `com.example.sso` realm.
 
-Notice that this does not prevent you from having local users (with local credentials) in those realms. By default a user added to the realm does NOT use the SSO Realm. We need to tell Bondy we want that when creating the users. We will do this in the next step.
+Notice that this does not prevent you from having local users (with local credentials) in those realms. By default a user added to the realm does NOT use the SSO Realm. We need to tell Bondy Connect we want that when creating the users. We will do this in the next step.
 
 ### 3. Add the user
 Now that all realms have been created we will add `Linda` as an "SSO user".
 
 We have two options:
 * **Direct option**: Add the user in the SSO realm first, and then in the other 3 realms.
-    1. Create the user in the SSO realm using the `bondy.user.add` procedure **while logged in on the Bondy Admin realm.** The call requires passing 2 arguments: the SSO realm URI and a User Data object which should include the user credentials.
+    1. Create the user in the SSO realm using the `bondy.user.add` procedure **while logged in on the Bondy Connect Admin realm.** The call requires passing 2 arguments: the SSO realm URI and a User Data object which should include the user credentials.
     2. Then call `bondy.user.add` for the `com.example.realm.1` realm (without including the credentials).
 * **Indirect option** : Add the user to each realm (only available If the user does not yet exist in the SSO realm):
-    1. Create the user in the `com.example.realm.1` realm, passing the parameter `sso_realm_uri` with the URI of the SSO realm supported by the realm , as it will be demonstrated below. Bondy will automatically create the user in the SSO realm.
+    1. Create the user in the `com.example.realm.1` realm, passing the parameter `sso_realm_uri` with the URI of the SSO realm supported by the realm , as it will be demonstrated below. Bondy Connect will automatically create the user in the SSO realm.
 
 In the following example we will use **Indirect Option** to create the user `Linda` in the three realms **which will result in the user being also created in the SSO realm** and linked to it.
 
@@ -143,10 +143,10 @@ wampy.call('bondy.user.add', [
 ```
 :::
 
-The `admin` group has to exist in `com.example.realm.1`. Bondy refuses a user whose groups do not exist in the realm.
+The `admin` group has to exist in `com.example.realm.1`. Bondy Connect refuses a user whose groups do not exist in the realm.
 
 ::: warning
-If the user already exists in `com.example.realm.1`, the call fails with an `already_exists` error. If the user already exists in the SSO realm, Bondy links the new local user to it and ignores the credentials in the call.
+If the user already exists in `com.example.realm.1`, the call fails with an `already_exists` error. If the user already exists in the SSO realm, Bondy Connect links the new local user to it and ignores the credentials in the call.
 :::
 
 ::: info Note
@@ -155,7 +155,7 @@ Notice that the user data object includes the property `sso_realm_uri` set to th
 
 The above call creates two linked records.
 
-The first record is **created in the SSO realm**. It holds the credentials and has no groups and no metadata of its own. Bondy stores a key derived from the password, never the password itself:
+The first record is **created in the SSO realm**. It holds the credentials and has no groups and no metadata of its own. Bondy Connect stores a key derived from the password, never the password itself:
 
 ```json
 {
@@ -202,7 +202,7 @@ There is no need to change the client code to use Same Sign-on. The user can log
 
 ### Which realm should I use for changing an SSO user credentials?
 
-Changing credentials (`password` or `authorized_keys`) can be done by calling the Bondy APIs while logged-in on **any of the realms the user is associated with**, Bondy will forward the operation to the linked SSO realm.
+Changing credentials (`password` or `authorized_keys`) can be done by calling the Bondy Connect APIs while logged-in on **any of the realms the user is associated with**, Bondy Connect will forward the operation to the linked SSO realm.
 
 ### Can I create local (non SSO) users on my realm?
 

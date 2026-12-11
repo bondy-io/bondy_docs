@@ -1,21 +1,21 @@
 ---
 related:
-    - text: What is Bondy
+    - text: What is Bondy Connect
       type: concepts
       link: /connect/concepts/what_is_bondy
-      description: Learn what Bondy is and what problems it solves.
-    - text: Why Bondy
+      description: Learn what Bondy Connect is and what problems it solves.
+    - text: Why Bondy Connect
       type: concepts
       link: /connect/concepts/why_bondy
       description: Understand the need for a unified application networking platform.
     - text: Architecture
       type: concepts
       link: /connect/concepts/architecture
-      description: Deep dive into Bondy's distributed architecture.
+      description: Deep dive into Bondy Connect's distributed architecture.
 ---
 # Features
 
-Bondy provides a comprehensive set of features for building scalable, real-time distributed applications through a single, unified platform.
+Bondy Connect provides a comprehensive set of features for building scalable, real-time distributed applications through a single, unified platform.
 
 ## Core Messaging
 
@@ -94,7 +94,7 @@ Bondy provides a comprehensive set of features for building scalable, real-time 
 ## Integration & Interoperability
 
 ### Bridge Relay (Bondy Edge)
-- **Connect to a remote Bondy router** - The edge dials out, so it needs no inbound port
+- **Connect to a remote router** - The edge dials out, so it needs no inbound port
 - **Selective sharing** - The edge proxies its registrations, and the events of the topics configured with `direction: out`, to the remote router
 - **Security sync** - The remote router syncs the bridged realm's security model to the edge
 - **Resilient** - Automatic reconnection with backoff
@@ -221,7 +221,7 @@ See [Broker Bridge](/connect/concepts/broker_bridge).
 
 ## See Also
 
-- [What is Bondy](/connect/concepts/what_is_bondy) - Overview and introduction
+- [What is Bondy Connect](/connect/concepts/what_is_bondy) - Overview and introduction
 - [Architecture](/connect/concepts/architecture) - Technical deep dive
 - [Clustering](/connect/concepts/clustering) - Distributed system design
 - [Realms](/connect/concepts/realms) - Multi-tenancy and isolation

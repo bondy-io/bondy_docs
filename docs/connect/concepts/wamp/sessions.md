@@ -7,7 +7,7 @@ related:
     - text: Realm
       type: concepts
       link: /connect/concepts/realms
-      description: Learn about realms, the routing and administrative domains in Bondy.
+      description: Learn about realms, the routing and administrative domains in Bondy Connect.
 ---
 # Connections and Sessions
 
@@ -44,9 +44,9 @@ The Router responds with either:
 - **CHALLENGE** - Authentication challenge (for challenge-response auth methods like WAMP-CRA)
 - **ABORT** - Authentication failed or realm not found
 
-Bondy supports these authentication methods:
+Bondy Connect supports these authentication methods:
 - `anonymous` - No credentials; the session joins the `anonymous` group
-- `ticket` - A ticket Bondy issued earlier
+- `ticket` - A ticket Bondy Connect issued earlier
 - `wampcra` - Challenge-response with a password-derived secret
 - `wamp-scram` - SCRAM challenge-response; the password never crosses the wire
 - `cryptosign` - Ed25519 public-key challenge-response
@@ -55,7 +55,7 @@ Bondy supports these authentication methods:
 - `cookie` - An HTTP cookie, for the HTTP transports
 - `trust` - An existing `authid` without credentials, restricted by sources
 
-See the [Glossary](/connect/reference/glossary) for each method, and [WAMP Compliance](/connect/reference/protocols/wamp#authentication) for which are Bondy-specific.
+See the [Glossary](/connect/reference/glossary) for each method, and [WAMP Compliance](/connect/reference/protocols/wamp#authentication) for which are Bondy Connect-specific.
 
 ### 3. Active Session
 
@@ -146,7 +146,7 @@ Authorization is evaluated for each action, allowing fine-grained control based 
 
 ### Session Monitoring
 
-Bondy implements part of the WAMP session meta API:
+Bondy Connect implements part of the WAMP session meta API:
 - `wamp.session.get` retrieves a session's details (identity, roles, connection info).
 - The `wamp.session.on_join` and `wamp.session.on_leave` events report sessions opening and closing.
 
@@ -178,6 +178,6 @@ Listing, counting and killing sessions (`wamp.session.list`, `wamp.session.count
 ## See Also
 
 - [Introduction to WAMP](/connect/concepts/wamp/introduction) - Core WAMP concepts
-- [Realms](/connect/concepts/realms) - Understanding Bondy's routing and administrative domains
+- [Realms](/connect/concepts/realms) - Understanding Bondy Connect's routing and administrative domains
 - [Security](/connect/concepts/wamp/security) - WAMP authentication and authorization in depth
 - [Session API Reference](/connect/reference/wamp_api/session) - Programmatic session management

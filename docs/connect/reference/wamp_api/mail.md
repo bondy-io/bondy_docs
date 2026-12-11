@@ -22,7 +22,7 @@ these procedures; this page is the call shapes.
 
 ## Description
 
-Every procedure takes the **realm as argument 0**. Bondy supplies it from the
+Every procedure takes the **realm as argument 0**. Bondy Connect supplies it from the
 session when it is absent, and refuses a caller who supplies a realm that is
 not the session's own. The master realm is the single exception, which is how
 an operator acts on another realm's behalf.
@@ -41,7 +41,7 @@ URI, so it is grantable per realm and per group, with prototype inheritance,
 using [`bondy.grant`](/connect/reference/wamp_api/grant). No mail-specific permission
 exists.
 
-Two further checks happen inside Bondy and are **not** grantable through the
+Two further checks happen inside Bondy Connect and are **not** grantable through the
 API, because they belong to the operator rather than to the realm: whether the
 realm may use the named relay
 ([`mail.relay.$name.realms`](/connect/reference/configuration/mail#mail.relay.$name.realms)),
@@ -62,7 +62,7 @@ and whether it may claim the sender it asked for
         'relay': {
             'type': 'string',
             'required': false,
-            'description': 'Relay name. Defaults to mail.default_relay. Bondy refuses a relay the calling realm may not use.'
+            'description': 'Relay name. Defaults to mail.default_relay. Bondy Connect refuses a relay the calling realm may not use.'
         },
         'from': {
             'type': 'string',
@@ -177,7 +177,7 @@ things.
 
 ::: info A receipt is not a delivery guarantee
 It means the relay accepted the message. What happens after that is between the
-relay and the recipient; Bondy does not process bounces.
+relay and the recipient; Bondy Connect does not process bounces.
 :::
 
 ##### Keyword Args
@@ -276,7 +276,7 @@ rather than sending anything. A key whose message was `shed` may be used again,
 and doing so sends.
 
 The rule behind both is the same — a key is consumed once a relay has been shown
-the message. Bondy cannot tell a relay that never saw a message from one that
+the message. Bondy Connect cannot tell a relay that never saw a message from one that
 accepted it and dropped the connection, so a failure is not licence to send
 twice. A shed message was never offered to a relay at all.
 :::
@@ -294,9 +294,9 @@ genuinely has an unknown answer because its queue was in memory.
 ##### Keyword Args
 None.
 
-#### bondy.mail.relay.list(realm_uri) -> [result] {.wamp-procedure}
+#### bondy.mail.relay.list(realm_uri) -> [page] {.wamp-procedure}
 
-List the relays the calling realm may use.
+Lists the relays the calling realm may use, one [page](/connect/reference/wamp_api/pagination) at a time, ordered by relay name.
 
 #### Call
 
@@ -313,7 +313,7 @@ List the relays the calling realm may use.
 />
 
 ##### Keyword Args
-None.
+The `limit` and `cursor` keyword arguments that [Pagination](/connect/reference/wamp_api/pagination) describes. `limit` defaults to 100, and its maximum is 1000. A cursor is valid only for the realm that returned it.
 
 #### Result
 
@@ -322,9 +322,9 @@ None.
     :maxDepth="10"
     :data="JSON.stringify({
         0: {
-            'type': 'list',
+            'type': 'page',
             'required': true,
-            'description': 'One object per relay, each with name, transport, status (up or down) and from. Never the host, the username or the credential.'
+            'description': 'The page. Each entry of `values` is one relay, with name, transport, status (up or down) and from, never the host, the username or the credential. `has_more` tells whether more relays follow, and `cursor`, present only when `has_more` is `true`, is the cursor of the next page. Before 1.3.0, the result was the list of every relay.'
         }
     })"
 />
@@ -396,6 +396,7 @@ None.
 |[`bondy.error.mail_delivery_failed`](/connect/reference/wamp_api/errors/mail_delivery_failed)|Transient|Delivery failed after exhausting its retries or its deadline.|
 |[`bondy.error.relay_unavailable`](/connect/reference/wamp_api/errors/relay_unavailable)|Transient|The relay could not be reached.|
 |[`bondy.error.mail_queue_full`](/connect/reference/wamp_api/errors/mail_queue_full)|Transient|The relay's queue is at its bound.|
+|[`wamp.error.invalid_argument`](/connect/reference/wamp_api/errors/wamp_invalid_argument)|Permanent|`bondy.mail.relay.list` refused its `cursor`. `details.reason` is `stale` or `malformed`. The client restarts from the first page.|
 
 Other errors a mail call can raise, all of them in the
 [Error Reference](/connect/reference/errors):
@@ -415,7 +416,7 @@ Other errors a mail call can raise, all of them in the
   message was sent.
 
 **No relay hostname, credential or SMTP banner ever appears in an error.** A
-relay's rejection text is written by someone other than Bondy, so only the
+relay's rejection text is written by someone other than Bondy Connect, so only the
 three-digit reply code survives — that is the part a caller can act on.
 
 ## See also

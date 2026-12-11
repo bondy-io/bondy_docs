@@ -18,7 +18,7 @@ related:
 # Interface Metadata & Reflection
 
 The **interface metadata store** holds descriptions and JSON Schemas for
-WAMP procedures, topics and errors, published to Bondy as **documents** —
+WAMP procedures, topics and errors, published to Bondy Connect as **documents** —
 versioned artifacts a developer or CI pipeline uploads at deploy time — and
 read through **WAMP Interface Reflection**. Metadata describes a *URI*,
 never a registration or a session: it changes at release cadence, is valid
@@ -59,7 +59,7 @@ Entry fields:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `realm` | yes | The realm the entry belongs to. Bondy rejects the document if the realm does not exist at load time. |
+| `realm` | yes | The realm the entry belongs to. Bondy Connect rejects the document if the realm does not exist at load time. |
 | `kind` | yes | `procedure`, `topic` or `error`. |
 | `uri` | yes | The WAMP URI described, valid under the entry's match policy. |
 | `match_policy` | no | Defaults to `exact`. |
@@ -98,9 +98,9 @@ ownership conflict with another document.
 
 Returns the document as originally loaded — the source, not a parsed form.
 
-#### bondy.interface.list() -> [documents] {.wamp-procedure}
+#### bondy.interface.list() -> [page] {.wamp-procedure}
 
-Returns the sources of every loaded document.
+Returns a [page](/connect/reference/wamp_api/pagination) of the sources of the loaded documents, ordered by `id`. Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000) that [Pagination](/connect/reference/wamp_api/pagination) describes. Before 1.3.0, this procedure returned every source in one list. The list is now `values`.
 
 #### bondy.interface.delete(id) -> [] {.wamp-procedure}
 
@@ -109,7 +109,7 @@ Removes the document and every entry it declared.
 ## WAMP Interface Reflection
 
 The six reflection procedures are the read side, callable by any client on
-its realm. Bondy announces the `reflection` feature in its dealer and
+its realm. Bondy Connect announces the `reflection` feature in its dealer and
 broker roles.
 
 Results are **authorization-projected**: they answer with what the calling

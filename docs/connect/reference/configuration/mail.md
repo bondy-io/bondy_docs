@@ -37,9 +37,9 @@ in a request, and the label that appears in metrics, logs and alarms.
 
 @[config](mail.relay.$name.host,string,,v1.0.0)
 
-The relay's hostname. This is a host, not a domain to resolve: Bondy does not
+The relay's hostname. This is a host, not a domain to resolve: Bondy Connect does not
 perform MX lookups, because a relay is somewhere an operator pointed it rather
-than a domain whose mail exchangers Bondy discovers.
+than a domain whose mail exchangers Bondy Connect discovers.
 
 @[config](mail.relay.$name.port,integer,587,v1.0.0)
 
@@ -139,7 +139,7 @@ visible rather than silent.
 
 @[config](mail.relay.$name.secret.value,string,,v1.0.0)
 
-The literal password, used when `secret.provider = none`. Bondy **warns at
+The literal password, used when `secret.provider = none`. Bondy Connect **warns at
 boot naming the relay** when one is set. It is not forbidden, because
 forbidding it only relocates the secret to `BONDY_SMTP_PASSWORD=changeme`.
 
@@ -246,6 +246,10 @@ sends.
 
 Messages per second, refilled continuously. `0` disables the limit. Fractional
 rates are accepted: a relay permitting thirty messages a minute is `0.5`.
+The rate is at most 1,000,000. A relay whose rate and burst the limiter
+cannot hold, a rate over 1,000,000 or a burst that takes more than 2^62
+nanoseconds to refill, is disabled at start, and the node logs
+`Invalid mail relay rate limit, relay disabled`.
 
 This protects the relay's own quota, so refusal happens on the caller's side of
 the queue — before the message occupies it. A refused message answers

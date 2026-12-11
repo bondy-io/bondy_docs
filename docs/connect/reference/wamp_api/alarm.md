@@ -41,17 +41,27 @@ every call, so these procedures are grantable and revocable like any other.
 
 ### Reading the current state
 
-#### bondy.alarm.list() -> [envelope] {.wamp-procedure}
+#### bondy.alarm.list() -> [page] {.wamp-procedure}
 
-Every alarm raised across the cluster.
+Every alarm raised across the cluster, as a [page](/connect/reference/wamp_api/pagination).
 
-Returns one **envelope**:
+Returns a page: `values`, `has_more` and, when `has_more` is `true`, `cursor`.
+The page also carries `nodes`:
 
 | Key | Type | Meaning |
 |---|---|---|
-| `alarms` | list | Every raised alarm, from every node that answered. |
+| `values` | list | The raised [alarms](#alarm) of this page, from the nodes that answered, by node and then by alarm id. |
 | `nodes.answered` | list of string | The members that replied. |
 | `nodes.silent` | list of string | The members that did not, within a 5 second budget for the whole fan-out. |
+
+Takes the `limit` and `cursor` keyword arguments (default 100, maximum 1000)
+that [Pagination](/connect/reference/wamp_api/pagination) describes. Each page
+reads the alarms again from every node, so `nodes` is on every page and
+describes that page's fan-out. An alarm raised or cleared between two pages can
+be missing from the pages or appear in them.
+
+Before 1.3.0, this procedure returned one envelope with every alarm in
+`alarms`. The list is now `values`.
 
 `answered` and `silent` partition the cluster membership; no member falls out
 of both. An empty `alarms` with an empty `silent` means the cluster is clean.
@@ -86,7 +96,7 @@ uncertain, and an error would state the opposite.
 Alarm **transitions** across the cluster, newest first, as a page.
 
 Answers the standard page shape — `values`, `has_more`, and `cursor` only when
-there is more — like every paginated Bondy procedure, plus one key of its own:
+there is more — like every paginated Bondy Connect procedure, plus one key of its own:
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -106,10 +116,10 @@ ring recorded it.
 | `_deadline` | integer | Milliseconds from now after which to give up. Caps the walk's own time budget — see below. |
 
 `limit` and `cursor` are keyword arguments, not `CALL.Options`: they are
-arguments to the procedure, and Bondy is the callee for `bondy.*`.
+arguments to the procedure, and Bondy Connect is the callee for `bondy.*`.
 `receive_progress` and `_deadline` stay options because they are instructions
 to the router about how the reply is delivered and how long it may take.
-Bondy does not read the `_limit` and `_cursor` options.
+Bondy Connect does not read the `_limit` and `_cursor` options.
 
 Raises [`wamp.error.invalid_argument`](/connect/reference/wamp_api/errors/wamp_invalid_argument)
 if this procedure did not mint `cursor`, or if an incompatible release minted it.
@@ -183,13 +193,17 @@ truncated stream marked `has_more: false` would claim to be complete. The
 chunks already delivered are good as far as they go.
 :::
 
-#### bondy.alarm.catalogue() -> [catalogue] {.wamp-procedure}
+#### bondy.alarm.catalogue() -> [page] {.wamp-procedure}
 
-Every alarm condition this build can raise, as `{"entries": [...]}`. This is
-the runtime form of the [Alarm Catalogue](/connect/reference/alarms) and is
+Every alarm condition this build can raise, as a
+[page](/connect/reference/wamp_api/pagination) of
+[catalogue entries](#catalogue-entry) ordered by `id_pattern`. This is the
+runtime form of the [Alarm Catalogue](/connect/reference/alarms) and is
 authoritative for the node answering.
 
-Takes no arguments and contacts no peer.
+Takes no positional arguments. Takes the `limit` and `cursor` keyword arguments
+(default 100, maximum 1000). Contacts no peer. Before 1.3.0, this procedure
+returned every entry as `{"entries": [...]}`. The list is now `values`.
 
 ## Payloads
 

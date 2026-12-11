@@ -46,7 +46,7 @@ built-in default listed here.
 
 A comma separated, priority ordered list of the MCP protocol versions this
 endpoint accepts; the default is `2026-07-28, 2025-11-25, 2025-06-18`. The effective set is this list intersected with what
-Bondy implements, and version negotiation answers a supported requested
+Bondy Connect implements, and version negotiation answers a supported requested
 version or the latest configured one. List `2026-07-28` alone for a
 modern-only (sessionless) endpoint; keep the handshake-era revisions while
 your clients' SDKs still speak them.
@@ -77,7 +77,7 @@ Maximum size of an MCP request body on this listener.
 
 @[config](listeners.$name.mcp.max_inflight,integer,64,v1.0.0)
 
-Has no effect. Bondy accepts the key but does not limit the number of
+Has no effect. Bondy Connect accepts the key but does not limit the number of
 concurrent MCP calls per session.
 
 @[config](listeners.$name.mcp.idle_timeout,duration,10m,v1.0.0)
@@ -94,7 +94,7 @@ Page size used for MCP list results when the client does not name one.
 
 @[config](listeners.$name.mcp.schema.max_depth,integer,32,v1.0.0)
 
-Has no effect. Bondy accepts the key, but does not validate the arguments
+Has no effect. Bondy Connect accepts the key, but does not validate the arguments
 of an MCP request against a tool's input schema.
 
 @[config](listeners.$name.mcp.schema.max_validation_ms,duration,50ms,v1.0.0)
@@ -139,13 +139,13 @@ rebuild per realm.
 ## Request continuations
 
 When a tool answers that it needs more input (the specification's
-multi-round-trip mechanism), Bondy seals the continuation into a
+multi-round-trip mechanism), Bondy Connect seals the continuation into a
 `requestState` envelope — encrypted under the realm's keys and bound to the
 principal, the tool and the arguments.
 
 @[config](mcp.request_state.ttl,duration,5m,v1.0.0)
 
-How long a continuation stays valid. Bondy rejects a retry that arrives
+How long a continuation stays valid. Bondy Connect rejects a retry that arrives
 after this window. This bounds the replay window — keep it short.
 
 @[config](mcp.request_state.max_size,bytesize,64KB,v1.0.0)
@@ -165,13 +165,13 @@ counters always carry the name.
 
 ## Upstream MCP servers
 
-An upstream declaration connects Bondy, as an MCP *client*, to a
+An upstream declaration connects Bondy Connect, as an MCP *client*, to a
 third-party MCP server and registers each of its tools as a WAMP procedure
-— see [the concept page](/connect/concepts/mcp_gateway#bondy-as-an-mcp-client-upstreams)
+— see [the concept page](/connect/concepts/mcp_gateway#bondy-connect-as-an-mcp-client-upstreams)
 for the trust model (definition pinning, drift blocking). Replace
 `$upstream` with a name of your choosing.
 
-Projected upstream procedures never enter Bondy's **own** served manifests
+Projected upstream procedures never enter Bondy Connect's **own** served manifests
 by themselves — upstream-supplied definitions are a prompt-injection
 channel and are never written to the interface store — so re-exposing one
 to agents takes an explicit overlay entry naming it, in either manifest

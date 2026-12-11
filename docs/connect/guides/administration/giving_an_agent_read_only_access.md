@@ -21,7 +21,7 @@ related:
 
 # Giving an Agent Read-Only Access
 
-Let an SRE agent observe a Bondy cluster over MCP — read alarms, correlate them
+Let an SRE agent observe a Bondy Connect cluster over MCP — read alarms, correlate them
 with the catalogue, watch transitions, and recommend a remediation — without
 giving it the ability to change anything, and without handing it an operator's
 credential.
@@ -37,7 +37,7 @@ the alarm and task APIs answer in. You also need a master-realm session for
 yourself to run the steps below.
 
 ::: warning This is a master-realm grant
-The agent will hold a credential for the most privileged realm Bondy has.
+The agent will hold a credential for the most privileged realm Bondy Connect has.
 Everything below narrows what that credential can do, but the narrowing is the
 protection — review it as you would any master-realm grant, not as a monitoring
 convenience.
@@ -46,23 +46,29 @@ convenience.
 ## 1. Get the shipped overlay document
 
 Call [`bondy.mcp.overlay.suggested`](/connect/reference/wamp_api/mcp). It takes
-no arguments and returns the documents Bondy ships:
+no arguments and returns the documents Bondy Connect ships:
 
 ```json
-{"documents": [{"id": "bondy_sre_read", "version": "1.0.0", "entries": [ ... ]}]}
+{"documents": [{"id": "bondy_sre_read", "version": "1.1.0", "entries": [ ... ]}]}
 ```
 
 `bondy_sre_read` names six tools and three resources in the master realm:
 
 | Entry | Kind | What it gives the agent |
 |---|---|---|
-| `bondy.alarm.list` | tool | Every alarm raised across the cluster, plus which nodes were silent. |
+| `bondy.alarm.list` | tool | A page of the alarms raised across the cluster, plus which nodes were silent. |
 | `bondy.alarm.get` | tool | One alarm by its wire id, and where it holds. |
 | `bondy.alarm.history` | tool | A page of the cluster's transitions, newest first, naming any node the page could not reach. |
-| `bondy.alarm.catalogue` | tool | Every condition this build can raise, with what to observe and the sanctioned tasks. |
-| `bondy.task.catalogue` | tool | Every sanctioned remediation, with its impact, blast radius and arguments. |
+| `bondy.alarm.catalogue` | tool | A page of the conditions this build can raise, with what to observe and the sanctioned tasks. |
+| `bondy.task.catalogue` | tool | A page of the sanctioned remediations, with their impact, blast radius and arguments. |
 | `bondy.task.describe` | tool | Whether one procedure is a sanctioned task. |
 | `bondy.alarm.raised` / `.updated` / `.cleared` | resources | The transition stream, as MCP resources the agent can subscribe to. |
+
+The four paginated tools declare the `limit` and `cursor` arguments, so the agent
+can read every page. See [Pagination](/connect/reference/wamp_api/pagination).
+Version 1.0.0 of the document declared them only for `bondy.alarm.history`. An
+agent served by an overlay of version 1.0.0 reads only the first page of the
+other three: load version 1.1.0.
 
 Returning the document has not exposed anything. Nothing is loaded yet.
 
@@ -123,7 +129,7 @@ and revoking the ticket revokes the agent.
 ## 5. Point the agent at the endpoint
 
 The agent presents the ticket as a `Bearer` credential against the master
-realm's MCP path. Bondy tells a ticket from an OAuth2 JWT by its claims, so no
+realm's MCP path. Bondy Connect tells a ticket from an OAuth2 JWT by its claims, so no
 extra configuration is needed.
 
 ## 6. Verify the projection
@@ -149,12 +155,12 @@ act.
 ## Letting the agent act, later
 
 If you decide an agent should run a remediation, that is a second, deliberate
-change and Bondy ships nothing for it. Write your own overlay document naming
+change and Bondy Connect ships nothing for it. Write your own overlay document naming
 the specific procedures you sanction, grant a second group `wamp.call` on
 exactly those URIs, and issue the agent a ticket carrying that group.
 
 Read [`bondy.task.catalogue`](/connect/reference/wamp_api/task) first. It gives
 you each procedure's `impact`, `blast_radius`, whether it is `idempotent`, what
 `reverses` it, and whether it supports `dry_run` — which is the material for
-deciding which ones you are prepared to sanction, and the reason Bondy does not
+deciding which ones you are prepared to sanction, and the reason Bondy Connect does not
 decide it for you.

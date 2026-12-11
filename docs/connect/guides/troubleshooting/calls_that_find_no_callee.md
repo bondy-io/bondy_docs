@@ -91,7 +91,7 @@ sum by (node, outcome) (rate(bondy_rpc_rib_retries_total[5m]))
 
 |`outcome`|Meaning|
 |---|---|
-|`node`|Bondy routed the call to another node. The caller saw no error.|
+|`node`|Bondy Connect routed the call to another node. The caller saw no error.|
 |`local`|A registration on the caller's own node took the call. The caller saw no error.|
 |`exhausted`|No untried node, no time, or no budget was left. The caller received `wamp.error.no_eligible_callee`.|
 

@@ -2,7 +2,7 @@
 When a request conflicts with the current state of the resource it names.
 
 ## Description
-Bondy raises this error when a deletion would leave other resources without something they depend on. The error is permanent: the same call fails in the same way until you remove the dependent resources. Over HTTP, Bondy maps it to the status `409 Conflict`.
+Bondy Connect raises this error when a deletion would leave other resources without something they depend on. The error is permanent: the same call fails in the same way until you remove the dependent resources. Over HTTP, Bondy Connect maps it to the status `409 Conflict`.
 
 These procedures raise it:
 

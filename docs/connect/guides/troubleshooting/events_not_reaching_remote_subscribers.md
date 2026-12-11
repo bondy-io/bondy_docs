@@ -59,7 +59,8 @@ sum by (node, reason, family) (rate(bondy_wamp_dropped_total[5m]))
 |`reason`|Meaning|
 |---|---|
 |`shed` with `family="relay"`|The node dropped messages that arrived from a peer node, because the flow worker's share of [`load_regulation.router.flow_pool.capacity`](/connect/reference/configuration/overload_protection#load_regulation.router.flow_pool.capacity) was in use. The subscribers on this node are slower than the publishers that feed them.|
-|`payload_size_exceeded`|An `EVENT` was longer than the message length a RawSocket subscriber announced. Only that subscriber missed it. See [RawSocket message length](/connect/reference/protocols/wamp#rawsocket-message-length).|
+|`payload_size_exceeded` with `family="event"`|An `EVENT` was longer than the message length a RawSocket subscriber announced. Only that subscriber missed it. See [RawSocket message length](/connect/reference/protocols/wamp#rawsocket-message-length).|
+|`unencodable` with `family="event"`|An `EVENT` held a value the subscriber's serializer cannot write. Only that subscriber missed it. See [Values a serializer cannot write](/connect/reference/serialization#values-a-serializer-cannot-write).|
 
 A `shed` rate on the subscriber's node is the loss. Go to step 4 to find what makes the lane slow.
 
@@ -102,5 +103,5 @@ Depth multiplied by service time estimates the wait of each message in a queue.
 ## See also
 
 - [Prometheus Metrics Reference](/connect/reference/metrics#event-delivery-path) for every histogram on the delivery path.
-- [WAMP Compliance](/connect/reference/protocols/wamp#nc1) for the ordering Bondy guarantees between nodes.
+- [WAMP Compliance](/connect/reference/protocols/wamp#nc1) for the ordering Bondy Connect guarantees between nodes.
 - [Diagnosing Calls That Find No Callee](/connect/guides/troubleshooting/calls_that_find_no_callee) for the same routing view applied to calls.

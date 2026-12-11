@@ -3,7 +3,7 @@ related:
     - text: Deletion and Reclamation
       type: Concept
       link: /connect/concepts/deletion_and_reclamation
-      description: The other license causal stability grants, and how Bondy reclaims space for deleted replicated data.
+      description: The other license causal stability grants, and how Bondy Connect reclaims space for deleted replicated data.
     - text: Data Storage & AAE Configuration Reference
       type: Configuration Reference
       link: /connect/reference/configuration/data_storage
@@ -12,7 +12,7 @@ related:
 
 # Per-Origin Prefix Closure
 
-Every replicated Bondy table converges because every node eventually applies
+Every replicated Bondy Connect table converges because every node eventually applies
 the same set of operations. The observed-remove (add-wins) tables rely on
 something stronger: that each node applies any single origin's operations as
 an unbroken prefix — operation 7 never lands where operations 5 and 6 are

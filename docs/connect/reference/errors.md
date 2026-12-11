@@ -18,12 +18,19 @@ related:
 
 # Error Reference
 
-Every failure Bondy reports to a peer is one error value, projected onto the
+Every failure Bondy Connect reports to a peer is one error value, projected onto the
 transport in use. A WAMP `ERROR` carries the error's URI as its `ErrorUri`, one
 human-readable sentence as `Args[0]`, and the payload below as `KWArgs`. An HTTP
 API Gateway response carries the same payload as its JSON body, with a status
 code derived from the same URI. Identifying a failure means the same thing on
 both transports.
+
+A WAMP `ABORT` that Bondy Connect sends carries the error's URI as its `Reason`
+and the whole payload below as its `Details`. There is one exception: when a
+field of a client's message fails validation, the `ABORT` has the reason
+`wamp.error.protocol_violation`, and its `Details` holds the result of the
+validation instead: `code` (such as `invalid_datatype`), `key` (the field),
+`value`, `message` and `description`.
 
 ## The error payload
 
@@ -44,10 +51,10 @@ both transports.
 | Field | Contract |
 | --- | --- |
 | `uri` | The error's identity, and the only field to branch on. Always present, always a valid URI. |
-| `code` | A short token retained for compatibility with the payloads Bondy emitted before this catalogue existed. Fixed per error type, and not always derivable from `uri`. Do not branch on it in new code. |
+| `code` | A short token retained for compatibility with the payloads Bondy Connect emitted before this catalogue existed. Fixed per error type, and not always derivable from `uri`. Do not branch on it in new code. |
 | `handle` | A stable identifier for support and documentation, such as `C010`. Never interpreted by software. |
 | `nature` | `transient` or `permanent`. See [Retry semantics](#retry-semantics). |
-| `message` | One sentence, safe to show a user. Also `Args[0]` of a WAMP `ERROR`, except for `wamp.error.not_authorized` raised by a Bondy administration procedure, whose `Args[0]` is this whole payload map. |
+| `message` | One sentence, safe to show a user. Also `Args[0]` of a WAMP `ERROR`, except for `wamp.error.not_authorized` raised by a Bondy Connect administration procedure, whose `Args[0]` is this whole payload map. |
 | `description` | A longer explanation, safe to show a user. May be empty. |
 | `details` | Structured context: the offending key, the limit reached, the realm that was missing. Values are JSON scalars, lists or maps. |
 | `causes` | Errors that led to this one, outermost first. Each entry has this same shape. Usually empty. |
@@ -55,7 +62,7 @@ both transports.
 | `trace_id` | Present only on an internal error. A W3C Trace Context `trace-id`: 32 lowercase hex characters. |
 
 ::: tip Branch on `uri`, not `code`
-`code` exists so that clients written against older Bondy releases keep working.
+`code` exists so that clients written against older Bondy Connect releases keep working.
 It is stable, but it is not a single vocabulary: for some errors it is a bare
 token and for others a full URI. `uri` is the identity.
 :::
@@ -67,7 +74,7 @@ Every key of `details` also appears at the top level of the payload, because
 ### What a peer never receives
 
 Stacktraces, exception reasons and internal terms are held outside the payload
-and written only to the log. A failure Bondy cannot explain safely is reported
+and written only to the log. A failure Bondy Connect cannot explain safely is reported
 as `bondy.error.internal_error` with a `trace_id` and nothing else. The same
 `trace_id` appears on the server log entry holding the actual reason, so an
 operator can join the two without the peer ever seeing it.
@@ -75,15 +82,15 @@ operator can join the two without the peer ever seeing it.
 Every value in the payload is JSON-encodable by construction. A term with no
 JSON representation is rendered as text. Within `details`, a value nested deeper
 than 8 levels is rendered as text, and each string is truncated to about 4096
-bytes, ending in `...`. Bondy does not truncate `message` or `description`, and
+bytes, ending in `...`. Bondy Connect does not truncate `message` or `description`, and
 does not bound the total size of the payload.
 
 ### Correlating requests and errors
 
-Bondy generates the `trace_id` of an internal error from a UUIDv7, so trace
+Bondy Connect generates the `trace_id` of an internal error from a UUIDv7, so trace
 IDs sort by creation time. The HTTP API Gateway gives every request an ID of
 the same kind when the request arrives. An API specification reads that ID as
-`{{request.id}}`. When an action fails, Bondy logs the error against the same
+`{{request.id}}`. When an action fails, Bondy Connect logs the error against the same
 ID, and the specification can return it to the client as `{{action.error.id}}`.
 The log record carries the value that the client receives, so either ID
 locates the record of a failure.
@@ -245,7 +252,7 @@ these errors describes it. The payload carries the relay's configured **name**
 
 The text of an SMTP reply never reaches a caller either. Only the three-digit
 reply code survives, because a relay banner is written by someone other than
-Bondy and may quote the recipient, the subject, or anything else its operator
+Bondy Connect and may quote the recipient, the subject, or anything else its operator
 chose to put there.
 
 `mail_rejected` is **400 and not 502**: the relay was reachable and working,

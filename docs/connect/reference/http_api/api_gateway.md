@@ -51,7 +51,7 @@ The [load errors](/connect/reference/wamp_api/api_gateway#load-an-api-spec) say 
 
 ## Reading specifications
 
-`GET /api_specs/:id` answers with the stored specification. `GET /api_specs` answers with an array of every stored specification.
+`GET /api_specs/:id` answers with the stored specification. `GET /api_specs` answers with one page of the stored specifications, ordered by `id`: `values`, `has_more` and, when `has_more` is `true`, `cursor`. The query parameters `_limit` and `_cursor` select the page. See [Paginated routes](/connect/reference/http_api/index#paginated-routes). Before 1.3.0, `GET /api_specs` answered an array of every stored specification.
 
 `GET /api_specs/:id/info` answers with a summary of the stored specification: the properties `id`, `name`, `host` and `realm_uri`, and `meta` and `ts` when the specification has them. The summary leaves out the versions and paths.
 

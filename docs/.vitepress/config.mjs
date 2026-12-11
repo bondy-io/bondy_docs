@@ -796,6 +796,12 @@ function guidesSidebar() {
           description: 'Convert bondy.conf, update WAMP and HTTP clients, and review realm authentication when you leave a 1.0.0 release candidate.'
         },
         {
+          text: 'Rolling Back to 1.0.0-rc.65',
+          link: '/connect/guides/deployment/rollback_to_rc65',
+          isFeature: true,
+          description: 'Convert an export of a 1.2 or 1.3 cluster into a backup that a new rc.65 cluster restores.'
+        },
+        {
           text: 'Linking an Edge Node to a Remote Router',
           link: '/connect/guides/deployment/linking_an_edge_node',
           isFeature: true,
@@ -836,6 +842,12 @@ function guidesSidebar() {
           link: '/connect/guides/administration/responding_to_alarms',
           isFeature: true,
           description: 'From a raised alarm to its signals, its sanctioned remediation, and a confirmed clear.'
+        },
+        {
+          text: 'When a Single Node Remains',
+          link: '/connect/guides/administration/when_a_single_node_remains',
+          isFeature: true,
+          description: 'Keep a cluster in service when every node but one has stopped, and restore the normal setting afterwards.'
         },
         {
           text: 'Load Regulation and Rate Limiting',
@@ -1066,6 +1078,12 @@ function conceptsSidebar() {
           link: '/connect/concepts/clustering',
           isFeature: true,
           description: 'How Bondy Connect forms a cluster.'
+        },
+        {
+          text: 'The Authentication Freshness Fence',
+          link: '/connect/concepts/authentication_freshness_fence',
+          isFeature: true,
+          description: 'When a node accepts a new authentication, and how the node settings and the listener setting combine.'
         },
         {
           text: 'Registry Routing (RIB)',
@@ -1496,7 +1514,12 @@ function wampAPISidebar() {
       text: 'WAMP API Reference',
       description: 'Administering Bondy over WAMP, including the procedures and events the WAMP Meta API defines.',
       items: [
-        { text: 'Overview', link: '/connect/reference/wamp_api/index' }
+        { text: 'Overview', link: '/connect/reference/wamp_api/index' },
+        {
+          text: 'Pagination',
+          link: '/connect/reference/wamp_api/pagination',
+          description: 'How the procedures that return a collection return it one page at a time: limit, cursor, and the rules for a walk.'
+        }
       ]
     },
     {
