@@ -23,8 +23,8 @@ related:
 
 Establish whether a cluster's replicated state has converged, and — when it has
 not — whether it is repairing itself or stuck. Use this after a node restart, a
-partition, a rolling upgrade, or any time a write made on one node is not
-visible on another.
+partition, an upgrade, or any time a write made on one node is not visible on
+another.
 
 This guide assumes Prometheus is scraping every node. See [Monitoring with
 Prometheus & Grafana](/connect/guides/administration/monitoring) if it is not.
