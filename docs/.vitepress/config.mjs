@@ -426,6 +426,7 @@ function nav() {
         { text: 'Alarms', link: '/connect/reference/alarms' },
         { text: 'Logging', link: '/connect/reference/logging' },
         { text: 'Errors', link: '/connect/reference/errors' },
+        { text: 'Security Advisories', link: '/connect/reference/security_advisories' },
         { text: 'Glossary', link: '/connect/reference/glossary' }
       ]
     },
@@ -1316,6 +1317,18 @@ function referenceSidebar() {
           link: '/connect/reference/errors',
           isFeature: true,
           description: 'The payload Bondy returns when a request fails, and every error URI it can carry.'
+        }
+      ]
+    },
+    {
+      text: 'Security',
+      description: 'The vulnerabilities fixed in Bondy Connect, and how to report one.',
+      items: [
+        {
+          text: 'Security Advisories',
+          link: '/connect/reference/security_advisories',
+          isFeature: true,
+          description: 'Each fixed vulnerability, the versions it affects and the release that fixes it.'
         }
       ]
     }
