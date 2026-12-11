@@ -11,29 +11,59 @@ related:
       description: The changes in each release, and the action each one needs.
 ---
 
+<script setup>
+import { data } from './security_advisories.data.js'
+</script>
+
 # Security Advisories
 
-The vulnerabilities fixed in Bondy Connect, newest first. Each entry links to its GitHub security advisory. The advisory is the authoritative record: it holds the severity score, the affected versions and any later correction.
+The vulnerabilities fixed in Bondy Connect, newest first. Each entry links to its GitHub security advisory. The advisory is the authoritative record: it holds the details, the workarounds and any later correction.
 
 ## Advisories
 
-| Advisory | CVE | Affected | Fixed in | Summary |
-| --- | --- | --- | --- | --- |
-| [GHSA-4qv2-fp5r-6q6p][ghsa-4qv2] | Requested | 1.2.1 and earlier | 1.3.0 | A clustered node accepts peers that have not authenticated, and such a peer can run commands on the node. |
+<p v-if="data.currentUrl">
+  This version of the documentation does not keep the list. See the
+  <a :href="data.currentUrl">security advisories</a> of the current version.
+</p>
 
-### GHSA-4qv2-fp5r-6q6p: unauthenticated cluster peers
+<p v-else-if="data.advisories.length === 0">
+  Bondy Connect has published no security advisories.
+</p>
 
-The cluster peer listener accepted a connection from anyone who could reach the peer port. Such a connection could run commands on the node and join the cluster.
-
-From 1.3.0, a node with `cluster.enabled = on` refuses to start unless its peer listener admits only authenticated peers. To upgrade, configure peer authentication or mutual TLS on every node, then stop the whole cluster and start it with the new configuration. See [What's New in 1.3](/connect/whats_new#_1-3-0) and [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
-
-The fix follows from the Partisan advisory [GHSA-38p4-3gp9-mfx9][ghsa-38p4].
-
-Reported by Ozgun Kultekin (Wakefield, [wakefield.co](https://wakefield.co)).
+<table v-else>
+  <thead>
+    <tr>
+      <th>Advisory</th>
+      <th>Severity</th>
+      <th>Affected</th>
+      <th>Fixed in</th>
+      <th>Summary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr v-for="a in data.advisories" :key="a.ghsa">
+      <td>
+        <a :href="a.url">{{ a.ghsa }}</a><br>
+        <span v-if="a.cve">{{ a.cve }}</span>
+        <span v-else>No CVE ID yet</span><br>
+        Published {{ a.published }}
+      </td>
+      <td>{{ a.severity }}</td>
+      <td><code v-for="r in a.affected" :key="r">{{ r }}</code></td>
+      <td><code v-for="p in a.patched" :key="p">{{ p }}</code></td>
+      <td>
+        {{ a.summary }}
+        <template v-if="a.credits.length">
+          <br>Reported by
+          <template v-for="(c, i) in a.credits" :key="c.login">
+            <template v-if="i > 0">, </template><a :href="c.url">{{ c.login }}</a>
+          </template>
+        </template>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Reporting a vulnerability
 
 Do not open a public issue. Report the vulnerability privately on the [bondy-connect security page](https://github.com/bondy-io/bondy-connect/security).
-
-[ghsa-4qv2]: https://github.com/bondy-io/bondy-connect/security/advisories/GHSA-4qv2-fp5r-6q6p
-[ghsa-38p4]: https://github.com/lasp-lang/partisan/security/advisories/GHSA-38p4-3gp9-mfx9

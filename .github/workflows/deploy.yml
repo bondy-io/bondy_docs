@@ -9,6 +9,13 @@ name: Deploy
 on:
   push:
     branches: [main, develop]
+  # The security advisories page reads GitHub at build time (see
+  # security_advisories.data.js). A daily build picks up a new advisory or a
+  # newly assigned CVE ID without waiting for a push. A schedule runs on the
+  # default branch, so it is a production deploy.
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
 
 # One group per branch, so a develop push never cancels a main deploy.
 concurrency:
@@ -39,6 +46,8 @@ jobs:
       # so a deploy without /pagefind/ contributes nothing to site-wide
       # search and its own search box comes up empty.
       - name: Build and index documentation (current version)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run docs:release
 
       - name: Assemble combined site

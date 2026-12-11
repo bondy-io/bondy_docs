@@ -24,6 +24,8 @@ jobs:
         run: npm ci
 
       - name: Build documentation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run docs:build
 
       - name: Upload build artifacts
