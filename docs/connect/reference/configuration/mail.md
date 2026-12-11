@@ -246,6 +246,10 @@ sends.
 
 Messages per second, refilled continuously. `0` disables the limit. Fractional
 rates are accepted: a relay permitting thirty messages a minute is `0.5`.
+The rate is at most 1,000,000. A relay whose rate and burst the limiter
+cannot hold, a rate over 1,000,000 or a burst that takes more than 2^62
+nanoseconds to refill, is disabled at start, and the node logs
+`Invalid mail relay rate limit, relay disabled`.
 
 This protects the relay's own quota, so refusal happens on the caller's side of
 the queue — before the message occupies it. A refused message answers

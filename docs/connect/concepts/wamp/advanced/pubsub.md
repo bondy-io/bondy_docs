@@ -500,7 +500,7 @@ Bondy Connect does not implement subscription revocation. See [WAMP](/connect/re
 
 In Payload Passthru Mode the publisher sends a payload Bondy Connect does not read. The payload is often encrypted end to end, or encoded in a format only the publisher and subscribers understand. Bondy Connect routes it without decoding it.
 
-A publisher turns on Payload Passthru Mode by setting `ppt_scheme` in the `PUBLISH` options. The payload must then be a single binary value in the arguments list, with no keyword arguments; Bondy Connect rejects any other payload shape. These options describe the payload:
+A publisher turns on Payload Passthru Mode by setting `ppt_scheme` in the `PUBLISH` options. The payload must then be a single binary value in the arguments list, with no keyword arguments, or no payload at all. Bondy Connect refuses any other payload shape when the `PUBLISH` arrives, whatever the serializer, and aborts the publisher's session (see [Serialization](/connect/reference/serialization#payload-passthru-mode)). These options describe the payload:
 
 - `ppt_scheme` (required): identifies the key management scheme, for example the name of a key provider known to the subscribers.
 - `ppt_serializer`: the serializer used to encode the payload, such as `json`, `msgpack` or `cbor`, or a tunnelled protocol such as `mqtt`.

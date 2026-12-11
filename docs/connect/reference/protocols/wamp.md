@@ -35,10 +35,12 @@ Bondy Connect never sends a client a message longer than the length the client a
 
 |Message|What Bondy Connect does|
 |---|---|
-|`EVENT`|Drops the event for that subscriber only. Other subscribers receive it. The drop counts in [`bondy_wamp_dropped_total`](/connect/reference/metrics#wamp-messaging-rpc) with `reason="payload_size_exceeded"` and `family="event"`.|
+|`EVENT`|Drops the event for that subscriber only. Other subscribers receive it.|
 |`RESULT`, or a callee's `ERROR`|Sends the caller `ERROR` with `wamp.error.payload_size_exceeded` for the call instead.|
 |Progressive `RESULT`|Ends the call. The caller receives the results before it, then `ERROR` with `wamp.error.payload_size_exceeded`, and nothing after it. Bondy Connect interrupts the callee.|
 |`INVOCATION`|Does not send it. The caller receives `ERROR` with `wamp.error.payload_size_exceeded`. When the callee already has earlier input of a progressive call, Bondy Connect interrupts it, and the callee receives none of the later input.|
+
+Each refusal counts in [`bondy_wamp_dropped_total`](/connect/reference/metrics#wamp-messaging-rpc) with `reason="payload_size_exceeded"`. The `family` label is the type of the refused message: `event`, `result`, `error` or `invocation`. A message that holds a value the client's serializer cannot write gets the same handling, with `wamp.error.invalid_payload`. See [Values a serializer cannot write](/connect/reference/serialization#values-a-serializer-cannot-write).
 
 The specification forbids the router to send such a message, and leaves the handling to the router. Bondy Connect drops an event rather than refusing the publication, because one subscriber's limit then does not stop delivery to the others.
 

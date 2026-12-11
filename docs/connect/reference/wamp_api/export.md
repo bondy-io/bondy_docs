@@ -65,7 +65,7 @@ None.
 None.
 
 #### Errors
-Raises `bondy.error.conflict` if another export or import is already running: only one runs at a time, node-wide. The message says which one runs. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `path` is absent.
+Raises `bondy.error.conflict` if another export or import is already running: only one runs at a time, node-wide. The message says which one runs. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `path` is absent. Raises `bondy.error.invalid_value` if `path` is not Unicode text.
 
 ### Check status
 ##### bondy.export.status(info) -> status {.wamp-procedure}
@@ -105,7 +105,7 @@ Three shapes, depending on what was asked:
 
 - **Called with `{}`** — returns the bare node-wide status: the string `export_in_progress` or `import_in_progress`, or `null` when nothing runs.
 - **Called with the `filename` of the operation currently running** — returns `{status, elapsed_time_secs}`, `status` being whichever of the two in-progress values applies. For an import, the result also has the [import report](#import-report).
-- **Called with any other `filename`** (including one whose export or import has already finished) — reads that file's own header directly: `{filename, format, vsn, node, mod_vsn, timestamp, status, bad_bytes}`, where this `status` is `ok`, `invalid_format`, `corrupt`, or `blocked` (the file's own integrity, not an in-progress state), and `recovered` is present when the log driver had to repair the file's tail on open. The header's `bad_bytes` covers the first chunk of the file only. For the file of the last import, the result also has the [import report](#import-report).
+- **Called with any other `filename`** (including one whose export or import has already finished) — reads that file's own header directly: `{filename, format, vsn, node, mod_vsn, timestamp, status, bad_bytes}`, where this `status` is `ok`, `invalid_format`, `corrupt`, or `blocked` (the file's own integrity, not an in-progress state), and `recovered` is present when the log driver had to repair the file's tail on open. The header's `bad_bytes` covers the first chunk of the file only. `ok` means that an import accepts the header. `invalid_format` means that the file is not an export: it is not a log, it holds no terms, or its first term is not a header that an import accepts. An `invalid_format` result has `filename` and `status`, and `bad_bytes` and `recovered` when they are known, but no header keys. Before 1.3.0, a file that is not a log, or whose first term is not an export header, returned `bondy.error.internal_error`, and a header that an import refuses for its version returned `ok`. For the file of the last import, the result also has the [import report](#import-report).
 
 #### Import report
 The `import` key holds an object with these keys:
@@ -134,7 +134,7 @@ The reasons for a legacy file are listed in [Upgrading to 1.0.0](/connect/guides
 Bondy Connect updates the report after every write, so the report of a failed import shows what it wrote before failing. Bondy Connect returns the report only for the `filename` string that started the import: another path to the same file returns the header alone. The node keeps the report of its last import only, and loses it on restart; a new export or import replaces it.
 
 #### Errors
-Raises `bondy.error.not_found` if `filename` names a file that doesn't exist.
+Raises `bondy.error.not_found` if `filename` names a file that doesn't exist. Raises `bondy.error.invalid_value` if `filename` names a directory. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error` for both. Raises `bondy.error.invalid_value` if `filename` is not Unicode text.
 
 ### Import an export
 ##### bondy.export.import(info) -> info {.wamp-procedure}
@@ -173,7 +173,7 @@ A dry run is an import in every other respect. It runs alone on the node, publis
 None.
 
 #### Errors
-Raises `bondy.error.internal_error` if another export or import is already running. Raises `bondy.error.missing_required_value` if `filename` is absent. Bondy Connect replies before it opens the file, so a file that does not exist or cannot be read is not reported by this call: the import fails afterwards, and [`bondy.export.import_failed`](#topics) is published.
+Raises `bondy.error.conflict` if another export or import is already running. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`. Raises `bondy.error.missing_required_value` if `filename` is absent. Raises `bondy.error.invalid_value` if `filename` is not Unicode text. Bondy Connect replies before it opens the file, so a file that does not exist or cannot be read is not reported by this call: the import fails afterwards, and [`bondy.export.import_failed`](#topics) is published.
 
 ## Topics
 Bondy Connect publishes these on the Master Realm as an export or import runs. Each carries only the filename — no elapsed time, record counts, or failure reason — so treat them as a notification to go check [`bondy.export.status`](#check-status) or the node's logs, not as the source of that detail.

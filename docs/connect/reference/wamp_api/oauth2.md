@@ -12,7 +12,7 @@ related:
 ---
 
 # OAuth2 Administration
-An OAuth2 **API client** and a **resource owner** are both, underneath, an ordinary [RBAC user](/connect/reference/wamp_api/user) — Bondy Connect just forces membership in a reserved group when creating one: `api_clients` for a client, `resource_owners` for a resource owner. There is no separate storage or entity type; `bondy.oauth2.client.add`, for instance, is `bondy.user.add` with the `api_clients` group appended to whatever groups you passed. The result, and the `username`/`groups`/`meta` fields you can set on it, are exactly the [user](/connect/reference/wamp_api/user#types) type.
+An OAuth2 **API client** and a **resource owner** are both, underneath, an ordinary [RBAC user](/connect/reference/wamp_api/user) — Bondy Connect just forces membership in a [built-in group](/connect/reference/wamp_api/group#built-in-groups) when creating one: `api_clients` for a client, `resource_owners` for a resource owner. There is no separate storage or entity type; `bondy.oauth2.client.add`, for instance, is `bondy.user.add` with the `api_clients` group appended to whatever groups you passed. The result, and the `username`/`groups`/`meta` fields you can set on it, are exactly the [user](/connect/reference/wamp_api/user#types) type.
 
 This page covers the `bondy.oauth2.*` procedures that manage these identities and their refresh tokens administratively. The client-facing token issuance and revocation flow — the `/oauth/token` and `/oauth/revoke` HTTP endpoints a resource owner's application actually calls — is covered in [OAuth2 Token](/connect/reference/wamp_api/oauth2_token).
 

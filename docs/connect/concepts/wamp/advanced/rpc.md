@@ -1179,11 +1179,11 @@ wampy.call('com.myapp.process_video_frame', [encryptedFrame], {
 
 :::
 
-Bondy Connect copies the `ppt_*` options of a `CALL` into `INVOCATION.Details`, and the options of a `YIELD` into `RESULT.Details`, so the receiving peer knows how to decode the payload.
+Bondy Connect copies the `ppt_*` options of a `CALL` into `INVOCATION.Details`, and the options of a `YIELD` into `RESULT.Details`, so the receiving peer knows how to decode the payload. In a call with progressive invocations, each `INVOCATION` takes the options of the `CALL` that carries its chunk.
 
 The mode constrains the message:
 
-- The payload must be a single binary positional argument, or no payload at all. A message in Payload Passthru Mode with keyword arguments, or with any other arguments, is invalid.
+- The payload must be a single binary positional argument, or no payload at all. A message in Payload Passthru Mode with keyword arguments, or with any other arguments, is invalid. Bondy Connect refuses it when it arrives, whatever the serializer, and aborts the sender's session.
 - Bondy Connect cannot read the payload, so it cannot serve a `CALL` in this mode to a procedure that Bondy Connect implements itself. It refuses such a call with `wamp.error.invalid_argument`.
 - An `ERROR` that Bondy Connect raises itself, such as an authorization refusal, carries no `ppt_*` details, because it has no opaque payload.
 

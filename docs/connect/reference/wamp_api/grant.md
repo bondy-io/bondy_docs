@@ -60,7 +60,6 @@ This procedure is used to create a new grant, which assigns specific permissions
 It creates a new grant and adds it to the given realm uri.
 
 Use cases:
-- grant **permissions** on any to `all` | {**user** | **group** [,...]}
 - grant **permissions** on {**resource**, `exact` | `prefix` | `wildcard`} to `all` | {**user** | **group** [,...]}
 
 A resource with `match` set to `prefix` covers every URI that starts with its `uri`, as a `prefix` registration or subscription matches one. The match does not stop at a URI component: a grant on `com.app.order` covers `com.app.orders_admin.delete`. To grant the URIs below one component only, end the `uri` with a dot: `com.app.order.`. The empty `uri` covers every URI. See [Prefix patterns](/connect/reference/protocols/wamp#prefix-patterns).
@@ -84,6 +83,7 @@ None.
 * [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
 * `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when a resource names the `uri` `any` (`details.key` is `uri`). `any` is not a resource: the empty `uri` with `match` set to `prefix` covers every URI. Before 1.3.0, Bondy Connect accepted such a grant, and it authorized nothing.
 
 #### Examples
 
@@ -170,9 +170,9 @@ None.
 
 #### Errors
 
-* [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the given realm uri does not exist.
 * `wamp.error.no_such_role`: when a given role is neither a user nor a group of the realm. `details.roles` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when there are validation failures on the given data.
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when a resource names the `uri` `any` (`details.key` is `uri`). `any` is not a resource: the empty `uri` with `match` set to `prefix` covers every URI. Before 1.3.0, Bondy Connect accepted such a grant, and it authorized nothing.
 
 #### Examples
 
@@ -560,7 +560,7 @@ call bondy.user.grants \
         "roles": {
             "type": "array",
             "required": true,
-            "description": "A list of roles. Roles like as `all` or `anonymous` are allowed.",
+            "description": "A list of roles: user and group names, and the reserved groups `all` (every session) and `anonymous` (anonymous sessions), alone or with other roles. The names `bondy.realm.grants` lists, such as `group/ops`, `group/all` and `group/anonymous`, are accepted.",
             "items": {
                 "type": "string"
             }

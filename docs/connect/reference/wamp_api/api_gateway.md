@@ -42,7 +42,7 @@ Bondy Connect validates the specification by parsing it and compiling its routes
 
 A specification is identified by its `id`. Loading a specification whose `id` is already stored replaces the stored one. Bondy Connect stores the specification as submitted.
 
-Loading a specification also creates two groups in the specification's realm, `resource_owners` and `api_clients`, if they do not exist. [OAuth2 clients and resource owners](/connect/reference/wamp_api/oauth2) are users in these groups. The token endpoint checks that a client is in `api_clients` and a resource owner is in `resource_owners`.
+Every realm has the [built-in groups](/connect/reference/wamp_api/group#built-in-groups) `resource_owners` and `api_clients`. [OAuth2 clients and resource owners](/connect/reference/wamp_api/oauth2) are users in these groups. The token endpoint checks that a client is in `api_clients` and a resource owner is in `resource_owners`.
 
 #### Call
 

@@ -549,7 +549,7 @@ None.
 #### Errors
 
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided.
-* `bondy.error.unknown_error`, with `code` `invalid_datatype`: when the data type is invalid.
+* `bondy.error.invalid_value`, with `code` `invalid_datatype`: when the data type is invalid.
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid.
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid.
 

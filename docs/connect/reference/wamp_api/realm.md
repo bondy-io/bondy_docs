@@ -41,6 +41,8 @@ Every procedure on this page is available only to sessions attached to the **Mas
 
 Creates a new realm based on the provided data. The realm is persisted and asynchronously replicated to all the nodes in the cluster.
 
+A create refused while adding its groups, users, sources or grants leaves nothing: no realm, no data under its URI, and no SSO user it added.
+
 Publishes an event under topic [bondy.realm.created](#bondy-realm-created){.uri} after the realm has been created.
 
 ::: warning AUTHORIZATION
@@ -65,9 +67,10 @@ None.
 
 #### Errors
 
+* [bondy.error.conflict](/connect/reference/wamp_api/errors/conflict): when the URI still holds groups, users, sources or grants that no realm owns (left by a realm delete that did not finish, or written by an earlier version while no realm existed). `details.kinds` names them; remove them with `bondy.group.delete`, `bondy.user.delete`, `bondy.source.delete` and `bondy.grant.revoke`, which work on a URI with no realm.
 * [bondy.error.already_exists](/connect/reference/wamp_api/errors/already_exists): when the provided uri already exists.
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): for example when the provided `sso_realm_uri` property value doesn't exist or there are some inconsistent property values.
@@ -153,7 +156,7 @@ None.
 #### Errors
 
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): for example when the provided `sso_realm_uri` property value doesn't exist or there are some inconsistent property values.

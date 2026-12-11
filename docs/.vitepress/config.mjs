@@ -796,6 +796,12 @@ function guidesSidebar() {
           description: 'Convert bondy.conf, update WAMP and HTTP clients, and review realm authentication when you leave a 1.0.0 release candidate.'
         },
         {
+          text: 'Rolling Back to 1.0.0-rc.65',
+          link: '/connect/guides/deployment/rollback_to_rc65',
+          isFeature: true,
+          description: 'Convert an export of a 1.2 or 1.3 cluster into a backup that a new rc.65 cluster restores.'
+        },
+        {
           text: 'Linking an Edge Node to a Remote Router',
           link: '/connect/guides/deployment/linking_an_edge_node',
           isFeature: true,

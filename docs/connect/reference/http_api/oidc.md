@@ -37,7 +37,9 @@ The following endpoints are registered under the API version's `base_path`:
 | [Logout](#logout) | GET, POST | `<base_path>/oidc/logout` |
 | Verify | GET, HEAD | `<base_path>/oidc/verify`, or the scheme's `verify_path` |
 
-`<provider>` is the value of the security scheme's `provider` key. The verify endpoint checks a Bondy Connect credential for a reverse proxy, for example an NGINX `auth_request`. It answers `200` with the identity when the credential is valid, and `401` otherwise. See the [HTTP API Gateway Specification](/connect/reference/api_gateway/specification).
+`<provider>` is the value of the security scheme's `provider` key. The verify endpoint checks a Bondy Connect credential for a reverse proxy, for example an NGINX `auth_request`. It answers `200` with the identity when the credential is valid, and `401` otherwise. See the [HTTP API Gateway Specification](/connect/reference/api_gateway/specification#verify-route).
+
+When rate limiting is on, the login, callback and logout endpoints draw from the `auth` class, and the verify endpoint draws from the `http` class. A CORS preflight to any of them draws from `http`. Each endpoint charges the request before it does any other work. A throttled request answers `429` with a `retry-after` header. See [Rate limiting](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic).
 
 The login, callback and logout endpoints support `OPTIONS` for CORS preflight. The `Access-Control-Allow-Origin` header is set to the request's `Origin` header value.
 

@@ -80,13 +80,13 @@ None.
 
 #### Errors
 
+* [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the realm does not exist.
 * [bondy.error.already_exists](/connect/reference/wamp_api/errors/already_exists): when the provided username already exists.
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
-* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): for example when the provided `sso_realm_uri` property value doesn't exist.
 
 #### Examples
@@ -167,7 +167,7 @@ None.
 #### Errors
 
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid, or when the username is reserved
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.

@@ -932,7 +932,11 @@ model is described in
 These keys have **no defaults**: a class block's presence enables that
 class's budget on this listener (independently of the node-scope master
 switch), and each budget requires both its `rate` (tokens per second) and
-`capacity` (burst size). The `enabled` key exists to park a configured
+`capacity` (burst size). A `rate` is an integer from 1 to 1,000,000 and a
+`capacity` an integer from 1 to 4,611,686,018. A node refuses to start when
+a block in force sets one number or none; a block with `enabled = off` needs
+no numbers. A node also refuses to start when a value is outside its range,
+even in a block with `enabled = off`. The `enabled` key exists to park a configured
 budget without deleting its numbers. The checks are cheap enough to leave
 enabled everywhere — one lock-free atomic operation per configured scope
 per message, with no measurable effect on throughput or latency; see
@@ -985,8 +989,11 @@ requests per second (requests, not connections). Throttled requests answer
 @[config](listeners.$name.rate_limit.message.rate,integer,,v1.0.0)
 
 Maximum sustained WAMP message rate (`CALL`/`PUBLISH`/`SUBSCRIBE`/`REGISTER`)
-per session established through this listener, in messages per second. The
-budget is resolved once at session open, like the node-scope message class.
+per session established through this listener, in messages per second. A
+session reads this budget when it opens and again at most every 5 seconds, on
+its next message after that time, so a change reaches a live session within
+about 5 seconds. See
+[Rate limiting inbound traffic](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic).
 
 @[config](listeners.$name.rate_limit.message.capacity,integer,,v1.0.0)
 
@@ -1120,13 +1127,32 @@ then. That refusal fails the **whole** boot, not just that listener: the
 inventory is resolved as a unit, so one unusable entry stops every other
 listener starting too.
 
+A node also refuses to start when an enabled TLS listener has certificate
+material it cannot serve:
+
+- a certificate and key that do not belong together;
+- a key of a type other than RSA, RSA-PSS, EC or EdDSA, for example DSA,
+  ML-DSA or SLH-DSA;
+- an encrypted key, such as one with a passphrase given through
+  `advanced.config`;
+- with `tls.verify` set, a `cacertfile` that holds a certificate that cannot
+  be decoded.
+
+The node logs `Refused a TLS listener's certificate material` with the
+listener, the key (`certfile`, `keyfile`, `cacertfile` or `ciphers`), the
+file and the reason.
+
 The `tls.*` block is the only place a listener's certificate is read from —
 the reserved `admin` listener can be given one here directly, like any
 other.
 
 @[config](listeners.$name.tls.certfile,file,,v1.0.0)
 
-The PEM certificate (or chain) file.
+The PEM certificate file: the certificate first, then its intermediates.
+Bondy Connect sends clients the chain this file holds.
+Bondy Connect reads this file and `keyfile` when the node starts and on
+[`bondy.cert_manager.rotate_listener`](/connect/reference/wamp_api/cert_manager#rotate-listener-certificate),
+and at no other time. After you replace them, call `rotate_listener`.
 
 @[config](listeners.$name.tls.keyfile,file,,v1.0.0)
 
@@ -1134,17 +1160,21 @@ The PEM private key file.
 
 @[config](listeners.$name.tls.cacertfile,file,,v1.0.0)
 
-The CA certificate file, needed when requesting client certificates.
+The CA certificate file, needed when requesting client certificates. These
+CAs are the only trust store for client certificates, with or without a
+server name (SNI) in the handshake.
 
 @[config](listeners.$name.tls.versions,string,,v1.0.0)
 
-Comma-separated TLS protocol versions, of `1.2` and `1.3`.
+Comma-separated TLS protocol versions, of `1.2` and `1.3`. New deployments
+should use `1.3`. A listener that allows only `1.2` and has an Ed25519 key
+does not start: allow `1.3` or use another key type.
 
 @[config](listeners.$name.tls.verify,verify_peer|verify_none,,v1.0.0)
 
-For mTLS, `verify_peer` on its own only *requests* a client certificate — a
-client presenting none still connects. Requiring one takes
-`fail_if_no_peer_cert` too:
+For mTLS, `verify_peer` requires a client certificate issued by a CA in
+`cacertfile`; a client presenting none is refused unless
+`fail_if_no_peer_cert = off`:
 
 ```
 listeners.public_wamp_tls.tls.verify               = verify_peer
@@ -1152,11 +1182,22 @@ listeners.public_wamp_tls.tls.cacertfile           = /path/to/cacert.pem
 listeners.public_wamp_tls.tls.fail_if_no_peer_cert = on
 ```
 
-@[config](listeners.$name.tls.fail_if_no_peer_cert,on|off,off,v1.0.0)
+@[config](listeners.$name.tls.fail_if_no_peer_cert,on|off,,v1.0.0)
+
+Defaults to `on` with `verify = verify_peer` and `off` with `verify_none`.
 
 Bondy Connect sets neither `supported_groups` nor `signature_algs` on a listener, so
 the key-exchange groups and signature algorithms on offer are the OTP `ssl`
 defaults for the negotiated TLS version.
+
+Bondy Connect does not serve TLS 1.2 RSA key exchange: the suites named
+`TLS_RSA_WITH_*` (for example `AES128-SHA`), where the client encrypts the
+session secret to the server's RSA key. Bondy Connect holds the private key
+as a signing function, which keeps the key out of logs and reports, and OTP's
+`ssl` cannot decrypt with one. TLS 1.3, and the TLS 1.2 ECDHE suites in the
+`ssl` defaults, only sign with the key and are not affected. A node refuses
+to start, and `bondy.cert_manager.rotate_listener` refuses, when a listener
+with an RSA key lists such suites in its `ciphers` socket option.
 
 ## Boot-time validation
 

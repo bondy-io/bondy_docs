@@ -112,8 +112,9 @@ The same pattern serves WAMP raw socket and the bridge relay over TLS:
 
 ### Require client certificates (mTLS)
 
-`verify_peer` alone only *requests* a certificate — a client presenting
-none still connects. Requiring one takes the pair:
+`verify_peer` requires a client certificate issued by a CA in
+`cacertfile`; a client presenting none is refused unless
+`fail_if_no_peer_cert = off`:
 
 ```
 listeners.public_https.tls.cacertfile           = /etc/bondy/ssl/cacert.pem

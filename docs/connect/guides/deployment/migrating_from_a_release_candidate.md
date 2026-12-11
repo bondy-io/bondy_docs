@@ -157,6 +157,7 @@ Delete these keys. None has a replacement.
 | The `wamp.broker.*` and `wamp.dealer.*` feature keys | A WAMP feature is a capability of the build, not a setting. A client asks for features in `HELLO`. | 1.0.0 |
 | `wamp.transport_queue.overflow_strategy` | A full queue always evicts its oldest entry. | 1.0.0 |
 | `security.oidc.providers.enabled`, `security.oidc.providers.<id>.login_path`, `security.oidc.providers.<id>.redirect_path` | No code read them. You configure OIDC providers on the realm, in `oidc_providers`. The API Gateway specification gives the login and callback routes. | 1.0.1 |
+| `serializers.json.float_format` | JSON floats are always written in the shortest form that reads back as the same number. | 1.3.0 |
 
 Files written for a release candidate before `1.0.0-rc.65` can also set `erlang.kernel_polling`, `platform_etc_dir`, `nodename` or `distributed_cookie`. The current release does not read them. Set the node name and the cookie in `vm.args`. The `log.console.*`, `log.syslog`, `log.error.redirect` and `log.async_threshold.*` keys have no direct replacement. Configure each log handler under `log.handlers.$id.*`. The `check` report names a candidate key for each of these.
 
@@ -169,9 +170,9 @@ Files written for a release candidate before `1.0.0-rc.65` can also set `erlang.
 
 *Changed in 1.0.0.*
 
-A node that runs alone sets `cluster.enabled = off`. The key defaults to `on`. A single node left on `on` never compacts its history. Under the default fence settings, it also refuses every authentication from its first boot: only an anti-entropy round that reaches a peer confirms its security tables, and a node with no peer never completes one. Keep the default on every member of a cluster. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
+A node that runs alone sets `cluster.enabled = off`. The key defaults to `on`. A single node left on `on` refuses to start unless its peer listener authenticates peers, and with authentication set it never compacts its history. Under the default fence settings, it also refuses every authentication from its first boot: only an anti-entropy round that reaches a peer confirms its security tables, and a node with no peer never completes one. Keep the default on every member of a cluster. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering).
 
-A clustered node refuses to start when its peer listener admits peers that have not authenticated, and either the listener binds an address that is not loopback or `cluster.peer_discovery.enabled` is `on`. Set `cluster.peer_auth.methods` and the key of the method on every node, or turn on cluster TLS with `verify_peer` on both sides. No setting turns the refusal off: `cluster.tls.allow_insecure`, which 1.0.0 to 1.2.1 accepted, is removed in 1.3.0. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+A clustered node refuses to start when its peer listener admits peers that have not authenticated, whatever address the listener binds. Set `cluster.peer_auth.methods` and the key of the method on every node, or turn on cluster TLS with `verify_peer` on both sides. No setting turns the refusal off: `cluster.tls.allow_insecure`, which 1.0.0 to 1.2.1 accepted, is removed in 1.3.0. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 
 No release sets the Erlang distribution cookie to a fixed value. A tool that attaches to a node with the cookie `bondy` no longer connects. See [distributed_cookie](/connect/reference/configuration/node#distributed_cookie).
 
@@ -281,6 +282,8 @@ Every `bondy.*` procedure that returns a collection returns one page of it. A ca
 - Every serializer decodes nil as absent. A `null` option, such as `timeout`, is treated as if the client did not send it.
 - Over CBOR, Bondy Connect sends a valid UTF-8 string as a text string, not a byte string. Other binaries stay byte strings.
 - MessagePack is encoded by Bondy Connect's own codec. Four behaviours change. See [Serialization](/connect/reference/serialization#messagepack).
+- JSON floats are written in the shortest form that reads back as the same number, not with 16 decimals: `1.5` is sent as `1.5`, not `1.5000000000000000`. *Changed in 1.3.0.*
+- A message in Payload Passthru Mode whose payload is not one binary argument aborts the sender's session over every serializer, not only MessagePack. *Changed in 1.3.0.*
 
 ### Check the error URIs your clients match
 

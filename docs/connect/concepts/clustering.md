@@ -105,7 +105,7 @@ Whether a node clusters is decided by one setting, [`cluster.enabled`](/connect/
 A node with `on` waits for its members before it forgets anything, and it cannot tell "I am alone" from "I have just restarted and not yet rejoined", because Bondy Connect does not persist the cluster membership. It therefore treats a membership of one as a member that has not rejoined yet.
 
 ::: warning Run a single node with `cluster.enabled = off`
-A single node left on the default `on` refuses every authentication under the default fence policy and never compacts its history. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering) for this and for the rules on turning clustering on or off for a node that already holds data.
+A single node left on the default `on` refuses to start unless its peer listener authenticates peers. With authentication set, it refuses every authentication under the default fence policy and never compacts its history. See [Enabling clustering](/connect/reference/configuration/cluster#enabling-clustering) for this and for the rules on turning clustering on or off for a node that already holds data.
 :::
 
 ## Cluster Formation
@@ -134,7 +134,7 @@ All nodes in a cluster must run the same Bondy Connect release. Rolling upgrades
 :::
 
 ::: warning Peer plane security
-The peer plane is the set of connections that nodes use to cluster. A node runs code for every peer it admits, and the peer plane carries replicated credentials and realm signing keys. Bondy Connect therefore refuses to start a node whose peer listener is reachable from other hosts, or that uses peer discovery, unless the listener admits only authenticated peers. A node authenticates its peers with a shared key, with mutual TLS, or with both. Without TLS the traffic between nodes is not encrypted, so keep the peer port on a private network. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+The peer plane is the set of connections that nodes use to cluster. A node runs code for every peer it admits, and the peer plane carries replicated credentials and realm signing keys. Bondy Connect therefore refuses to start a clustered node unless its peer listener admits only authenticated peers, whatever address the listener binds. A node authenticates its peers with a shared key, with a key per node (`cryptosign`), with mutual TLS, or with a key and TLS together. Without TLS the traffic between nodes is not encrypted, so keep the peer port on a private network. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 :::
 
 ## Fault Tolerance

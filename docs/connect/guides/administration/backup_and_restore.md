@@ -54,7 +54,7 @@ The file is an Erlang `disk_log` (halt format), not JSON. Bondy Connect names it
 
 An export or import runs on **one node**: the node that serves the call. Over WAMP that is the node your session is attached to; over HTTP it is the node whose `admin` listener receives the request. An export reads that node's replica and writes the file to that node's filesystem. An import writes into that node's database, and the writes replicate to the rest of the cluster like any other write.
 
-Each node runs at most one export or import at a time. A second `create` or `import` call on a busy node fails, and the operation already running continues. The caller observes `bondy.error.internal_error` (over HTTP, status `500` with `code` set to `bondy.error.internal_error`); the error does not say which operation is running. Call `bondy.export.status` with an empty object to find out.
+Each node runs at most one export or import at a time. A second `create` or `import` call on a busy node fails with `bondy.error.conflict`, and the operation already running continues. The error message says which operation is running.
 
 ### Prerequisites
 

@@ -9,6 +9,8 @@ Whether the node clusters. Every part of Bondy Connect that needs to know whethe
 
 With `on`, the node starts the cluster peer service and replicates its data to the other members through anti-entropy ([`db.oplog.aae`](/connect/reference/configuration/data_storage)).
 
+With `on`, the node refuses to start unless its peer listener admits only authenticated peers. See [Peer plane security](#peer-plane-security).
+
 With `off`, the node runs on its own:
 
 * it opens no cluster port and runs no [peer discovery](#peer-discovery);
@@ -191,10 +193,7 @@ This channel is used to route RPC and PubSub requests across the cluster e.g. WA
 
 Cluster nodes talk to each other over the peer plane. The peer listener runs code for every peer it admits, and the peer plane carries replicated security state: users and their credentials, grants, and realm signing keys. Anyone who can connect to a listener that does not authenticate peers can run commands on the node.
 
-Bondy Connect refuses to start a node whose peer listener admits peers that have not authenticated, when either of these holds:
-
-* the peer listener binds an address that is not loopback. The address comes from [cluster.listen_addresses](#cluster.listen_addresses), from [cluster.peer_ip](#cluster.peer_ip), or from the host of the node name;
-* [cluster.peer_discovery.enabled](#cluster.peer_discovery.enabled) is `on`.
+Bondy Connect refuses to start a node with [`cluster.enabled = on`](#cluster.enabled), the default, whose peer listener admits peers that have not authenticated, whatever address the listener binds, loopback included. A node started on the default `bondy.conf` therefore refuses to start until one of the settings below is in place.
 
 The listener admits only authenticated peers with either of these settings, or with both:
 
@@ -203,7 +202,7 @@ The listener admits only authenticated peers with either of these settings, or w
 
 The check runs at node start, before the peer listener opens. A node that fails it logs an error and stops. No setting turns the refusal into a warning. The check reads the configuration of the node it runs on, so set the same methods and keys on every node.
 
-A node with [`cluster.enabled = off`](#cluster.enabled) starts no peer listener and is not checked. A node whose listener binds only loopback, with peer discovery off, is not checked either: a local user of that host can still reach its listener.
+A node with [`cluster.enabled = off`](#cluster.enabled) starts no peer listener and is not checked.
 
 ::: warning Keep the peer port on a private network
 Authentication decides who may connect. It does not make the peer port safe to publish. Bind the peer listener to a private interface, and do not route the port to a network that other tenants or the internet can reach.
@@ -221,7 +220,7 @@ The peer authentication methods this node accepts, strongest first, as a comma-s
 |---|---|
 |`hmac_secret`|One shared key, [cluster.peer_auth.secret](#cluster.peer_auth.secret).|
 |`gossip_keyring`|Shared keys that you can rotate, [cluster.peer_auth.keyring](#cluster.peer_auth.keyring).|
-|`cryptosign`|An Ed25519 key per node. No `bondy.conf` option holds its keys: set `partisan.peer_auth_cryptosign` in `advanced.config`.|
+|`cryptosign`|An Ed25519 key per node, [cluster.peer_auth.cryptosign.*](#cluster.peer_auth.cryptosign.private_key). Each node lists the nodes it admits and their public keys.|
 |`anonymous`|No authentication. A list that contains it admits every peer.|
 
 ```text
@@ -252,6 +251,39 @@ To rotate a key:
 3. Remove the old key on every node.
 
 The node reads `bondy.conf` when it starts, so a change to the list takes effect at the next start of each node.
+
+@[config](cluster.peer_auth.cryptosign.private_key,string,N/A,v1.3.0)
+
+The private Ed25519 key of this node for the `cryptosign` method, as 64 hexadecimal characters. Each node has its own key. The other nodes list its public key under `cluster.peer_auth.cryptosign.trusted_peers`.
+
+@[config](cluster.peer_auth.cryptosign.trusted_peers.$id.node,string,N/A,v1.3.0)
+
+The name of a node this node admits under `cryptosign`, for example `bondy@node2.internal`. `$id` is any label, such as `1` or `2`, that pairs the name with its key.
+
+@[config](cluster.peer_auth.cryptosign.trusted_peers.$id.public_key,string,N/A,v1.3.0)
+
+The public Ed25519 key of the node named in `cluster.peer_auth.cryptosign.trusted_peers.$id.node`, as 64 hexadecimal characters. A node admits a peer under `cryptosign` only when it lists the peer's name with the key the peer proves it holds.
+
+```
+cluster.peer_auth.methods = cryptosign
+cluster.peer_auth.cryptosign.private_key = <64 hexadecimal characters>
+cluster.peer_auth.cryptosign.trusted_peers.1.node = bondy@node2.internal
+cluster.peer_auth.cryptosign.trusted_peers.1.public_key = <64 hexadecimal characters>
+cluster.peer_auth.cryptosign.trusted_peers.2.node = bondy@node3.internal
+cluster.peer_auth.cryptosign.trusted_peers.2.public_key = <64 hexadecimal characters>
+```
+
+Make a key pair with OpenSSL and print both halves as 64 hexadecimal characters:
+
+```bash
+openssl genpkey -algorithm ed25519 -out node1.pem
+openssl pkey -in node1.pem -outform DER | tail -c 32 | xxd -p -c 32          # private key
+openssl pkey -in node1.pem -pubout -outform DER | tail -c 32 | xxd -p -c 32  # public key
+```
+
+Like the shared-key methods, `cryptosign` does not encrypt or sign the traffic that follows the authentication. Use it alone only on a private network, and add `cluster.tls.enabled = on` elsewhere.
+
+A `bondy.conf` that lists `cryptosign` with no private key or no trusted peer, names a node twice under `trusted_peers`, sets these keys without listing `cryptosign` in [cluster.peer_auth.methods](#cluster.peer_auth.methods), or has a key that is not 64 hexadecimal characters, stops the start.
 
 ### TLS
 
@@ -370,8 +402,8 @@ Whether Bondy Connect searches for peer nodes using the strategy configured belo
 
 Discovery only adds members. A member that a later lookup stops reporting (a Kubernetes pod that is not Ready, for example) is not removed: a node leaves the cluster only through [`bondy.cluster.leave`](/connect/reference/wamp_api/cluster) or through its own shutdown when [cluster.automatic_leave](#cluster.automatic_leave) is on.
 
-::: warning A discovering node requires authenticated peers
-When this setting is `on`, Bondy Connect refuses to start unless the peer listener admits only authenticated peers: through [cluster.peer_auth.methods](#cluster.peer_auth.methods), or through TLS with `verify_peer` on both sides. See [Peer plane security](#peer-plane-security).
+::: warning A clustered node requires authenticated peers
+With or without discovery, a node with `cluster.enabled = on` refuses to start unless the peer listener admits only authenticated peers: through [cluster.peer_auth.methods](#cluster.peer_auth.methods), or through TLS with `verify_peer` on both sides. See [Peer plane security](#peer-plane-security).
 :::
 
 @[config](cluster.peer_discovery.type,dns&#124;list,N/A,v0.8.6)

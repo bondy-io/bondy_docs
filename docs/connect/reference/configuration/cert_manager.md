@@ -28,13 +28,14 @@ listeners.public_wamp_tls.tls.cacertfile           = /path/to/cacert.pem
 listeners.public_wamp_tls.tls.fail_if_no_peer_cert = on
 ```
 
-`verify = verify_peer` on its own only *requests* a client certificate — a
-client presenting none still connects. Requiring one takes
-`fail_if_no_peer_cert = on` as well.
+`verify = verify_peer` requires a client certificate issued by a CA in
+`cacertfile`. `fail_if_no_peer_cert` defaults to `on` with `verify_peer`;
+`off` lets a client presenting no certificate connect.
 
-These options can also be updated at runtime via the
-`bondy.cert_manager.set_client_auth`
-[WAMP procedure](/connect/reference/wamp_api/cert_manager#set-client-auth).
+The `bondy.cert_manager.set_client_auth`
+[WAMP procedure](/connect/reference/wamp_api/cert_manager#set-client-auth)
+replaces these options at runtime, for new connections, until the node
+restarts.
 
 @[configDeprecated](api_gateway.https.verify,listeners.$name.tls.verify,v1.0.0,/connect/reference/configuration/listeners)
 

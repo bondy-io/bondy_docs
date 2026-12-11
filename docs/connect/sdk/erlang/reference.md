@@ -482,7 +482,7 @@ A callee can bound how much concurrent work its registered handlers accept, via 
 }).
 ```
 
-`max_concurrency` is a hard in-flight cap; `rate` is an optional token-bucket rate limit. **Both must admit an invocation** for it to be dispatched. When either rejects one, the caller receives `{error, #{uri := <<"wamp.error.unavailable">>}}` — the connection itself stays healthy and continues serving already-admitted work. Load regulation applies only to callee invocations; events delivered to subscriptions are never rate-limited or capped.
+`max_concurrency` is a hard in-flight cap; `rate` is an optional token-bucket rate limit. In `rate`, the key `rate` is invocations per second, an integer from 1 to 1,000,000, and `capacity` is the burst. A key you leave out takes its default: `rate` 5 and `capacity` 20. An invalid `rate` map stops the connection from starting. **Both must admit an invocation** for it to be dispatched. When either rejects one, the caller receives `{error, #{uri := <<"wamp.error.unavailable">>}}` — the connection itself stays healthy and continues serving already-admitted work. Load regulation applies only to callee invocations; events delivered to subscriptions are never rate-limited or capped.
 
 ## Resilience
 

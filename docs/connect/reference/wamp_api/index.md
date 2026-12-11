@@ -70,6 +70,8 @@ Stops the listeners of `phase` accepting new connections. The result carries no 
 ##### bondy.listener.resume(phase) {.wamp-procedure}
 Makes the listeners of `phase` accept new connections again. The result carries no arguments. Bondy Connect logs a notice for each call.
 
+A listener whose listening socket cannot reopen, for example because another process holds its port, stays suspended. The other listeners of `phase` resume. The call then raises [`bondy.error.unavailable`](/connect/reference/wamp_api/errors/unavailable), and `details.listeners` names each listener that stays suspended with its reason.
+
 Both procedures raise `wamp.error.invalid_argument` when `phase` is not `early`, `normal` or `all`.
 
 The [task catalogue](/connect/reference/wamp_api/task) grades both procedures. See [Network Listeners](/connect/reference/configuration/listeners) for the listener configuration.

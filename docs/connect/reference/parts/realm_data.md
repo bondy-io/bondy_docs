@@ -50,13 +50,13 @@ const rateLimitBudget = {
             "type": "integer",
             "required": true,
             "mutable": true,
-            "description": "Tokens per second — the sustained allowance, as a positive integer."
+            "description": "Tokens per second — the sustained allowance, as an integer from 1 to 1,000,000."
         },
         "capacity": {
             "type": "integer",
             "required": true,
             "mutable": true,
-            "description": "The burst size — tokens a caller can spend at once before being held to the rate, as a positive integer."
+            "description": "The burst size — tokens a caller can spend at once before being held to the rate, as an integer from 1 to 4,611,686,018."
         }
     }
 };
@@ -145,7 +145,7 @@ const realmPublic = {
         "type": "object",
         "required": false,
         "mutable": true,
-        "description": "The realm's own rate-limit budgets — the realm scope of the rate-limiting chain (see the [rate limiting guide](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic)). A request is admitted only when the node, listener AND realm budgets all admit it, so these can only narrow what the node allows. Covers the classes a realm-addressed request reaches: `auth`, `http` and `message`. Setting the property to `null` on update clears it. \n:::warning\nBudgets are enforced per node: a `total` of N tokens per second bounds each cluster node separately.\n:::",
+        "description": "The realm's own rate-limit budgets — the realm scope of the rate-limiting chain (see the [rate limiting guide](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic)). A request is admitted only when the node, listener AND realm budgets all admit it, so these can only narrow what the node allows. Covers the classes a realm-addressed request reaches: `auth`, `http` and `message`. Setting the property to `null` on update clears it. A change applies on a node once the node has applied it, and to a live session's `message` limit within about 5 seconds after that. \n:::warning\nBudgets are enforced per node: a `total` of N tokens per second bounds each cluster node separately.\n:::",
         "properties": {
             "auth": {...rateLimitClass,
                 "description": "Budgets for authentication attempts on this realm."

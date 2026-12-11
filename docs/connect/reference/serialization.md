@@ -18,7 +18,8 @@ format distinguishes things that Bondy Connect's internal representation does no
 and what Bondy Connect does with a message that does not decode. A client choosing
 MessagePack or CBOR needs every rule. A JSON client needs the
 [Text and bytes](#text-and-bytes), [Empty arguments](#empty-arguments),
-[JSON](#json) and [Payload Passthru Mode](#payload-passthru-mode) sections.
+[JSON](#json), [Values a serializer cannot write](#values-a-serializer-cannot-write)
+and [Payload Passthru Mode](#payload-passthru-mode) sections.
 
 ## Text and bytes
 
@@ -90,14 +91,55 @@ A receiver therefore cannot tell an empty `Arguments` list from no arguments.
   after the end of the value, aborts the session with
   `wamp.error.protocol_violation`. As for CBOR, Bondy Connect checks that the payload
   of each message decodes when the message arrives.
+- **Floats** are written in the shortest form that reads back as the same
+  64-bit float, as the OTP `json` module writes them. No configuration option
+  changes the format.
 
 [WAMP Compliance](/connect/reference/protocols/wamp#protocol-errors) lists the
 other messages Bondy Connect refuses, whatever the serialization.
 
+## Relayed and retained payloads
+
+A JSON or CBOR payload that arrives from a [bridge relay](/connect/concepts/bridge_relay)
+or from a retained message gets the check that a payload in a WAMP message gets
+when it arrives, including the [Payload Passthru Mode](#payload-passthru-mode)
+rule. Bondy Connect drops a message whose payload fails the check, and logs a
+warning. The bridge relay connection stays open.
+
+## Values a serializer cannot write
+
+Each serializer writes only some values. MessagePack cannot write an integer
+outside the 64-bit range. JSON cannot write an Erlang pid or reference that an
+`erl` peer sends. When a message for a WebSocket or RawSocket peer holds such a
+value, Bondy Connect does not send the message, and the connection stays open:
+
+|Message|What Bondy Connect does|
+|---|---|
+|`EVENT`|Drops the event for that subscriber only. Other subscribers receive it.|
+|`RESULT`, or a callee's `ERROR`|Sends the caller `ERROR` with `wamp.error.invalid_payload` for the call instead.|
+|Progressive `RESULT`|Ends the call. The caller receives the results before it, then `ERROR` with `wamp.error.invalid_payload`, and nothing after it. Bondy Connect interrupts the callee.|
+|`INVOCATION`|Does not send it. The caller receives `ERROR` with `wamp.error.invalid_payload`. When the callee already has earlier input of a progressive call, Bondy Connect interrupts it, and the callee receives none of the later input.|
+
+Each refusal counts in [`bondy_wamp_dropped_total`](/connect/reference/metrics#wamp-messaging-rpc)
+with `reason="unencodable"`. The `family` label is the type of the refused
+message: `event`, `result`, `error` or `invocation`. Bondy Connect handles a
+message longer than a RawSocket peer accepts in the same way, with
+`wamp.error.payload_size_exceeded`. See
+[RawSocket message length](/connect/reference/protocols/wamp#rawsocket-message-length).
+
 ## Payload Passthru Mode
 
 A message carrying `ppt_scheme` has an opaque payload that Bondy Connect routes
-without reading. Bondy Connect's own procedures need to read their arguments, so a
+without reading. The payload is one binary positional argument with no
+keyword arguments, or no payload at all. Bondy Connect checks this rule when
+the message arrives, whatever the serializer. When a message breaks the rule,
+Bondy Connect aborts the sender's session with `wamp.error.protocol_violation`.
+
+An `INVOCATION` takes its `ppt_*` details from the `CALL` that carries its
+payload, and an `EVENT` from its `PUBLISH`. In a call with progressive
+invocations, each `INVOCATION` therefore describes its own chunk.
+
+Bondy Connect's own procedures need to read their arguments, so a
 `CALL` with `ppt_scheme` to a procedure Bondy Connect implements is refused with
 `wamp.error.invalid_argument`.
 

@@ -11,6 +11,15 @@ You can use user groups to specify permissions for a collection of users, which 
 The following names are reserved and Bondy Connect will not allow them to be used as a value for the group's `name` property: `all`, `anonymous`, `any`, `from`, `on`, `to`.
 :::
 
+### Built-in groups
+Every realm has the groups `resource_owners` and `api_clients`, which [OAuth2 resource owners and API clients](/connect/reference/wamp_api/oauth2) join. Bondy Connect does not store them. A group stored under either name, in the realm or in its [prototype](/connect/reference/wamp_api/realm), takes precedence, so a built-in group behaves as a group inherited from a prototype:
+
+- `bondy.group.get` returns it, and `bondy.group.list` does not list it. In a child realm whose prototype stores a group of that name, `bondy.group.get` answers not found, as for any group the prototype defines.
+- A grant on it applies whether it was made in the realm or in its prototype.
+- To give it parents or metadata, add a group of that name with `bondy.group.add`. `bondy.group.update` and `bondy.group.delete` act on that stored group only, and answer `unknown_group` when there is none.
+- Deleting the stored group removes its grants, every user's membership in it, and its place in the parents of other groups, as for any group. The built-in group applies again, with no members.
+- A grant made in a child realm on a built-in group stops applying once the prototype stores a group of that name, as for any group the prototype defines.
+
 <RbacDiagram />
 
 ## Types
@@ -66,13 +75,13 @@ None.
 
 #### Errors
 
+* [wamp.error.no_such_realm](/connect/reference/wamp_api/errors/wamp_no_such_realm): when the realm does not exist.
 * [bondy.error.already_exists](/connect/reference/wamp_api/errors/already_exists): when the provided name already exists.
 * [bondy.error.missing_required_value](/connect/reference/wamp_api/errors/missing_required_value): when a required value is not provided
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
-* [bondy.error.not_found](/connect/reference/wamp_api/errors/not_found): when the provided realm uri is not found.
 
 #### Examples
 
@@ -142,7 +151,7 @@ None.
 #### Errors
 
 * [wamp.error.invalid_argument](/connect/reference/wamp_api/errors/wamp_invalid_argument): when there is an invalid number of positional arguments.
-* [bondy.error.unknown_error](/connect/reference/wamp_api/errors/unknown_error) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
+* [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value) with `code` `invalid_datatype`: when the data type is invalid. See [invalid_datatype](/connect/reference/wamp_api/errors/invalid_datatype).
 * [bondy.error.invalid_value](/connect/reference/wamp_api/errors/invalid_value): when the data value is invalid, or when the group name is reserved
 * [bondy.error.invalid_data](/connect/reference/wamp_api/errors/invalid_data): when the data values are invalid
 * `wamp.error.no_such_role`: when a group named in `groups` does not exist. `details.groups` names it. Before 1.3.0, Bondy Connect returned `bondy.error.internal_error`.
@@ -176,7 +185,7 @@ call bondy.group.update \
 #### bondy.group.delete(realm_uri(), name()) {.wamp-procedure}
 Deletes an existing group from the provided realm uri.
 
-Publishes an event under topic [bondy.group.deleted](#bondy-group-deleted){.uri} after the group has been deleted.
+Publishes an event under topic [bondy.group.deleted](#bondy-group-deleted){.uri} after the group has been deleted. The group is also removed from the parents of the realm's other groups, and each group whose parents change gets [bondy.group.updated](#bondy-group-updated){.uri}.
 
 #### Call
 
@@ -370,6 +379,8 @@ call bondy.group.list \
 #### bondy.group.add_group(realm_uri(), name(), name()) {.wamp-procedure}
 Adds an existing group name to another existing group name.
 
+Publishes an event under topic [bondy.group.updated](#bondy-group-updated){.uri} only when the group's parents change; a call that leaves them as they were changes nothing and publishes nothing.
+
 #### Call
 
 ##### Positional Args
@@ -433,6 +444,8 @@ call bondy.group.get "com.leapsight.test_creation_1" "group_1" | jq
 ### Add groups to a group
 #### bondy.group.add_groups(realm_uri(), name(), [name()]) {.wamp-procedure}
 Adds a list of existing group names to another existing group name.
+
+Publishes an event under topic [bondy.group.updated](#bondy-group-updated){.uri} only when the group's parents change; a call that leaves them as they were changes nothing and publishes nothing.
 
 #### Call
 
@@ -501,6 +514,8 @@ call bondy.group.get "com.leapsight.test_creation_1" "group_1" | jq
 #### bondy.group.remove_group(realm_uri(), name(), name()) {.wamp-procedure}
 Removes an existing group name from another existing group name.
 
+Publishes an event under topic [bondy.group.updated](#bondy-group-updated){.uri} only when the group's parents change; a call that leaves them as they were changes nothing and publishes nothing.
+
 #### Call
 
 ##### Positional Args
@@ -564,6 +579,8 @@ call bondy.group.get "com.leapsight.test_creation_1" "group_1" | jq
 ### Remove groups from a group
 #### bondy.group.remove_groups(realm_uri(), name(), [name()]) {.wamp-procedure}
 Removes a list of existing group names from another existing group name.
+
+Publishes an event under topic [bondy.group.updated](#bondy-group-updated){.uri} only when the group's parents change; a call that leaves them as they were changes nothing and publishes nothing.
 
 #### Call
 

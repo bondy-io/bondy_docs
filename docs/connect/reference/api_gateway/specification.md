@@ -601,8 +601,11 @@ The route also applies the realm's `authmethods` and [sources](/connect/referenc
 | Valid credential | `200` | A JSON body with `active`, `authid`, `authrealm`, `realm`, `authroles`, `authmethod`, `scope`, `issued_at`, `expires_at` and `expires_in`, and the headers `x-bondy-authid`, `x-bondy-authrealm`, `x-bondy-realm`, `x-bondy-authroles` (comma-separated), `x-bondy-authmethod` and `x-bondy-expires-at`. |
 | No credential | `401` | A JSON error body with `active: false`, and `WWW-Authenticate: Bearer realm="<realm_uri>"`. |
 | Any other failure | `401` | A JSON error body with `active: false`, and `WWW-Authenticate: Bearer realm="<realm_uri>", error="invalid_token"`. |
+| Rate limit exceeded | `429` | A `retry-after` header. Bondy Connect does not read the credential. |
 
-Every failure answers `401`, including server-side ones, because NGINX turns any other non-2xx status from `auth_request` into a `500`. The route answers *who* the caller is, not what they may do.
+Every failure of the credential answers `401`, including server-side ones, because NGINX turns any other non-2xx status from `auth_request` into a `500`. The route answers *who* the caller is, not what they may do.
+
+The route draws from the `http` rate-limit class, keyed by the caller's source IP. When the budget is spent, the route answers `429`, and NGINX shows the end user a `500`. Behind a reverse proxy, the source IP is the proxy's address unless the listener trusts its forwarding headers. Every user behind that proxy then shares one budget. See [Rate limiting](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic).
 
 ## Loading Specifications at Startup
 

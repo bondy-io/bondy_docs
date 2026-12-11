@@ -192,7 +192,7 @@ If you're running (or moving to) more than one node, join them into a cluster no
 :::
 
 ::: warning Clustered nodes require authenticated peers
-A clustered node **refuses to start** when its peer listener admits peers that have not authenticated, and either the listener binds an address that is not loopback or `cluster.peer_discovery.enabled` is `on`. Set `cluster.peer_auth.methods` and the key of the method on every node, or configure `cluster.tls.enabled = on` with `verify_peer` on both sides and a private cluster CA. Releases 1.0.0 to 1.2.1 checked only nodes with peer discovery on and accepted `cluster.tls.allow_insecure = on`; 1.3.0 removes that option. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
+A clustered node **refuses to start** when its peer listener admits peers that have not authenticated, whatever address the listener binds. Set `cluster.peer_auth.methods` and the key of the method on every node, or configure `cluster.tls.enabled = on` with `verify_peer` on both sides and a private cluster CA. Releases 1.0.0 to 1.2.1 checked only nodes with peer discovery on and accepted `cluster.tls.allow_insecure = on`; 1.3.0 removes that option. See [Peer plane security](/connect/reference/configuration/cluster#peer-plane-security).
 :::
 
 ### 7. Import the backup file

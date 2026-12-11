@@ -106,16 +106,6 @@ The number of ETS partitions the queue is sharded across, as a positive integer.
 
 ## Serializers
 
-@[config](serializers.json.float_format,string,[&#123;decimals&#44;16&#125;],v1.0.0-rc.27)
-
-Controls how Bondy Connect writes floating-point numbers in WAMP messages serialised as JSON. The value is a string holding an Erlang list of [`erlang:float_to_binary/2`](https://www.erlang.org/doc/apps/erts/erlang.html#float_to_binary/2) options, for example:
-
-```ini
-serializers.json.float_format = [{decimals, 16}]
-```
-
-Configuration generation fails when the value does not parse as an Erlang term. The WAMP JSON encoder uses the configured options. The default, `[{decimals, 16}]`, writes 16 digits after the decimal point: `1.5` is encoded as `1.5000000000000000`.
-
 The [WAMP RawSocket](https://wamp-proto.org/wamp_latest_ietf.html) handshake names the serializer by a number from 1 to 15. Bondy Connect fixes slot 1 to JSON, slot 2 to MessagePack and slot 3 to CBOR. The two keys below assign slots to the Erlang-specific serializers. They exist because some clients expect a given serializer in a given slot.
 
 @[config](wamp.serializers.erl,integer,15,v1.0.0-rc.1)
@@ -127,5 +117,9 @@ On WebSocket, the same serializer is negotiated by the `wamp.2.erl` subprotocol,
 @[config](wamp.serializers.bert,integer,4,v1.0.0-rc.1)
 
 Has no effect. Bondy Connect accepts the key, but it does not accept the BERT serializer on any transport. A RawSocket handshake that asks for this slot is refused with "serializer unsupported", and the `wamp.2.bert` WebSocket subprotocol is not offered. BERT is disabled because its decoder can create atoms from untrusted input before the client authenticates, which can exhaust the node's atom table.
+
+@[configRemoved](serializers.json.float_format,JSON floats always use the shortest exact form,v1.3.0)
+
+The option set how Bondy Connect wrote floating-point numbers in JSON. Bondy Connect now writes each float in the shortest form that reads back as the same number, and no option changes it. See [Serialization](/connect/reference/serialization#json). A node whose `bondy.conf` sets the option does not start, and `scripts/migrate_conf.escript` drops it. When `sys.config` or `advanced.config` sets `float_format` in the `json` list of `bondy_router`, the node stops at start with `{removed_option, float_format}`.
 
 

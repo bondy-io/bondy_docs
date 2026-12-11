@@ -265,6 +265,8 @@ Boot-time configuration application is declarative and idempotent: re-applying t
 
 Inbound rate limiting applies token-bucket limits on connection establishment, handshakes, authentication attempts, HTTP requests and WAMP messages, keyed by source IP (or by session, for messages). It is **off by default** and **fails open**: if the rate limiter process is not up, requests proceed unthrottled rather than being rejected. Each `rate` is tokens per second (steady-state); `capacity` is the burst size.
 
+A `rate` is an integer from 1 to 1,000,000, and a `capacity` an integer from 1 to 4,611,686,018. A node refuses to start when a `rate` or `capacity` on this page is outside its range, even when that limit is off.
+
 The keys on this page configure the **node** scope — budgets shared by every listener and realm on the node. Budgets also exist at two narrower scopes: per listener ([`listeners.$name.rate_limit.*`](/connect/reference/configuration/listeners#rate-limiting)) and per realm (the realm's own `rate_limit` property, managed through the [realm admin APIs](/connect/reference/wamp_api/realm) and the security configuration file — not through `bondy.conf`). A request is admitted only when **every** configured scope admits it, so narrower scopes can only tighten what the node allows. The model is described in [Understanding Load Regulation and Rate Limiting](/connect/guides/administration/load_regulation_and_rate_limiting#rate-limiting-inbound-traffic).
 
 ::: tip Checking is cheap — refusing is not
@@ -273,7 +275,7 @@ The checks themselves are no reason to hold back: a budget that is never exceede
 
 @[config](security.rate_limit.enabled,on|off,off,v1.0.0)
 
-Master switch for **node-scope** inbound rate limiting. Listener and realm budgets are independent of it: each is enabled by its own configuration being present.
+Master switch for **node-scope** inbound rate limiting. With `on`, the node enforces every class except `message`, each at the defaults below unless you configure it. Configuring one class does not turn the others off; only `message` has its own switch. Listener and realm budgets are independent of it: each is enabled by its own configuration being present.
 
 @[config](security.rate_limit.handshake.rate,integer,10,v1.0.0)
 
@@ -285,11 +287,11 @@ Burst size (bucket capacity) for the same `HELLO` limit.
 
 @[config](security.rate_limit.auth.rate,integer,5,v1.0.0)
 
-Token-bucket refill rate, in tokens per second, for `AUTHENTICATE` (credential verification) attempts per source IP.
+Token-bucket refill rate, in tokens per second, for authentication attempts per source IP. The attempts are WAMP `AUTHENTICATE` messages and requests to the OAuth2 endpoints (`/oauth/token`, `/oauth/revoke`, `/oauth/jwks`) and the OIDC endpoints (`/oidc/login`, `/oidc/<provider>/callback`, `/oidc/logout`). A CORS preflight (`OPTIONS`) to these endpoints draws from the `http` class instead. A throttled HTTP request answers `429` with a `retry-after` header.
 
 @[config](security.rate_limit.auth.capacity,integer,20,v1.0.0)
 
-Burst size (bucket capacity) for the same `AUTHENTICATE` limit.
+Burst size (bucket capacity) for the same authentication limit.
 
 @[config](security.rate_limit.connection.rate,integer,20,v1.0.0)
 
@@ -301,7 +303,7 @@ Burst size (bucket capacity) for the same connection limit.
 
 @[config](security.rate_limit.http.rate,integer,100,v1.0.0)
 
-Token-bucket refill rate, in tokens per second, for HTTP requests per source IP — the API Gateway, Admin API and MCP endpoints. Requests, not connections, so it is a separate class from `connection`. Throttled requests answer `429` with a `retry-after` header.
+Token-bucket refill rate, in tokens per second, for HTTP requests per source IP — the API Gateway, Admin API and MCP endpoints, and the [verify routes](/connect/reference/api_gateway/specification#verify-route). Requests, not connections, so it is a separate class from `connection`. Throttled requests answer `429` with a `retry-after` header.
 
 @[config](security.rate_limit.http.capacity,integer,500,v1.0.0)
 
@@ -309,7 +311,7 @@ Burst size (bucket capacity) for the same HTTP request limit.
 
 @[config](security.rate_limit.message.enabled,on|off,off,v1.0.0)
 
-Separately opt-in from the other limits above, because it sits on the message hot path: when enabled, the per-session bucket is read once at session open and consumed with a single field read plus an atomics operation per message, so there is no configuration lookup per message.
+Separately opt-in from the other limits above, because it sits on the message hot path. A session reads its `message` budgets when it opens and again at most every 5 seconds, on its next message after that time. Between those reads, a message costs a clock read plus an atomic operation per configured scope, with no configuration lookup. A change therefore reaches a live session within about 5 seconds.
 
 @[config](security.rate_limit.message.rate,integer,1000,v1.0.0)
 

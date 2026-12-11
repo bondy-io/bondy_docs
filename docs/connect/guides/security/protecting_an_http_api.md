@@ -107,7 +107,7 @@ curl -X POST "http://localhost:18081/services/load_api_spec" \
   --data-binary "@orders_api.json"
 ```
 
-Loading a specification also creates the `api_clients` and `resource_owners` groups in the realm when they do not exist. The next step adds users to them, so load the specification first.
+The next step adds users to `api_clients` and `resource_owners`, which every realm has [built in](/connect/reference/wamp_api/group#built-in-groups).
 
 ## 3. Create the API client and the resource owner
 
@@ -222,11 +222,14 @@ location = /_bondy_verify {
     proxy_method GET;
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_pass http://bondy:18080/oauth/verify;
 }
 ```
 
 The verify route reads the token from the `Authorization: Bearer` header, which NGINX passes on to the subrequest. It accepts only `GET` and `HEAD`, hence `proxy_method GET`. A `200` carries the identity in `x-bondy-authid`, `x-bondy-authroles` and the other headers listed under [Verify route](/connect/reference/api_gateway/specification#verify-route); `auth_request_set` copies them for the upstream.
+
+NGINX calls the verify route once for every request to `/reports/`. When rate limiting is on, those calls spend the client's `http` budget, and a throttled call reaches the end user as a `500`. `X-Forwarded-For` gives Bondy Connect the client's address. Bondy Connect reads it only when the listener [trusts NGINX as a proxy](/connect/reference/configuration/listeners#trusted-proxies). Without that, every client behind NGINX shares one budget.
 
 The verify route answers *who* the caller is, not what the caller may do. Decide access to `/reports/` from those headers. If the specification's `host` is not `_`, set `proxy_set_header Host` in `/_bondy_verify` to a name it matches.
 
